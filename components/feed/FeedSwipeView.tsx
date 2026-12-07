@@ -11,7 +11,7 @@ import type { FeedState } from '@/components/feed/use-feed-state';
 
 /** Mobile swipe mode: card stack, drag gestures and like/skip actions. */
 export function FeedSwipeView({ feed }: { feed: FeedState }) {
-  const { cars, saved, likedCarIds, resetPasses, viewMode, unreadMatches, swipeIndex, setSwipeIndex, filters, updateFilters, resetFilters, setFiltersOpen, dragX, setDragX, isAnimating, setIsAnimating, showSwipeHint, setSessionReviewedIds, setReplaySkippedIds, dragStart, activeFilters, handleSwipeLike, handleSwipeSkip, handlePointerDown, handlePointerMove, handlePointerUp, exitSwipeMode, swipeEligibleCars, swipeCars, swipeCar, swipeIsAlternative, swipeIsSmartSwap, noSwipeResults, swipeTl } = feed;
+  const { cars, saved, likedCarIds, resetPasses, viewMode, unreadMatches, swipeIndex, setSwipeIndex, filters, updateFilters, resetFilters, setFiltersOpen, dragX, setDragX, isAnimating, setIsAnimating, showSwipeHint, setSessionReviewedIds, setReplaySkippedIds, dragStart, activeFilters, handleSwipeLike, handleSwipeSkip, handlePointerDown, handlePointerMove, handlePointerUp, exitSwipeMode, swipeEligibleCars, swipeCars, swipeCar, swipeIsAlternative, swipeIsSmartSwap, smartSwapsSettled, noSwipeResults, swipeTl } = feed;
 
   return (
     <>
@@ -49,7 +49,14 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
             </Link>}
             {/* Scroll on short phones rather than hiding the actions behind navigation. */}
             <div className="app-swipe-content min-h-0 flex-1 flex flex-col items-center px-4 py-4 overflow-y-auto lg:justify-center lg:overflow-hidden lg:py-3">
-              {swipeIndex < swipeCars.length && swipeCar ? (
+              {!smartSwapsSettled ? (
+                // Best matches lead the deck, so wait for them instead of
+                // reordering the cards once they arrive.
+                <div className="flex flex-1 flex-col items-center justify-center gap-3 py-16" role="status" aria-label="Tražim najbolje kombinacije">
+                  <span className="h-8 w-8 animate-spin rounded-full border-2 border-surface border-t-brand-500" />
+                  <p className="text-xs text-app-muted">Tražim najbolje kombinacije…</p>
+                </div>
+              ) : swipeIndex < swipeCars.length && swipeCar ? (
                 <>
                   {/* Compact progress bar replaces the long row of dots. */}
                   <div

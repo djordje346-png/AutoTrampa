@@ -60,7 +60,7 @@ export function useFeedState({
   const { preferences, mounted: preferencesMounted } = usePreferences();
   const budget = preferences.budget;
   const noTopUp = preferences.noTopUp;
-  const { scoreById: smartSwapScores } = useSmartSwaps(selectedCar, preferences, userId, preferencesMounted && mounted && authReady && isLoggedIn);
+  const { scoreById: smartSwapScores, settled: smartSwapsSettled } = useSmartSwaps(selectedCar, preferences, userId, preferencesMounted && mounted && authReady && isLoggedIn);
   const { filters, update: updateFilters, reset: resetFilters, filtersOpen, setFiltersOpen, mounted: filtersMounted } = useSearchPrefs();
   const [dragX, setDragX] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -491,6 +491,7 @@ export function useFeedState({
     swipeCar,
     swipeIsAlternative,
     swipeIsSmartSwap,
+    smartSwapsSettled,
     noSwipeResults,
     swipeTl,
     keyboardSwipeActions,

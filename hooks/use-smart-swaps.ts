@@ -35,6 +35,14 @@ export function useSmartSwaps(
     }
     let disposed = false;
     async function load() {
+      try {
+        await search();
+      } catch {
+        // A network error must still settle the snapshot, or swipe would wait forever.
+        if (!disposed) setSnapshot({ key, candidates: [] });
+      }
+    }
+    async function search() {
       const supabase = getSupabase();
       const city = getSerbianPlace(myCar!.city);
       // Only update city coordinates. Preferences belong to the selected car
@@ -60,9 +68,14 @@ export function useSmartSwaps(
   }, [key, ready, userId, myCar?.id, favoriteKey, bodiesKey, preferences.tradePreference, preferences.budget, preferences.noTopUp, preferences.radius, preferences.minReceived]);
 
   const candidates = snapshot.key === key ? snapshot.candidates : [];
+  // Whether the recommendation for the current car and preferences is known.
+  // Swipe waits for this so cards do not reorder under the user's thumb.
+  // Without a real car or favourite models there is nothing to fetch.
+  const applicable = Boolean(userId && myCar && UUID.test(myCar.id) && preferences.favoriteModels.length > 0);
+  const settled = !applicable || snapshot.key === key;
   const scoreById = useMemo(
     () => new Map(candidates.map(candidate => [candidate.car_id, candidate.match_score])),
     [candidates],
   );
-  return { scoreById, count: candidates.length };
+  return { scoreById, count: candidates.length, settled };
 }
