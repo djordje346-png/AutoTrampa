@@ -377,7 +377,7 @@
     --listing-spec-divider: 14px;
     display: grid;
     min-width: 0;
-    grid-template-columns: minmax(0, max-content) var(--listing-spec-divider) minmax(0, max-content) var(--listing-spec-divider) minmax(0, max-content) var(--listing-spec-divider) minmax(0, max-content) 1fr;
+    grid-template-columns: minmax(0, max-content) var(--listing-spec-divider) minmax(0, max-content) var(--listing-spec-divider) minmax(0, max-content) 1fr;
     align-items: center;
   }
   @media (min-width: 640px) {
