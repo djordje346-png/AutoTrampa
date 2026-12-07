@@ -76,3 +76,25 @@ export function listingTitle(car: Car): string {
     : '';
   return [car.year, car.brand, car.model, generation].filter(Boolean).join(' ');
 }
+
+/**
+ * Newest public listings for server-rendered pages (the landing and the
+ * sitemap). Returns an empty list when Supabase is not configured or
+ * unreachable, so a build or a database hiccup never breaks those pages.
+ */
+export async function fetchRecentListings(limit: number): Promise<Car[]> {
+  const supabase = serverClient();
+  if (!supabase) return [];
+
+  try {
+    const { data, error } = await supabase
+      .from('cars')
+      .select(PUBLIC_CAR_ROW_COLUMNS)
+      .order('created_at', { ascending: false })
+      .limit(limit);
+    if (error || !data) return [];
+    return (data as unknown as CarRow[]).map(rowToCar);
+  } catch {
+    return [];
+  }
+}
