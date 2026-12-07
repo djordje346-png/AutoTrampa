@@ -22,7 +22,8 @@ import { LISTINGS_PER_PAGE, useListingPagination } from '@/hooks/use-listing-pag
 import { useFeedView } from '@/hooks/use-feed-view';
 import { useMessages } from '@/hooks/use-messages';
 import { UUID_RE } from '@/components/feed/feed-constants';
-import { buildSwipeQueue, isWithinTradeBudget } from '@/lib/swipe-queue';
+import { buildSwipeQueue } from '@/lib/swipe-queue';
+import { matchesCarPreferences, partitionByPreferences, type TradeDirection } from '@/lib/listing-ranking';
 
 /**
  * All state, derived data and handlers of the signed-in feed. The parts in
@@ -56,8 +57,7 @@ export function useFeedState({
   const { viewMode, setViewMode } = useFeedView();
   const { unreadMatches } = useMessages({ poll: viewMode === 'swipe' });
   const [swipeIndex, setSwipeIndex] = useState(0);
-  const [mobileQuickFilter, setMobileQuickFilter] = useState<'all' | 'diesel' | 'petrol' | 'automatic' | 'suv' | 'newer'>('all');
-  const { preferences, mounted: preferencesMounted } = usePreferences();
+  const { preferences, mounted: preferencesMounted, update: updatePreferences } = usePreferences();
   const budget = preferences.budget;
   const noTopUp = preferences.noTopUp;
   const { scoreById: smartSwapScores, settled: smartSwapsSettled } = useSmartSwaps(selectedCar, preferences, userId, preferencesMounted && mounted && authReady && isLoggedIn);
@@ -118,67 +118,64 @@ export function useFeedState({
   const tradeAware = authReady && isLoggedIn && selectedCar !== null;
 
   /**
-   * All filtering and ordering lives in one hook, shared with Pretraga, so a
-   * filter means the same thing on both screens. `selectedCar` is passed as
-   * null when the garage is empty, which switches the trade filter off.
+   * Search filters (shared with Pretraga) decide what the user is looking at;
+   * the selected car's preferences decide which of those suit that car. Cars
+   * that match the search but not the preferences are kept, in their own
+   * section below, so nothing disappears without a trace.
    */
-  const quickCars = useMemo(() => marketplaceCars.filter(car => {
-    switch (mobileQuickFilter) {
-      case 'diesel': return car.specs.fuelType === 'Diesel';
-      case 'petrol': return car.specs.fuelType === 'Petrol';
-      case 'automatic': return /auto|dsg|cvt|tiptronic|steptronic/i.test(car.specs.transmission ?? '');
-      case 'suv': return car.bodyType === 'SUV';
-      case 'newer': return car.year != null && car.year >= 2015;
-      default: return true;
-    }
-  }), [marketplaceCars, mobileQuickFilter]);
-  const filteredCars = useFilteredCars(
-    quickCars,
-    filters,
-    tradeAware ? selectedCar : null,
-    budget,
-    noTopUp,
-    selectedCar?.city ?? '',
-    preferences.radius,
-    preferences.bodyPrefs,
-    preferences.favoriteModels,
-    preferences.prioritizeFavoriteModels,
-    preferences.tradePreference,
+  const myCarForTrade = tradeAware ? selectedCar : null;
+  const originCity = selectedCar?.city ?? '';
+  const searchResults = useFilteredCars(marketplaceCars, filters, myCarForTrade, preferences, originCity);
+  const { matching: filteredCars, outside: outsidePreferenceCars } = useMemo(
+    () => partitionByPreferences(searchResults, myCarForTrade, preferences),
+    [searchResults, myCarForTrade, preferences],
   );
 
   const hasSearchCriteria = countActiveFilters(filters, true) > 0;
   const showAlternatives = hasSearchCriteria && filteredCars.length < LISTINGS_PER_PAGE;
-  const alternativeCars = useMemo(
-    () => showAlternatives
-      ? getAlternativeCars(
-          quickCars, filteredCars, filters, tradeAware ? selectedCar : null,
-          budget, noTopUp, selectedCar?.city ?? '', preferences.radius, preferences.bodyPrefs,
-          preferences.favoriteModels, preferences.prioritizeFavoriteModels, preferences.tradePreference,
-        )
-      : [],
-    [showAlternatives, quickCars, filteredCars, filters, tradeAware, selectedCar, budget, noTopUp, preferences.radius, preferences.bodyPrefs, preferences.favoriteModels, preferences.prioritizeFavoriteModels, preferences.tradePreference],
+  // Listings outside the search filters that still suit the car's preferences.
+  const relaxedCars = useMemo(
+    () => getAlternativeCars(marketplaceCars, searchResults, filters, myCarForTrade, preferences, originCity)
+      .filter((car) => matchesCarPreferences(car, myCarForTrade, preferences)),
+    [marketplaceCars, searchResults, filters, myCarForTrade, preferences, originCity],
   );
+  const alternativeCars = showAlternatives ? relaxedCars : [];
   // Reciprocal candidates are shown separately, before the ordinary feed.
   // Neither a recommendation nor a star creates a confirmed Match.
-  const allDisplayCars = useMemo(
-    () => showAlternatives ? [...filteredCars, ...alternativeCars] : filteredCars,
-    [showAlternatives, filteredCars, alternativeCars],
-  );
   const smartSwapCars = useMemo(
-    () => allDisplayCars.filter(car => smartSwapScores.has(car.id))
+    () => [...filteredCars, ...alternativeCars].filter(car => smartSwapScores.has(car.id))
       .sort((a, b) => (smartSwapScores.get(b.id) ?? 0) - (smartSwapScores.get(a.id) ?? 0))
       .slice(0, 3),
-    [allDisplayCars, smartSwapScores],
+    [filteredCars, alternativeCars, smartSwapScores],
   );
-  const displayCars = useMemo(
-    () => allDisplayCars.filter(car => !smartSwapCars.some(smart => smart.id === car.id)),
-    [allDisplayCars, smartSwapCars],
-  );
-  const ordinaryExactCount = filteredCars.filter(car => !smartSwapCars.some(smart => smart.id === car.id)).length;
-  const pagination = useListingPagination(displayCars, JSON.stringify([smartSwapCars.map(car => car.id), filters, selectedCar?.id, selectedCar?.price, selectedCar?.city, budget, noTopUp, preferences.radius, preferences.bodyPrefs, preferences.favoriteModels, preferences.prioritizeFavoriteModels, preferences.tradePreference, mobileQuickFilter, userId]), marketplaceReady && filtersMounted && mounted && preferencesMounted);
+  const { displayCars, alternativesStartIndex, outsideStartIndex } = useMemo(() => {
+    const smartIds = new Set(smartSwapCars.map(car => car.id));
+    const notSmart = (car: Car) => !smartIds.has(car.id);
+    const exact = filteredCars.filter(notSmart);
+    const relaxed = alternativeCars.filter(notSmart);
+    const outside = outsidePreferenceCars.filter(notSmart);
+    return {
+      displayCars: [...exact, ...relaxed, ...outside],
+      alternativesStartIndex: relaxed.length > 0 ? exact.length : null,
+      outsideStartIndex: outside.length > 0 ? exact.length + relaxed.length : null,
+    };
+  }, [filteredCars, alternativeCars, outsidePreferenceCars, smartSwapCars]);
+  const pagination = useListingPagination(displayCars, JSON.stringify([smartSwapCars.map(car => car.id), filters, selectedCar?.id, selectedCar?.price, selectedCar?.city, budget, noTopUp, preferences.minReceived, preferences.radius, preferences.bodyPrefs, preferences.favoriteModels, preferences.prioritizeFavoriteModels, preferences.tradePreference, userId]), marketplaceReady && filtersMounted && mounted && preferencesMounted);
+
+  /** The trade-direction bar edits the selected car's preference, not a filter. */
+  async function setTradeDirection(direction: TradeDirection) {
+    setSwipeIndex(0);
+    const result = await updatePreferences({
+      tradePreference: direction,
+      ...(direction !== 'cheaper' ? { minReceived: 0 } : {}),
+      // Paying on top and "no top-up" contradict each other.
+      ...(direction === 'expensive' ? { noTopUp: false } : {}),
+    });
+    if (!result.ok) toast.error(result.message || 'Tip zamene nije sačuvan. Pokušaj ponovo.');
+  }
 
   const activeFilters = countActiveFilters(filters);
-  const advancedFilterCount = countActiveFilters({ ...filters, trade: 'all' });
+  const advancedFilterCount = countActiveFilters(filters);
   const activeCarName = selectedCar
     ? [selectedCar.brand, selectedCar.model].filter(Boolean).join(' ')
     : '';
@@ -197,7 +194,7 @@ export function useFeedState({
     setSwipeIndex(0);
     setSessionReviewedIds(new Set());
     setReplaySkippedIds(null);
-  }, [selectedId, filters]);
+  }, [selectedId, filters, preferences.tradePreference, preferences.budget, preferences.noTopUp, preferences.minReceived]);
 
   function openOffer(car: Car) {
     if (!UUID_RE.test(car.id) || !car.ownerId) {
@@ -333,14 +330,9 @@ export function useFeedState({
   // Once the filtered deck runs out, swipe keeps going with listings outside
   // the filters that are still a sensible trade for the user's car (budget,
   // no-top-up or similar value), ranked by the feed's usual rules.
-  const swipeAlternativePool = useMemo(
-    () => getAlternativeCars(
-      marketplaceCars, filteredCars, filters, tradeAware ? selectedCar : null,
-      budget, noTopUp, selectedCar?.city ?? '', preferences.radius, preferences.bodyPrefs,
-      preferences.favoriteModels, preferences.prioritizeFavoriteModels, preferences.tradePreference,
-    ).filter((car) => isWithinTradeBudget(car, tradeAware ? selectedCar : null, budget, noTopUp)),
-    [marketplaceCars, filteredCars, filters, tradeAware, selectedCar, budget, noTopUp, preferences.radius, preferences.bodyPrefs, preferences.favoriteModels, preferences.prioritizeFavoriteModels, preferences.tradePreference],
-  );
+  // Past the filtered deck, swipe continues with listings outside the search
+  // filters that still suit the selected car's preferences.
+  const swipeAlternativePool = relaxedCars;
   const isUnseenInSwipe = (car: Car) => !userId || !reviewedCarIds.has(car.id) || sessionReviewedIds.has(car.id);
   const swipeQueue = replaySkippedIds !== null
     ? {
@@ -432,8 +424,6 @@ export function useFeedState({
     unreadMatches,
     swipeIndex,
     setSwipeIndex,
-    mobileQuickFilter,
-    setMobileQuickFilter,
     preferences,
     preferencesMounted,
     budget,
@@ -461,15 +451,12 @@ export function useFeedState({
     gridScrollTop,
     previousView,
     tradeAware,
-    quickCars,
     filteredCars,
     hasSearchCriteria,
     showAlternatives,
     alternativeCars,
-    allDisplayCars,
     smartSwapCars,
     displayCars,
-    ordinaryExactCount,
     pagination,
     activeFilters,
     advancedFilterCount,
@@ -492,6 +479,11 @@ export function useFeedState({
     swipeIsAlternative,
     swipeIsSmartSwap,
     smartSwapsSettled,
+    outsidePreferenceCars,
+    alternativesStartIndex,
+    outsideStartIndex,
+    setTradeDirection,
+    updatePreferences,
     noSwipeResults,
     swipeTl,
     keyboardSwipeActions,

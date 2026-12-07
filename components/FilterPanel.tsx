@@ -21,17 +21,10 @@ import { BodyTypePicker } from '@/components/BodyTypePicker';
 interface FilterGroupsProps {
   filters: SearchFilters;
   update: (patch: Partial<SearchFilters>) => void;
-  /** Trade options only make sense once the user has a car to compare against. */
-  showTrade: boolean;
+  /** Unused: trade direction is a per-car preference now. Kept for callers. */
+  showTrade?: boolean;
   className?: string;
 }
-
-const TRADE_OPTIONS: { key: SearchFilters['trade']; label: string }[] = [
-  { key: 'all', label: 'Sve' },
-  { key: 'similar', label: 'Slična vrednost' },
-  { key: 'cheaper', label: 'Doplata tebi' },
-  { key: 'expensive', label: 'Ja doplaćujem' },
-];
 
 const FUEL_TYPES: FuelType[] = ['Diesel', 'Petrol', 'LPG', 'CNG', 'Hybrid', 'Electric'];
 
@@ -127,27 +120,11 @@ export function DesktopCompactFilterGroups({
   );
 }
 
-export function FilterGroups({ filters, update, showTrade, className = 'space-y-5' }: FilterGroupsProps) {
+export function FilterGroups({ filters, update, className = 'space-y-5' }: FilterGroupsProps) {
 
 
   return (
     <div className={className}>
-      {showTrade && (
-        <section>
-          <p className={GROUP_TITLE}>Vrednost zamene</p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {TRADE_OPTIONS.map(({ key, label }) => (
-              <button
-                key={key}
-                onClick={() => update({ trade: key })}
-                className={`${CHIP_BASE} ${filters.trade === key ? CHIP_ON : CHIP_OFF}`}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-        </section>
-      )}
 
       <section className="grid min-w-0 gap-2.5 sm:grid-cols-2 sm:gap-3">
         <div className="min-w-0">
@@ -213,6 +190,20 @@ export function FilterGroups({ filters, update, showTrade, className = 'space-y-
               {fuelLabel(fuel)}
             </button>
           ))}
+        </div>
+      </section>
+
+      <section>
+        <p className={GROUP_TITLE}>Menjač</p>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            aria-pressed={filters.automaticOnly}
+            onClick={() => update({ automaticOnly: !filters.automaticOnly })}
+            className={`${CHIP_BASE} ${filters.automaticOnly ? CHIP_ON : CHIP_OFF}`}
+          >
+            Samo automatik
+          </button>
         </div>
       </section>
 
@@ -335,9 +326,7 @@ export function FilterSidebar({ className = '', onReset, ...groups }: FilterPane
 /** The same groups, for the mobile sheet. */
 export function FilterSheetBody({ onReset, className, hideInlineReset = false, ...groups }: Omit<FilterPanelProps, 'className'> & { className?: string; hideInlineReset?: boolean }) {
   const active = countActiveFilters(groups.filters, false);
-  const visibleActive = groups.showTrade
-    ? active
-    : countActiveFilters({ ...groups.filters, trade: 'all' }, false);
+  const visibleActive = active;
 
   return (
     <div>

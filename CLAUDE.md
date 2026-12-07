@@ -35,6 +35,28 @@ in — without a car in the garage there is nothing to compare against. Signed-o
 CTA explaining what they are missing. Note these are gated on `authReady && isLoggedIn`, so the
 server render is always the public variant.
 
+## Filters vs. preferences
+
+Two different questions, kept apart on purpose:
+
+- **Search filters** (`use-search-prefs`, localStorage, shared by the feed, Pretraga and swipe):
+  what the user is looking at right now: brand, model, fuel, body, gearbox, price, year,
+  displacement, sort. The quick chips in the feed (Dizel, Benzin, Automatik, SUV, Noviji) are only
+  shortcuts that set these fields, so they are counted, saved and cleared like the rest.
+- **Car preferences** (`use-preferences`, Supabase `car_swap_preferences`, **one row per garage
+  car**): what the user would accept for the car they are offering: budget / no top-up / minimum
+  cash received, trade direction, plus softer wishes (radius, body styles, favourite models).
+  Budget and trade direction are hard rules: `partitionByPreferences` in `lib/listing-ranking.ts`
+  splits results into matching and "Van preferencija", and screens list the misfits last under
+  their own heading instead of hiding them. The trade-direction bar edits the selected car's
+  preference (`setTradeDirection`), never a filter; `SearchFilters.trade` is retired and always
+  `'all'`.
+
+Ordering is `rankListings` in the same file: an explicit sort (price, year) is honoured as chosen;
+the default "Najbolja zamena" is one weighted score (value gap, favourite model, distance within
+the radius, body style), ties keeping newest first. Do not reintroduce chained sorts, where the
+last sort silently overrides the earlier ones.
+
 New accounts start with an empty Supabase garage. `useGarage().selectedCar` is **null** in that
 state — it deliberately does not fall back to the demo cars in `DEFAULT_GARAGE_CARS`. Those are
 unreferenced seed data kept as a yardstick for realistic listings; using one as the comparison car

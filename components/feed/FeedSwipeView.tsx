@@ -78,7 +78,7 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                     <div className="mb-3 flex w-full max-w-sm items-start gap-2.5 rounded-xl border border-surface bg-elevated px-3 py-2.5 lg:max-w-2xl" role="status">
                       <Compass size={16} className="mt-0.5 shrink-0 text-tone-info" aria-hidden="true" />
                       <p className="text-xs leading-relaxed text-app-secondary">
-                        <span className="font-semibold text-app-primary">Van tvojih filtera, ali u tvom budžetu.</span>{' '}
+                        <span className="font-semibold text-app-primary">Van tvojih filtera, ali u skladu sa preferencijama za ovaj auto.</span>{' '}
                         Oglasi koji odgovaraju filterima su pregledani.
                       </p>
                     </div>

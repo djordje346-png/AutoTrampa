@@ -310,7 +310,7 @@ export default function ProfileClient() {
               }`}
             />
             <p className="mt-1.5 text-[11px] leading-relaxed text-app-muted">
-              Za zadati budžet prvo prikazujemo doplate najbliže tom iznosu, bez prekoračenja. Ako ostaviš 0 €, budžet ne utiče na redosled. Sva vozila ostaju dostupna.
+              Automobili za koje bi doplatio više od budžeta prikazuju se odvojeno, u odeljku „Van preferencija“. Ako ostaviš 0 €, budžet nema ograničenje.
             </p>
             <button
               ref={noTopUpButtonRef}

@@ -8,7 +8,7 @@ import { TRADE_FILTERS } from '@/components/feed/feed-constants';
 
 /** Sticky header: selected garage car, view switch and the trade filter bar. */
 export function FeedHeader({ feed }: { feed: FeedState }) {
-  const { cars, selectedCar, selectedId, selectCar, mounted, selectorOpen, setSelectorOpen, viewMode, setSwipeIndex, filters, updateFilters, selectorRef, handleAddListing, showTrade } = feed;
+  const { cars, selectedCar, selectedId, selectCar, mounted, selectorOpen, setSelectorOpen, viewMode, preferences, setTradeDirection, selectorRef, handleAddListing, showTrade } = feed;
 
   return (
     <>
@@ -107,19 +107,19 @@ export function FeedHeader({ feed }: { feed: FeedState }) {
             </div>
           </header>
 
-          {/* Trade filter bar */}
+          {/* Trade direction: edits the selected car's preference, not a search filter. */}
           {viewMode === 'swipe' && showTrade && (
           <div className="border-t border-surface dark:border-surface/50">
             <div className="app-container flex items-center gap-1.5 py-2 overflow-x-auto scrollbar-hide">
               {TRADE_FILTERS.map(({ key, label }) => (
                 <button
                   key={key}
-                  aria-pressed={filters.trade === key}
+                  aria-pressed={preferences.tradePreference === key}
                   disabled={!showTrade && key !== 'all'}
                   title={!showTrade && key !== 'all' ? 'Dodaj svoj auto da koristiš filtere doplate' : undefined}
-                  onClick={() => { updateFilters({ trade: key }); setSwipeIndex(0); }}
+                  onClick={() => { void setTradeDirection(key); }}
                   className={`control-focus flex-shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45 ${
-                    filters.trade === key
+                    preferences.tradePreference === key
                       ? 'border-control bg-control text-control-foreground hover:bg-control-hover'
                       : 'border-surface bg-elevated text-app-secondary hover:bg-hover-surface hover:border-control/40 hover:text-app-primary dark:border-[#2C3B51] dark:bg-[#19263B] dark:text-[#C4CDDA] dark:hover:bg-[#22344F]'
                   }`}

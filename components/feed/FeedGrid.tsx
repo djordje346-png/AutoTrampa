@@ -11,7 +11,7 @@ import { TRADE_FILTERS } from '@/components/feed/feed-constants';
 
 /** Grid mode: listing cards, alternatives and pagination. */
 export function FeedGrid({ feed }: { feed: FeedState }) {
-  const { marketplaceReady, cars, selectedCar, selectedId, selectCar, canAddCar, saved, isLoggedIn, likedCarIds, likeCar, isLiking, activeOfferIds, openMessage, messagingId, viewMode, setSwipeIndex, preferences, filters, updateFilters, resetFilters, filteredCars, showAlternatives, alternativeCars, smartSwapCars, displayCars, ordinaryExactCount, pagination, activeCarName, openOffer, handleAddListing, showTrade } = feed;
+  const { marketplaceReady, cars, selectedCar, selectedId, selectCar, canAddCar, saved, isLoggedIn, likedCarIds, likeCar, isLiking, activeOfferIds, openMessage, messagingId, viewMode, setSwipeIndex, preferences, filters, updateFilters, resetFilters, filteredCars, outsidePreferenceCars, alternativesStartIndex, outsideStartIndex, smartSwapCars, displayCars, pagination, setTradeDirection, activeCarName, openOffer, handleAddListing, showTrade } = feed;
 
   return (
     <>
@@ -27,7 +27,8 @@ export function FeedGrid({ feed }: { feed: FeedState }) {
                 onAddCar={handleAddListing}
                 filters={filters}
                 updateFilters={updateFilters}
-                onTradeChange={(trade) => { updateFilters({ trade }); setSwipeIndex(0); }}
+                onTradeChange={(trade) => { void setTradeDirection(trade); }}
+                tradeValue={preferences.tradePreference}
                 onResetFilters={resetFilters}
                 tradeOptions={TRADE_FILTERS}
                 showTrade={showTrade}
@@ -46,7 +47,7 @@ export function FeedGrid({ feed }: { feed: FeedState }) {
                 </div>
                 <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-app-muted">
                   <span>{marketplaceReady
-                    ? `Pronađeno ${filteredCars.length} ${filteredCars.length === 1 ? 'oglas' : 'oglasa'}`
+                    ? `Pronađeno ${filteredCars.length} ${filteredCars.length === 1 ? 'oglas' : 'oglasa'}${outsidePreferenceCars.length > 0 ? ` · još ${outsidePreferenceCars.length} van preferencija` : ''}`
                     : 'Oglasi se učitavaju…'}</span>
                   {selectedCar && (
                     <>
@@ -116,8 +117,8 @@ export function FeedGrid({ feed }: { feed: FeedState }) {
             {pagination.items.map((car, index) => {
               const tl = showTrade ? getTradeLabel(selectedCar, car) : null;
               const globalIndex = (pagination.page - 1) * LISTINGS_PER_PAGE + index;
-              const startsAlternatives = showAlternatives && alternativeCars.length > 0
-                && globalIndex === ordinaryExactCount;
+              const startsAlternatives = globalIndex === alternativesStartIndex;
+              const startsOutside = globalIndex === outsideStartIndex;
               return (
                 <div key={car.id} className="contents">
                   {startsAlternatives && (
@@ -128,7 +129,17 @@ export function FeedGrid({ feed }: { feed: FeedState }) {
                           : `Pronašli smo samo ${filteredCars.length} ${filteredCars.length === 1 ? 'oglas' : 'oglasa'} po tvojim kriterijumima.`}
                       </p>
                       <p className="mt-1 text-xs leading-5 text-app-secondary">
-                        Ispod su druga vozila koja bi te mogla zanimati, poređana po postojećim pravilima sortiranja.
+                        Ispod su druga vozila koja odgovaraju preferencijama za tvoj auto, poređana po istim pravilima.
+                      </p>
+                    </div>
+                  )}
+                  {startsOutside && (
+                    <div className="col-span-full rounded-xl border border-surface bg-elevated/50 px-4 py-3 dark:border-[#35465E] dark:bg-[#19263B]/70" role="status">
+                      <p className="text-[13px] font-semibold text-app-primary">
+                        Van preferencija{activeCarName ? ` za ${activeCarName}` : ''}
+                      </p>
+                      <p className="mt-1 text-xs leading-5 text-app-secondary">
+                        Ovi oglasi odgovaraju pretrazi, ali ne i budžetu ili tipu zamene koji si podesio za ovaj auto.
                       </p>
                     </div>
                   )}

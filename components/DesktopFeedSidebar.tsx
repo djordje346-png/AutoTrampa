@@ -28,6 +28,8 @@ interface DesktopFeedSidebarProps {
   filters: SearchFilters;
   updateFilters: (patch: Partial<SearchFilters>) => void;
   onTradeChange: (trade: TradeFilter) => void;
+  /** The selected car's trade-direction preference. */
+  tradeValue: TradeFilter;
   onResetFilters: () => void;
   tradeOptions: TradeOption[];
   showTrade: boolean;
@@ -46,6 +48,7 @@ export function DesktopFeedSidebar({
   filters,
   updateFilters,
   onTradeChange,
+  tradeValue,
   onResetFilters,
   tradeOptions,
   showTrade,
@@ -190,9 +193,9 @@ export function DesktopFeedSidebar({
                 type="button"
                 key={key}
                 onClick={() => onTradeChange(key)}
-                aria-pressed={filters.trade === key}
+                aria-pressed={tradeValue === key}
                 className={`control-focus min-h-8 rounded-full border px-2 py-1 text-[9px] font-semibold leading-tight transition-colors ${
-                  filters.trade === key
+                  tradeValue === key
                     ? 'border-control bg-control text-control-foreground hover:bg-control-hover'
                     : 'border-surface bg-elevated text-app-secondary hover:border-control/60 dark:border-surface dark:text-app-secondary'
                 }`}
