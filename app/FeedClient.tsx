@@ -3,6 +3,7 @@
 import { useCallback, useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Car } from '@/types';
+import { PUBLIC_DEMO_CARS } from '@/lib/cars';
 import { useMarketplace } from '@/hooks/use-marketplace';
 import { useAuth } from '@/hooks/use-auth';
 import CarForm from '@/components/CarForm';
