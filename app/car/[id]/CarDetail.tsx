@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { HeartHandshake, MessageCircle, ArrowLeftRight, Phone, MapPin, Gauge, Fuel, Settings2, Star, Calendar, Zap, Share2, Check, Plus, Info, Pencil, CarFront, ChevronLeft, ChevronRight, Maximize2, ImageOff, Palette } from 'lucide-react';
+import { HeartHandshake, MessageCircle, ArrowLeftRight, Phone, MapPin, Gauge, Fuel, Settings2, Calendar, Zap, Share2, Check, Plus, Info, Pencil, CarFront, ChevronLeft, ChevronRight, Maximize2, ImageOff, Palette } from 'lucide-react';
 import { carTitle, formatEuro, formatKm, formatYear } from '@/lib/cars';
 import { getTradeLabel } from '@/lib/trade';
 import TradeBadge from '@/components/TradeBadge';
@@ -55,7 +55,10 @@ export default function CarDetail({ car: listing }: { car: Car }) {
   const ownerContact = useContactPhone(isOwner ? null : { carId: car.id });
   const ownerGarageCar = isOwner ? garageCars.find((garageCar) => garageCar.id === car.id) ?? null : null;
   const showTrade = authReady && isLoggedIn && !isOwner && selectedCar !== null;
-  const location = [displayValue(car.city), displayValue(car.country)].filter(Boolean).join(', ');
+  // Every listing is in Serbia, and the stored country is the English "Serbia":
+  // show it only if it is ever something else.
+  const country = displayValue(car.country);
+  const location = [displayValue(car.city), country && country !== 'Serbia' ? country : ''].filter(Boolean).join(', ');
   const { openListingConversation } = useMessages({ poll: false });
   const [openingChat, setOpeningChat] = useState(false);
   const chatBusy = useRef(false);
@@ -300,7 +303,7 @@ export default function CarDetail({ car: listing }: { car: Car }) {
               <div className="mt-4 flex min-w-0 items-center gap-3">
                 <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-elevated font-heading text-lg font-semibold text-app-primary" aria-hidden="true">{car.owner.name?.trim().charAt(0) || 'K'}</span>
                 <div className="min-w-0"><p className="break-words font-semibold text-app-primary">{car.owner.name || 'Vlasnik vozila'}</p>{knownValue(car.owner.city) && <p className="mt-1 break-words text-xs text-app-muted">{car.owner.city}</p>}</div>
-                {car.ownerId && Number.isFinite(car.owner.rating) && car.owner.rating > 0 && <span className="ml-auto inline-flex shrink-0 items-center gap-1 rounded-lg bg-elevated px-2 py-1 text-xs font-semibold text-app-primary" aria-label={`Ocena vlasnika ${car.owner.rating.toFixed(1)} od 5`}><Star size={14} className="text-brand-text" aria-hidden="true" />{car.owner.rating.toFixed(1)}</span>}
+                {/* No owner rating badge until ratings come from real reviews: every account starts at 5.0. */}
               </div>
               {isOwner && <p className="mt-4 text-sm leading-relaxed text-app-secondary">Podatke i fotografije možeš da promeniš dugmetom „Uredi oglas”.</p>}
             </div>

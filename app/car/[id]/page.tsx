@@ -58,9 +58,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title,
     description,
+    alternates: { canonical: `/car/${car.id}` },
     openGraph: {
       title,
       description,
+      url: `/car/${car.id}`,
       type: 'article',
       images: car.image ? [{ url: car.image, alt: title }] : undefined,
     },
