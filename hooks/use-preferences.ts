@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { useUser } from '@/hooks/use-user';
 import { useActiveGarageCarId } from '@/hooks/use-garage';
@@ -104,7 +104,10 @@ export function usePreferences(explicitCarId?: string | null) {
       if (cancelled) return;
       if (error) {
         // A failed read must not be mistaken for a blank preference record.
+        // Retry shortly: until it succeeds, screens wait instead of showing
+        // the wrong car's rules.
         setSnapshot({ key: 'error', value: DEFAULT_PREFERENCES, exists: false });
+        window.setTimeout(() => { if (!cancelled) setRevision(x => x + 1); }, 3000);
         return;
       }
       setSnapshot({
@@ -116,10 +119,13 @@ export function usePreferences(explicitCarId?: string | null) {
   }, [key, revision, carId, userId]);
 
   const loaded = !key || snapshot.key === key;
-  const preferences: Preferences = {
+  const phoneAfterMatch = profileMatches ? user.phoneAfterMatch : true;
+  // Stable identity, so filtering and ranking memoised on it do not rerun on
+  // every render.
+  const preferences: Preferences = useMemo(() => ({
     ...(key && loaded ? snapshot.value : DEFAULT_PREFERENCES),
-    phoneAfterMatch: profileMatches ? user.phoneAfterMatch : true,
-  };
+    phoneAfterMatch,
+  }), [key, loaded, snapshot.value, phoneAfterMatch]);
 
   const update = useCallback(async (patch: PreferencePatch) => {
     if (!authReady || !profileMatches || !userId) {

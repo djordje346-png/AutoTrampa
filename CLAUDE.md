@@ -95,8 +95,8 @@ localStorage-dependent UI on the `ready`/`mounted` flag.
 | `use-marketplace` | Supabase `cars` + `lib/cars.ts` | public DB listings (newest 300) mixed with demo listings; phone numbers are never selected |
 | `use-saved` | Supabase `saved_cars` + `autotrampa_saved` | authenticated real listings; demo listing ids stay local |
 | `use-messages` | Supabase `conversations`, `messages` | participant-only conversations and messages; per-user archive. Polls only where `{ poll: true }` is passed (Poruke); the footer subscribes for the badge without a timer |
-| `use-preferences` | `autotrampa_preferences` | radius, body prefs, privacy, feed trade filter |
-| `use-search-prefs` | `autotrampa_search_prefs` | body type + sort on Pretraga |
+| `use-preferences` | Supabase `car_swap_preferences` (one row per garage car) + `profiles` | per-car budget, no top-up, min received, trade direction, radius, body styles, favourite models; `phoneAfterMatch` lives on the profile |
+| `use-search-prefs` | `autotrampa_search_prefs` | search filters + sort, shared by feed, Pretraga and swipe |
 | `use-theme` | `autotrampa_theme` | light/dark (also set pre-paint by an inline script) |
 
 `lib/storage.ts` wraps localStorage for demo preferences/messages/saves. `lib/image.ts` downsizes
@@ -199,6 +199,11 @@ already has `profiles`, `cars`, `saved_cars` and `conversations`; the migration 
 adds car display/image fields and configures Storage. Don't reintroduce public profile reads because
 the profile table contains phone numbers.
 
+**Schema drift:** `car_swap_preferences` and the `find_smart_swaps` RPC exist in the live database
+but have no migration in this repo. A fresh database built from `supabase/migrations/` would lack
+them and per-car preferences and smart swaps would fail. Dump them from the live project into a
+migration before relying on the folder to rebuild the schema.
+
 `middleware.ts` is the only server-side session code: it refreshes the Supabase auth cookie on
 navigation so a stale cookie cannot make the first server render look anonymous. It fails open (any
 error just serves the request) because the client-side session is what every screen actually reads,
@@ -208,7 +213,7 @@ and `config.matcher` must keep excluding `_next/static`, `_next/image` and the m
 
 `profiles` is written only through the column grants (`id, name, city, phone` for insert;
 `name, city, phone` for update) restored by
-`20261002120000_restrict_profiles_write_columns.sql`. `rating`, `trade_count` and `verified` are
+`20261009124608_restrict_profiles_write_columns.sql`. `rating`, `trade_count` and `verified` are
 server-owned: RLS restricts which row a client may write but never which columns, so a table-level
 `grant update` would let a user award themselves a 5.0 rating and the verified badge. Keep any new
 profile write inside that column list.
