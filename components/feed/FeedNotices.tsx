@@ -36,7 +36,7 @@ const QUICK_FILTERS: {
 
 /** Prompts above the grid: smart swaps, add-your-car, sign-in and no-results states. */
 export function FeedNotices({ feed }: { feed: FeedState }) {
-  const { marketplaceReady, cars, selectedCar, selectedId, selectCar, canAddCar, isLoggedIn, authReady, requireAuth, viewMode, setSwipeIndex, filters, updateFilters, outsidePreferenceCars, resetFilters, setFiltersOpen, filteredCars, alternativeCars, handleAddListing, enterSwipeMode } = feed;
+  const { marketplaceReady, cars, selectedCar, selectedId, selectCar, canAddCar, isLoggedIn, authReady, requireAuth, viewMode, setSwipeIndex, filters, updateFilters, outsidePreferenceCars, resetFilters, setFiltersOpen, filteredCars, alternativeCars, handleAddListing, enterSwipeMode, activeFilters } = feed;
 
   return (
     <>
@@ -71,7 +71,7 @@ export function FeedNotices({ feed }: { feed: FeedState }) {
             <div className="min-w-0 space-y-2">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-xs font-bold text-app-primary dark:text-app-primary">Brzi filteri</h2>
-                <button type="button" onClick={() => setFiltersOpen(true)} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-text"><SlidersHorizontal size={13}/> Svi filteri</button>
+                <button type="button" onClick={() => setFiltersOpen(true)} aria-label={`Svi filteri${activeFilters > 0 ? ` (${activeFilters} aktivnih)` : ''}`} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-text"><SlidersHorizontal size={13}/> Svi filteri{activeFilters > 0 && <span className="ml-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-brand-500 px-1.5 text-[10px] font-bold text-on-accent">{activeFilters}</span>}</button>
               </div>
               <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide" aria-label="Brzi filteri">
                 {QUICK_FILTERS.map(({ key, label, isOn, toggle }) => {
