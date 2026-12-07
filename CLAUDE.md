@@ -105,14 +105,19 @@ components/AuthOverlay.tsx  sign-in as an interruption, opened by requireAuth
 components/SignedOut.tsx    placeholder for the personal screens
 app/page.tsx              server shell for /: fetches recent listings, Suspense fallback
                           is the full public landing (the only HTML crawlers see)
-app/FeedClient.tsx        feed: grid + Tinder-style swipe, trade filters
+app/FeedClient.tsx        feed entry: landing vs. signed-in feed, composes components/feed/*
+components/feed/use-feed-state.ts  all feed state, derived lists and handlers; the parts
+                          (FeedHeader, FeedNotices, FeedFilterSheet, FeedSwipeView,
+                          FeedGrid) render from its returned `FeedState`
 app/<route>/page.tsx      server shell: metadata + robots, renders the client view
 app/<route>/*Client.tsx   the client view (SearchClient, GarageClient, …)
 app/car/[id]/page.tsx     server shell: resolve the listing (demo seed OR Supabase),
                           generateStaticParams + per-listing metadata + 404
 app/car/[id]/CarDetail.tsx  the client view, receives an already-resolved car
 components/CarForm.tsx    add/edit form — renders its own full-screen portal,
-                          so never wrap it in a sheet
+                          so never wrap it in a sheet. Steps live in
+                          components/car-form/ (StepVehicle, StepListing, StepPhotos);
+                          pure options/validation/conversion in lib/car-form.ts
 components/BottomSheet.tsx    Escape, backdrop, scroll lock, focus
 components/TradeOfferSheet.tsx  the offer flow, shared by feed/search/saved/detail
 components/ProfileEditSheet.tsx  edits private profile fields and refreshes public owner labels
@@ -160,7 +165,7 @@ route views must use `<section>`/`<div>` and must not repeat that id.
   use `.app-page-header` with the container inside it, so the background stays full-bleed while the
   title lines up with the content below). Never re-state `max-w-*` or horizontal `px-*` per screen —
   a divergence there is what makes a header look off-centre against its cards. Vertical padding
-  stays per screen. The grid in `app/FeedClient.tsx` is the reference implementation.
+  stays per screen. The grid in `components/feed/FeedGrid.tsx` is the reference implementation.
 - **No context providers**: state is module-level stores, by design.
 
 ## Supabase setup
