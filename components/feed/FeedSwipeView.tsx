@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Heart, HeartHandshake, ArrowLeft, ChevronRight, X, CircleCheck as CheckCircle, MapPin, Gauge, CalendarDays, Settings2, Flame, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { Heart, HeartHandshake, Sparkles, Compass, ArrowLeft, ChevronRight, X, CircleCheck as CheckCircle, MapPin, Gauge, CalendarDays, Settings2, Flame, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { carTitle, formatEuro, formatKm, formatYear } from '@/lib/cars';
 import { transmissionLabel } from '@/lib/labels';
 import { carSubtitle } from '@/lib/car-row';
@@ -11,7 +11,7 @@ import type { FeedState } from '@/components/feed/use-feed-state';
 
 /** Mobile swipe mode: card stack, drag gestures and like/skip actions. */
 export function FeedSwipeView({ feed }: { feed: FeedState }) {
-  const { cars, saved, likedCarIds, resetPasses, viewMode, unreadMatches, swipeIndex, setSwipeIndex, filters, updateFilters, resetFilters, setFiltersOpen, dragX, setDragX, isAnimating, setIsAnimating, showSwipeHint, setSessionReviewedIds, setReplaySkippedIds, dragStart, activeFilters, handleSwipeLike, handleSwipeSkip, handlePointerDown, handlePointerMove, handlePointerUp, exitSwipeMode, swipeEligibleCars, swipeCars, swipeCar, noSwipeResults, swipeTl } = feed;
+  const { cars, saved, likedCarIds, resetPasses, viewMode, unreadMatches, swipeIndex, setSwipeIndex, filters, updateFilters, resetFilters, setFiltersOpen, dragX, setDragX, isAnimating, setIsAnimating, showSwipeHint, setSessionReviewedIds, setReplaySkippedIds, dragStart, activeFilters, handleSwipeLike, handleSwipeSkip, handlePointerDown, handlePointerMove, handlePointerUp, exitSwipeMode, swipeEligibleCars, swipeCars, swipeCar, swipeIsAlternative, swipeIsSmartSwap, noSwipeResults, swipeTl } = feed;
 
   return (
     <>
@@ -38,6 +38,9 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                 aria-label={`Filteri${activeFilters > 0 ? ` (${activeFilters} aktivnih)` : ''}`}
               >
                 <SlidersHorizontal size={16} />Filteri
+                {activeFilters > 0 && (
+                  <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-brand-500 px-1.5 text-[10px] font-bold text-on-accent">{activeFilters}</span>
+                )}
               </button>
             </div>
 
@@ -62,6 +65,17 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                       style={{ width: `${((swipeIndex + 1) / swipeCars.length) * 100}%` }}
                     />
                   </div>
+
+                  {/* Past the filtered deck: say so, so it never looks like the filters stopped working. */}
+                  {swipeIsAlternative && (
+                    <div className="mb-3 flex w-full max-w-sm items-start gap-2.5 rounded-xl border border-surface bg-elevated px-3 py-2.5 lg:max-w-2xl" role="status">
+                      <Compass size={16} className="mt-0.5 shrink-0 text-tone-info" aria-hidden="true" />
+                      <p className="text-xs leading-relaxed text-app-secondary">
+                        <span className="font-semibold text-app-primary">Van tvojih filtera, ali u tvom budžetu.</span>{' '}
+                        Oglasi koji odgovaraju filterima su pregledani.
+                      </p>
+                    </div>
+                  )}
 
                   {/* Card stack */}
                   <div className="app-swipe-card relative w-full max-w-sm lg:max-w-2xl">
@@ -94,6 +108,11 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                         <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/35 pointer-events-none" />
 
                         {!swipeCar.ownerId && <span className="pointer-events-none absolute bottom-3 left-3 text-[10px] font-bold uppercase tracking-wide text-white drop-shadow">Demo</span>}
+                        {swipeIsSmartSwap && (
+                          <span className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-sm">
+                            <Sparkles size={12} aria-hidden="true" />Dobar match
+                          </span>
+                        )}
 
                         {/* LIKE badge */}
                         <div

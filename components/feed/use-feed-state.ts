@@ -22,6 +22,7 @@ import { LISTINGS_PER_PAGE, useListingPagination } from '@/hooks/use-listing-pag
 import { useFeedView } from '@/hooks/use-feed-view';
 import { useMessages } from '@/hooks/use-messages';
 import { UUID_RE } from '@/components/feed/feed-constants';
+import { buildSwipeQueue, isWithinTradeBudget } from '@/lib/swipe-queue';
 
 /**
  * All state, derived data and handlers of the signed-in feed. The parts in
@@ -329,13 +330,29 @@ export function useFeedState({
   // A skipped listing can be excluded by price, trade direction or radius,
   // even while it remains available in the marketplace.
   const swipeEligibleCars = marketplaceCars;
-  const swipeCars = replaySkippedIds !== null
-    ? replaySkippedIds.map(id => swipeEligibleCars.find(car => car.id === id)).filter((car): car is Car => Boolean(car))
-    : userId
-      ? filteredCars.filter((car) => !reviewedCarIds.has(car.id) || sessionReviewedIds.has(car.id))
-      : filteredCars;
+  // Once the filtered deck runs out, swipe keeps going with listings outside
+  // the filters that are still a sensible trade for the user's car (budget,
+  // no-top-up or similar value), ranked by the feed's usual rules.
+  const swipeAlternativePool = useMemo(
+    () => getAlternativeCars(
+      marketplaceCars, filteredCars, filters, tradeAware ? selectedCar : null,
+      budget, noTopUp, selectedCar?.city ?? '', preferences.radius, preferences.bodyPrefs,
+      preferences.favoriteModels, preferences.prioritizeFavoriteModels, preferences.tradePreference,
+    ).filter((car) => isWithinTradeBudget(car, tradeAware ? selectedCar : null, budget, noTopUp)),
+    [marketplaceCars, filteredCars, filters, tradeAware, selectedCar, budget, noTopUp, preferences.radius, preferences.bodyPrefs, preferences.favoriteModels, preferences.prioritizeFavoriteModels, preferences.tradePreference],
+  );
+  const isUnseenInSwipe = (car: Car) => !userId || !reviewedCarIds.has(car.id) || sessionReviewedIds.has(car.id);
+  const swipeQueue = replaySkippedIds !== null
+    ? {
+        cars: replaySkippedIds.map(id => swipeEligibleCars.find(car => car.id === id)).filter((car): car is Car => Boolean(car)),
+        firstAlternativeIndex: null,
+      }
+    : buildSwipeQueue(filteredCars.filter(isUnseenInSwipe), swipeAlternativePool.filter(isUnseenInSwipe), smartSwapScores);
+  const swipeCars = swipeQueue.cars;
   const swipeCar = swipeCars[swipeIndex];
-  const noSwipeResults = replaySkippedIds === null && filteredCars.length === 0;
+  const swipeIsAlternative = swipeQueue.firstAlternativeIndex !== null && swipeIndex >= swipeQueue.firstAlternativeIndex;
+  const swipeIsSmartSwap = Boolean(swipeCar && !swipeIsAlternative && smartSwapScores.has(swipeCar.id));
+  const noSwipeResults = replaySkippedIds === null && filteredCars.length === 0 && swipeAlternativePool.length === 0;
   const swipeTl = swipeCar && showTrade ? getTradeLabel(selectedCar, swipeCar) : null;
   const keyboardSwipeActions = useRef<{ skip: () => void; like: () => void }>({
     skip: () => undefined,
@@ -472,6 +489,8 @@ export function useFeedState({
     swipeEligibleCars,
     swipeCars,
     swipeCar,
+    swipeIsAlternative,
+    swipeIsSmartSwap,
     noSwipeResults,
     swipeTl,
     keyboardSwipeActions,
