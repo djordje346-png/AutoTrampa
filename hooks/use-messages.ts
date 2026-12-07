@@ -5,6 +5,7 @@ import { getSupabase } from "@/lib/supabase";
 import { useAuth } from "@/hooks/use-auth";
 import { carTitle } from "@/lib/cars";
 import { offerError } from "@/lib/trade-offers";
+import { isMessagesRealtimeLive, subscribeMessagesRealtime } from "@/lib/messages-realtime";
 
 export interface ChatMessage {
   id: string;
@@ -178,8 +179,11 @@ export function useMessages(options?: { poll?: boolean }) {
     };
     void load();
 
+    // New messages arrive over Realtime; the timer is only a safety net for
+    // when the channel is down, so it skips its tick while Realtime is live.
+    const unsubscribeRealtime = subscribeMessagesRealtime(userId);
     const timer = poll ? window.setInterval(() => {
-      if (document.visibilityState === "visible") void load();
+      if (document.visibilityState === "visible" && !isMessagesRealtimeLive()) void load();
     }, 20_000) : null;
     // Coming back to the tab is the other moment the count can be stale.
     // Only refresh when there is a session, so signed-out browsing stays quiet.
@@ -191,6 +195,7 @@ export function useMessages(options?: { poll?: boolean }) {
     document.addEventListener("visibilitychange", onVisible);
     return () => {
       cancelled = true;
+      unsubscribeRealtime();
       if (timer !== null) window.clearInterval(timer);
       window.removeEventListener("focus", onVisible);
       window.removeEventListener("autotrampa:messages", onVisible);

@@ -904,3 +904,14 @@ export const MARKETPLACE_CARS: Car[] = [
 
 // Distinct demo models with locally hosted, attributed photographs.
 MARKETPLACE_CARS.unshift(...ADDITIONAL_DEMO_CARS);
+
+/**
+ * Demo listings are on unless `NEXT_PUBLIC_SHOW_DEMO` is explicitly "false".
+ * Set it to "false" in Vercel before launch to hide every demo car from the
+ * feed, search, sitemap and listing pages at once (demo URLs then 404).
+ * Read at build time, so changing it needs a redeploy.
+ */
+export const SHOW_DEMO = process.env.NEXT_PUBLIC_SHOW_DEMO !== 'false';
+
+/** The demo seed as the public site should see it: empty when demos are off. */
+export const PUBLIC_DEMO_CARS: Car[] = SHOW_DEMO ? MARKETPLACE_CARS : [];

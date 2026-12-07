@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Car } from '@/types';
-import { MARKETPLACE_CARS } from '@/lib/cars';
+import { PUBLIC_DEMO_CARS } from '@/lib/cars';
 import { getSupabase } from '@/lib/supabase';
 import { PUBLIC_CAR_ROW_COLUMNS, rowToCar, type CarRow } from '@/lib/car-row';
 import { useAuth } from '@/hooks/use-auth';
@@ -79,5 +79,5 @@ export function useMarketplace(enabled = true) {
         ready: marketplaceCache.has(cacheKey),
       };
 
-  return { cars: [...visibleSnapshot.cars, ...MARKETPLACE_CARS], ready: visibleSnapshot.ready };
+  return { cars: [...visibleSnapshot.cars, ...PUBLIC_DEMO_CARS], ready: visibleSnapshot.ready };
 }
