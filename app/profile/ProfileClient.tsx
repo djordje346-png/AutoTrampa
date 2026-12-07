@@ -193,7 +193,7 @@ export default function ProfileClient() {
             </div>
             <div className="w-px h-8 bg-surface dark:bg-elevated" />
             <div className="flex-1 text-center">
-              <p className="text-base font-bold text-app-primary dark:text-app-primary">{user.rating}</p>
+              <p className="text-base font-bold text-app-primary dark:text-app-primary">{user.trades > 0 ? user.rating : '—'}</p>
               <p className="text-[10px] text-app-muted">Ocena</p>
             </div>
           </div>

@@ -6,6 +6,7 @@ import type { BodyType, CarForm as CarFormType, FuelType, MyGarageCar, Transmiss
 import { userStore, shortName } from '@/hooks/use-user';
 import { getSerbianPlace } from '@/lib/city-coordinates';
 import { formatKm } from '@/lib/cars';
+import { fuelLabel } from '@/lib/labels';
 
 export const FUEL_TYPES: FuelType[] = [
   'Diesel',
@@ -89,7 +90,7 @@ export function autoDescription(form: CarFormType): string {
     form.year && `godište ${form.year}`,
     form.color && form.color.toLowerCase(),
     form.mileage && formatKm(Number(form.mileage)),
-    [form.power, form.fuelType].filter(Boolean).join(' '),
+    [form.power, form.fuelType ? fuelLabel(form.fuelType) : ''].filter(Boolean).join(' '),
   ].filter(Boolean);
   return `${bits.join(' · ')}.`;
 }

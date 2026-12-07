@@ -237,12 +237,13 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                         .filter(car => !likedCarIds.has(car.id))
                         .filter(car => storedPassIds.size === 0 || storedPassIds.has(car.id))
                         .map(car => car.id);
-                      // When every available listing is already liked or prior
-                      // resets removed all passes, still let the user replay the
-                      // deck. Replaying does NOT reset any likes in the database.
+                      // When prior resets removed all passes, replay every
+                      // available listing the user has not liked.
+                      // Liked cars never come back: they are already in Sačuvano and
+                      // in a pending match.
                       const replayIds = preferredIds.length > 0
                         ? preferredIds
-                        : swipeEligibleCars.map(car => car.id);
+                        : swipeEligibleCars.filter(car => !likedCarIds.has(car.id)).map(car => car.id);
                       if (replayIds.length === 0) {
                         toast.message('Trenutno nema dostupnih oglasa za ponovno pregledanje.');
                         return;
