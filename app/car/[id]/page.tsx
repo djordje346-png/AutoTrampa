@@ -1,7 +1,7 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { MARKETPLACE_CARS, formatEuro, formatKm } from '@/lib/cars';
+import { PUBLIC_DEMO_CARS, formatEuro, formatKm } from '@/lib/cars';
 import { fetchListing, listingTitle } from '@/lib/listings';
 import { fuelLabel } from '@/lib/labels';
 import type { Car } from '@/types';
@@ -24,7 +24,7 @@ import CarDetail from './CarDetail';
  * render both need the same listing within one request.
  */
 export function generateStaticParams() {
-  return MARKETPLACE_CARS.map((car) => ({ id: car.id }));
+  return PUBLIC_DEMO_CARS.map((car) => ({ id: car.id }));
 }
 
 /** One minute: a fresh listing becomes shareable quickly without a rebuild. */
@@ -37,10 +37,10 @@ interface PageProps {
 }
 
 const getCar = cache(async (id: string): Promise<Car | null> => {
-  const demo = MARKETPLACE_CARS.find((car) => car.id === id);
+  const demo = PUBLIC_DEMO_CARS.find((car) => car.id === id);
   if (demo) return demo;
   // Preserve links to the earlier repeated demo examples.
-  const legacyDemo = id.startsWith('demo-dodatni-') ? MARKETPLACE_CARS.find(car => car.id === id.slice('demo-dodatni-'.length)) : null;
+  const legacyDemo = id.startsWith('demo-dodatni-') ? PUBLIC_DEMO_CARS.find(car => car.id === id.slice('demo-dodatni-'.length)) : null;
   if (legacyDemo) return legacyDemo;
   // Everything else has to come from the database; a slug that is not in the
   // seed can never exist there, and the lookup returns null without a request.
