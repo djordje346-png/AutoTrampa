@@ -6,6 +6,7 @@ import { ArrowLeftRight, CheckCircle, CarFront } from "lucide-react";
 import { BottomSheet } from "@/components/BottomSheet";
 import { useGarage } from "@/hooks/use-garage";
 import { sendTradeOffer } from "@/lib/trade-offers";
+import { getTradeLabel } from "@/lib/trade";
 import { toast } from "sonner";
 import type { Car, MyGarageCar } from "@/types";
 
@@ -104,7 +105,7 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
           >
             {(cars.length ? cars : [offered]).map((item) => (
               <option key={item.id} value={item.id}>
-                {item.brand} {item.model} · {item.year}
+                {[`${item.brand} ${item.model}`, item.year].filter(Boolean).join(" · ")}
               </option>
             ))}
           </select>
@@ -146,11 +147,11 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
           </div>
           <div className="mb-5 rounded-xl bg-brand-500/10 px-4 py-3">
             <p className="text-sm font-semibold text-app-primary">
-              Doplata po dogovoru
+              {getTradeLabel(offered, car).label}
             </p>
             <p className="mt-1 text-xs leading-relaxed text-app-secondary">
-              Ponuda pokazuje koji automobil nudiš. Iznos dogovarate direktno sa
-              vlasnikom.
+              Orijentaciona razlika oglašenih vrednosti. Konačnu doplatu
+              dogovarate direktno sa vlasnikom.
             </p>
           </div>
           <label
