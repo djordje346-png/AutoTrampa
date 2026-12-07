@@ -22,6 +22,8 @@ import { CitySelect } from '@/components/CitySelect';
 import { getSerbianPlace } from '@/lib/city-coordinates';
 import { VehicleCombobox } from '@/components/VehicleCombobox';
 import { formatKm } from '@/lib/cars';
+import { useMarketplace } from '@/hooks/use-marketplace';
+import { checkPrice } from '@/lib/price-check';
 
 const FUEL_TYPES: FuelType[] = [
   'Diesel',
@@ -245,6 +247,8 @@ function CarFormFields({
   step,
 }: CarFormFieldsProps) {
   const [manualModelSelected, setManualModelSelected] = useState(false);
+  // Comparable listings for the price hint. Shares the feed's cached query.
+  const { cars: marketplaceCars } = useMarketplace();
   const [openEquipmentGroups, setOpenEquipmentGroups] = useState<Set<string>>(() => new Set(['safety']));
 
   function update<K extends keyof CarFormType>(
@@ -293,6 +297,10 @@ function CarFormFields({
   const labelClass =
     'mb-2 block text-xs font-medium text-app-muted lg:mb-1.5';
   const modelOptions = getCarModels(form.brand);
+  const priceHint = checkPrice(
+    { brand: form.brand, model: form.model, year: parseInt(form.year, 10) || null, price: parseInt(form.price, 10) || 0 },
+    marketplaceCars,
+  );
   const hasEngineDetails = Boolean(form.engine || form.displacement || form.power || form.torque);
   const showManualModel = manualModelSelected || Boolean(
     form.model.trim() && !isCataloguedModel(form.brand, form.model),
@@ -459,6 +467,9 @@ function CarFormFields({
               </span>
             </div>
             <FieldError message={errors.price} />
+            {!errors.price && priceHint && (
+              <p className="mt-1.5 text-xs font-medium leading-relaxed text-tone-warn" aria-live="polite">{priceHint.message}</p>
+            )}
             <p className="mt-1 text-[10px] leading-relaxed text-app-muted">Okvirna vrednost oglasa za poređenje i obračun doplate.</p>
           </div>
 
