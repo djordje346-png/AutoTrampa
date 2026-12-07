@@ -21,6 +21,7 @@ import { ImageUpload } from '@/components/image-upload';
 import { CitySelect } from '@/components/CitySelect';
 import { getSerbianPlace } from '@/lib/city-coordinates';
 import { VehicleCombobox } from '@/components/VehicleCombobox';
+import { formatKm } from '@/lib/cars';
 
 const FUEL_TYPES: FuelType[] = [
   'Diesel',
@@ -102,7 +103,7 @@ function autoDescription(form: CarFormType): string {
     [form.brand, form.model, form.generation].filter(Boolean).join(' '),
     form.year && `godište ${form.year}`,
     form.color && form.color.toLowerCase(),
-    form.mileage && `${Number(form.mileage).toLocaleString('sr-RS')} km`,
+    form.mileage && formatKm(Number(form.mileage)),
     [form.power, form.fuelType].filter(Boolean).join(' '),
   ].filter(Boolean);
   return `${bits.join(' · ')}.`;

@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { FavoriteModelsEditor } from '@/components/FavoriteModelsEditor';
 import { usePreferences, type Preferences } from '@/hooks/use-preferences';
 import { BODY_TYPES } from '@/lib/body-types';
+import { formatEuro } from '@/lib/cars';
 
 type Trade = Preferences['tradePreference'];
 const directions: {value: Trade; label: string; detail: string}[] = [
@@ -105,7 +106,7 @@ export function MobilePreferences({ hasGarageCar, autoOpen = false, hideTrigger 
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-bold text-app-primary dark:text-app-primary">Moje preferencije</span>
           <span className="mt-0.5 block truncate text-[11px] text-app-secondary dark:text-app-secondary">
-            {mounted ? `${preferences.noTopUp ? 'Bez doplate' : preferences.budget ? `Do ${preferences.budget.toLocaleString('sr-RS')} €` : 'Budžet nije zadat'} · ${preferences.radius >= 550 ? '500+ km' : `${preferences.radius} km`}${preferences.favoriteModels.length ? ` · ${preferences.favoriteModels.length} omiljenih modela` : ''}` : 'Prilagodi preporuke za zamenu'}
+            {mounted ? `${preferences.noTopUp ? 'Bez doplate' : preferences.budget ? `Do ${formatEuro(preferences.budget)}` : 'Budžet nije zadat'} · ${preferences.radius >= 550 ? '500+ km' : `${preferences.radius} km`}${preferences.favoriteModels.length ? ` · ${preferences.favoriteModels.length} omiljenih modela` : ''}` : 'Prilagodi preporuke za zamenu'}
           </span>
         </span>
         <span className="flex items-center gap-1 text-xs font-semibold text-brand-text">Uredi <ChevronRight size={15}/></span>
