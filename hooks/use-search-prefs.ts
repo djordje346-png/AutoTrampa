@@ -24,7 +24,12 @@ export interface SearchFilters {
   /** Legacy mileage settings retained only for compatibility with other consumers. */
   kmMin: number | null;
   kmMax: number | null;
-  /** Trade filter; only meaningful with a garage car. */
+  /** Only automatic gearboxes (Automatik quick filter). */
+  automaticOnly: boolean;
+  /**
+   * Retired: trade direction is a per-car preference now (usePreferences).
+   * Kept so stored filters still parse; always 'all' and never applied.
+   */
   trade: TradeFilter;
   sortBy: SortKey;
 }
@@ -43,6 +48,7 @@ export const DEFAULT_FILTERS: SearchFilters = {
   kmMax: null,
   displacementMin: null,
   displacementMax: null,
+  automaticOnly: false,
   trade: 'all',
   sortBy: 'trade',
 };
@@ -57,7 +63,7 @@ export function countActiveFilters(filters: SearchFilters, includeQuery = false)
   if (filters.priceMin != null || filters.priceMax != null) count += 1;
   if (filters.yearMin != null || filters.yearMax != null) count += 1;
   if (filters.displacementMin != null || filters.displacementMax != null) count += 1;
-  if (filters.trade !== 'all') count += 1;
+  if (filters.automaticOnly) count += 1;
   if (includeQuery && filters.query.trim()) count += 1;
   return count;
 }
@@ -84,6 +90,9 @@ const prefsStore = createPersistentStore<Prefs>('autotrampa_search_prefs', DEFAU
   // Retire previously saved mileage criteria: they no longer belong to search.
   filters.kmMin = null;
   filters.kmMax = null;
+  // Trade direction moved to the per-car preferences.
+  filters.trade = 'all';
+  filters.automaticOnly = filters.automaticOnly === true;
   return { filters };
 });
 

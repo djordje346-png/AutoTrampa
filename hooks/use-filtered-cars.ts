@@ -2,8 +2,7 @@
 
 import { useMemo } from 'react';
 import type { Car } from '@/types';
-import { sortByBudget, TRADE_TOLERANCE } from '@/lib/trade';
-import { distanceBetweenCitiesKm } from '@/lib/city-coordinates';
+import { rankListings, type CarPreferences } from '@/lib/listing-ranking';
 import { DEFAULT_FILTERS, type SearchFilters } from '@/hooks/use-search-prefs';
 
 /**
@@ -27,27 +26,27 @@ function displacementCm3(raw: string | null | undefined): number | null {
   return numeric < 25 ? Math.round(numeric * 1000) : Math.round(numeric);
 }
 
+/** Matches the automatic family of gearboxes, including older free-text values. */
+const AUTOMATIC_RE = /auto|dsg|cvt|tiptronic|steptronic|semi/i;
+
 /**
- * The single place that turns a list of listings plus the chosen filters into
- * what the screen shows. Feed and Pretraga both use it, so a filter can never
- * mean one thing on one screen and something else on the other.
+ * The single place that turns a list of listings plus the chosen search
+ * filters into what the screen shows. Feed, Pretraga and swipe all use it, so
+ * a filter can never mean one thing on one screen and something else on the
+ * other.
  *
- * `myCar` is null when the garage is empty: the trade filter and the
- * "best trade" ordering are then skipped rather than computed against a car the
- * user does not own.
+ * Search filters are what the user is looking at right now (brand, fuel,
+ * year…), the same for every garage car. Whether a listing suits the selected
+ * car (budget, trade direction) is a separate question answered by
+ * `partitionByPreferences` in lib/listing-ranking.ts. `myCar` is null when the
+ * garage is empty, and the ordering then skips the value comparison.
  */
 export function filterCars(
   cars: Car[],
   filters: SearchFilters,
   myCar: Pick<Car, 'price'> | null,
-  budget: number | null,
-  noTopUp: boolean,
+  prefs: CarPreferences,
   originCity = '',
-  radiusKm = 0,
-  bodyPrefs: string[] = [],
-  favoriteModels: string[] = [],
-  prioritizeFavoriteModels = true,
-  tradePreference: 'all' | 'similar' | 'cheaper' | 'expensive' = 'all',
 ): Car[] {
   const q = filters.query.trim().toLowerCase();
 
@@ -56,6 +55,7 @@ export function filterCars(
     if (filters.model && car.model.toLocaleLowerCase().trim() !== filters.model.toLocaleLowerCase().trim()) return false;
     if (filters.bodyType && car.bodyType !== filters.bodyType) return false;
     if (filters.fuelType && car.specs.fuelType !== filters.fuelType) return false;
+    if (filters.automaticOnly && !AUTOMATIC_RE.test(car.specs.transmission ?? '')) return false;
     if (filters.priceMin != null && car.price < filters.priceMin) return false;
     if (filters.priceMax != null && car.price > filters.priceMax) return false;
     if (filters.yearMin != null && (car.year == null || car.year < filters.yearMin)) return false;
@@ -72,146 +72,39 @@ export function filterCars(
       if (!haystack.includes(q)) return false;
     }
 
-    if (myCar && filters.trade !== 'all') {
-      const diff = car.price - myCar.price;
-      if (filters.trade === 'similar' && Math.abs(diff) >= TRADE_TOLERANCE) return false;
-      if (filters.trade === 'cheaper' && diff >= -TRADE_TOLERANCE) return false;
-      if (filters.trade === 'expensive' && diff <= TRADE_TOLERANCE) return false;
-    }
-
     return true;
   });
 
-  // Preferred body styles are a soft preference: never remove other cars.
-  // Sorting by budget, price, year or trade keeps its established precedence.
-  const preferredBodies = new Set(bodyPrefs);
-  const sorted = [...matched].sort((a, b) =>
-    Number(Boolean(b.bodyType && preferredBodies.has(b.bodyType)))
-    - Number(Boolean(a.bodyType && preferredBodies.has(a.bodyType))),
-  );
-  switch (filters.sortBy) {
-    case 'price-asc':
-      sorted.sort((a, b) => a.price - b.price);
-      break;
-    case 'price-desc':
-      sorted.sort((a, b) => b.price - a.price);
-      break;
-    case 'year-desc':
-      sorted.sort((a, b) => {
-        if (a.year == null) return b.year == null ? 0 : 1;
-        if (b.year == null) return -1;
-        return b.year - a.year;
-      });
-      break;
-    case 'trade':
-      // "Best trade" needs both sides; without a car the order stays as-is.
-      if (myCar) {
-        sorted.sort(
-          (a, b) => Math.abs(a.price - myCar.price) - Math.abs(b.price - myCar.price),
-        );
-      }
-      break;
-  }
-
-  const budgetAware = myCar && ((budget != null && budget > 0) || noTopUp);
-  const ranked = budgetAware ? sortByBudget(sorted, myCar, budget, noTopUp) : sorted;
-  const radiusRanked = applySoftRadius(ranked, originCity, radiusKm);
-  const tradePreferred = myCar && tradePreference !== 'all'
-    ? [...radiusRanked].sort((a, b) => {
-        const score = (car: Car) => {
-          const diff = car.price - myCar.price;
-          if (tradePreference === 'similar') return Math.abs(diff) <= TRADE_TOLERANCE ? 1 : 0;
-          if (tradePreference === 'cheaper') return diff < -TRADE_TOLERANCE ? 1 : 0;
-          return diff > TRADE_TOLERANCE ? 1 : 0;
-        };
-        return score(b) - score(a);
-      }) : radiusRanked;
-  if (!prioritizeFavoriteModels || favoriteModels.length === 0) return tradePreferred;
-  const favoriteSet = new Set(favoriteModels.map(key => key.toLocaleLowerCase('sr').trim()));
-  // Stable priority tier: explicit search filters always apply first, and users
-  // can disable favorite-first ordering without changing their chosen sort.
-  return [...tradePreferred].sort((a, b) =>
-    Number(favoriteSet.has(`${b.brand}::${b.model}`.toLocaleLowerCase('sr').trim())) -
-    Number(favoriteSet.has(`${a.brand}::${a.model}`.toLocaleLowerCase('sr').trim()))
-  );
+  return rankListings(matched, filters.sortBy, myCar, prefs, originCity);
 }
 
 /**
- * Supplement a sparse filtered search with other listings, ranked by the
- * existing sorting, trade-value, budget and soft-radius rules.
- *
- * The caller keeps exact matches first and labels these as alternatives,
- * so relaxed criteria are never represented as exact search results.
+ * Supplement a sparse filtered search with other listings, in the same order
+ * rules. The caller keeps exact matches first and labels these as
+ * alternatives, so relaxed criteria are never represented as exact results.
  */
 export function getAlternativeCars(
   cars: Car[],
   exactMatches: Car[],
   filters: SearchFilters,
   myCar: Pick<Car, 'price'> | null,
-  budget: number | null,
-  noTopUp: boolean,
+  prefs: CarPreferences,
   originCity = '',
-  radiusKm = 0,
-  bodyPrefs: string[] = [],
-  favoriteModels: string[] = [],
-  prioritizeFavoriteModels = true,
-  tradePreference: 'all' | 'similar' | 'cheaper' | 'expensive' = 'all',
 ): Car[] {
   const exactIds = new Set(exactMatches.map(car => car.id));
-  return filterCars(
-    cars,
-    { ...DEFAULT_FILTERS, sortBy: filters.sortBy },
-    myCar,
-    budget,
-    noTopUp,
-    originCity,
-    radiusKm,
-    bodyPrefs,
-    favoriteModels,
-    prioritizeFavoriteModels,
-    tradePreference,
-  ).filter(car => !exactIds.has(car.id));
-}
-
-/** Soft radius ranks nearby cars first but never hides distant listings. */
-function applySoftRadius(cars: Car[], originCity: string, radiusKm: number): Car[] {
-  if (!originCity.trim() || !Number.isFinite(radiusKm) || radiusKm <= 0) return cars;
-
-  const nearby: Car[] = [];
-  const outside: { car: Car; distance: number | null; order: number }[] = [];
-  cars.forEach((car, order) => {
-    const distance = distanceBetweenCitiesKm(originCity, car.city);
-    if (distance != null && distance <= radiusKm) nearby.push(car);
-    else outside.push({ car, distance, order });
-  });
-
-  // No known city coordinates means we cannot estimate distance; preserve the
-  // existing order rather than unexpectedly hiding the entire feed.
-  if (nearby.length === 0 && outside.every(({ distance }) => distance == null)) return cars;
-
-  outside.sort((a, b) => {
-    if (a.distance == null) return b.distance == null ? a.order - b.order : 1;
-    if (b.distance == null) return -1;
-    return a.distance - b.distance || a.order - b.order;
-  });
-  return [...nearby, ...outside.map(({ car }) => car)];
+  return filterCars(cars, { ...DEFAULT_FILTERS, sortBy: filters.sortBy }, myCar, prefs, originCity)
+    .filter(car => !exactIds.has(car.id));
 }
 
 export function useFilteredCars(
   cars: Car[],
   filters: SearchFilters,
   myCar: Pick<Car, 'price'> | null,
-  budget: number | null,
-  noTopUp: boolean,
+  prefs: CarPreferences,
   originCity = '',
-  radiusKm = 0,
-  bodyPrefs: string[] = [],
-  favoriteModels: string[] = [],
-  prioritizeFavoriteModels = true,
-  tradePreference: 'all' | 'similar' | 'cheaper' | 'expensive' = 'all',
 ): Car[] {
   return useMemo(
-    () => filterCars(cars, filters, myCar, budget, noTopUp, originCity, radiusKm, bodyPrefs, favoriteModels, prioritizeFavoriteModels, tradePreference),
-    [cars, filters, myCar, budget, noTopUp, originCity, radiusKm, bodyPrefs, favoriteModels, prioritizeFavoriteModels, tradePreference],
+    () => filterCars(cars, filters, myCar, prefs, originCity),
+    [cars, filters, myCar, prefs, originCity],
   );
 }

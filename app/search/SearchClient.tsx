@@ -16,6 +16,7 @@ import { useActiveOfferIds } from '@/hooks/use-offers';
 import { useAuth } from '@/hooks/use-auth';
 import { countActiveFilters, useSearchPrefs } from '@/hooks/use-search-prefs';
 import { filterCars, getAlternativeCars } from '@/hooks/use-filtered-cars';
+import { matchesCarPreferences, partitionByPreferences } from '@/lib/listing-ranking';
 import { usePreferences } from '@/hooks/use-preferences';
 import { useMarketplace } from '@/hooks/use-marketplace';
 import { displayValue } from '@/lib/car-row';
@@ -53,22 +54,16 @@ export default function SearchClient() {
    */
   const effectiveSort = filters.sortBy === 'trade' && selectedCar === null ? 'price-asc' : filters.sortBy;
 
-  const results = useMemo(
-    () =>
-      filterCars(
-        marketplaceCars,
-        { ...filters, sortBy: effectiveSort },
-        selectedCar,
-        preferences.budget,
-        preferences.noTopUp,
-        selectedCar?.city ?? '',
-        preferences.radius,
-        preferences.bodyPrefs,
-        preferences.favoriteModels,
-        preferences.prioritizeFavoriteModels,
-        preferences.tradePreference,
-      ),
-    [marketplaceCars, filters, effectiveSort, selectedCar, preferences.budget, preferences.noTopUp, preferences.radius, preferences.bodyPrefs, preferences.favoriteModels, preferences.prioritizeFavoriteModels, preferences.tradePreference],
+  // Same split as the feed: search filters first, then whether each result
+  // suits the selected car's preferences. Misfits are listed last, labelled.
+  const myCarForTrade = showTrade ? selectedCar : null;
+  const searchResults = useMemo(
+    () => filterCars(marketplaceCars, { ...filters, sortBy: effectiveSort }, selectedCar, preferences, selectedCar?.city ?? ''),
+    [marketplaceCars, filters, effectiveSort, selectedCar, preferences],
+  );
+  const { matching: results, outside: outsideCars } = useMemo(
+    () => partitionByPreferences(searchResults, myCarForTrade, preferences),
+    [searchResults, myCarForTrade, preferences],
   );
 
   const hasFilters =
@@ -76,19 +71,17 @@ export default function SearchClient() {
   const showAlternatives = hasFilters && results.length < LISTINGS_PER_PAGE;
   const alternativeCars = useMemo(
     () => showAlternatives
-      ? getAlternativeCars(
-          marketplaceCars, results, { ...filters, sortBy: effectiveSort },
-          selectedCar, preferences.budget, preferences.noTopUp,
-          selectedCar?.city ?? '', preferences.radius, preferences.bodyPrefs,
-          preferences.favoriteModels, preferences.prioritizeFavoriteModels, preferences.tradePreference,
-        )
+      ? getAlternativeCars(marketplaceCars, searchResults, { ...filters, sortBy: effectiveSort }, selectedCar, preferences, selectedCar?.city ?? '')
+        .filter((car) => matchesCarPreferences(car, myCarForTrade, preferences))
       : [],
-    [showAlternatives, marketplaceCars, results, filters, effectiveSort, selectedCar, preferences.budget, preferences.noTopUp, preferences.radius, preferences.bodyPrefs, preferences.favoriteModels, preferences.prioritizeFavoriteModels, preferences.tradePreference],
+    [showAlternatives, marketplaceCars, searchResults, filters, effectiveSort, selectedCar, myCarForTrade, preferences],
   );
   const displayCars = useMemo(
-    () => showAlternatives ? [...results, ...alternativeCars] : results,
-    [showAlternatives, results, alternativeCars],
+    () => [...results, ...alternativeCars, ...outsideCars],
+    [results, alternativeCars, outsideCars],
   );
+  const alternativesStart = alternativeCars.length > 0 ? results.length : null;
+  const outsideStart = outsideCars.length > 0 ? results.length + alternativeCars.length : null;
 
   const pagination = useListingPagination(displayCars, JSON.stringify([filters, selectedCar?.id, selectedCar?.price, selectedCar?.city, preferences.budget, preferences.noTopUp, preferences.radius, preferences.bodyPrefs, preferences.favoriteModels, preferences.prioritizeFavoriteModels, preferences.tradePreference, userId]), marketplaceReady && filtersMounted && mounted && preferencesMounted);
 
@@ -213,8 +206,8 @@ export default function SearchClient() {
           pagination.items.map((car, index) => {
             const tl = showTrade ? getTradeLabel(selectedCar!, car) : null;
             const globalIndex = (pagination.page - 1) * LISTINGS_PER_PAGE + index;
-            const startsAlternatives = showAlternatives && alternativeCars.length > 0
-              && globalIndex === results.length;
+            const startsAlternatives = globalIndex === alternativesStart;
+            const startsOutside = globalIndex === outsideStart;
             return (
               <div key={car.id} className="contents">
                 {startsAlternatives && (
@@ -225,7 +218,17 @@ export default function SearchClient() {
                         : `Pronašli smo samo ${results.length} ${results.length === 1 ? 'oglas' : 'oglasa'} po tvojim kriterijumima.`}
                     </p>
                     <p className="mt-1 text-xs leading-5 text-app-secondary">
-                      Ispod su druga vozila koja bi te mogla zanimati, poređana po postojećim pravilima sortiranja.
+                      Ispod su druga vozila koja odgovaraju preferencijama za tvoj auto, poređana po istim pravilima.
+                    </p>
+                  </div>
+                )}
+                {startsOutside && (
+                  <div className="col-span-full rounded-xl border border-surface bg-elevated/50 px-4 py-3 dark:border-[#35465E] dark:bg-[#19263B]/70" role="status">
+                    <p className="text-[13px] font-semibold text-app-primary">
+                      Van preferencija{selectedCar ? ` za ${selectedCar.brand} ${selectedCar.model}` : ''}
+                    </p>
+                    <p className="mt-1 text-xs leading-5 text-app-secondary">
+                      Ovi oglasi odgovaraju pretrazi, ali ne i budžetu ili tipu zamene koji si podesio za ovaj auto.
                     </p>
                   </div>
                 )}
