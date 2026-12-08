@@ -134,7 +134,7 @@ export function FilterGroups({ filters, update, className = 'space-y-5' }: Filte
               id="car-filter-brand"
               value={filters.brand ?? ''}
               onChange={(event) => update({ brand: event.target.value || null, model: null })}
-              className="h-10 w-full appearance-none rounded-lg border border-surface bg-elevated px-3 pr-9 text-[13px] font-medium text-app-primary outline-none transition-colors focus:border-control focus:ring-2 focus:ring-control/15 dark:border-[#35465E] dark:bg-[#19263B] dark:text-white"
+              className="h-10 w-full appearance-none rounded-lg border border-surface bg-elevated px-3 pr-9 text-[13px] font-medium text-app-primary outline-none transition-colors focus:border-control focus:ring-2 focus:ring-control/15"
             >
               <option value="">Sve marke</option>
               {BRAND_NAMES.map((brand) => <option key={brand} value={brand}>{brand}</option>)}
@@ -150,7 +150,7 @@ export function FilterGroups({ filters, update, className = 'space-y-5' }: Filte
               value={filters.brand && CAR_BRANDS[filters.brand]?.includes(filters.model ?? '') ? filters.model ?? '' : ''}
               onChange={(event) => update({ model: event.target.value || null })}
               disabled={!filters.brand}
-              className="h-10 w-full appearance-none rounded-lg border border-surface bg-elevated px-3 pr-9 text-[13px] font-medium text-app-primary outline-none transition-colors focus:border-control focus:ring-2 focus:ring-control/15 disabled:cursor-not-allowed disabled:opacity-50 dark:border-[#35465E] dark:bg-[#19263B] dark:text-white"
+              className="h-10 w-full appearance-none rounded-lg border border-surface bg-elevated px-3 pr-9 text-[13px] font-medium text-app-primary outline-none transition-colors focus:border-control focus:ring-2 focus:ring-control/15 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <option value="">{filters.brand ? 'Svi modeli' : 'Prvo izaberi marku'}</option>
               {(filters.brand ? CAR_BRANDS[filters.brand] ?? [] : []).map((model) => (
