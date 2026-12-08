@@ -183,7 +183,7 @@ function baseFields(row: CarRow) {
     modifications: rowList(row.modifications),
     equipment: row.equipment ? stringArray(row.equipment) : undefined,
     condition: (row.condition ?? null) as Car['condition'],
-    status: row.status === 'traded' ? 'traded' : 'active',
+    status: (row.status === 'traded' ? 'traded' : 'active') as Car['status'],
   };
 }
 
