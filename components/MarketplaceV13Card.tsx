@@ -74,7 +74,11 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
         </div>
 
         <div className={`relative flex min-w-0 flex-1 flex-col px-4 pb-4 pt-3.5 sm:px-[18px] sm:pb-[18px] ${favoriteModel ? "bg-transparent" : ""}`}>
-          <h3 title={carTitle(car)} className="truncate font-heading text-[19px] font-bold leading-[1.3] tracking-[-0.025em] text-app-primary sm:text-[20px]">{carTitle(car)}</h3>
+          {/* Title and value on one line: the card ends with the specs, no half-empty footer. */}
+          <div className="flex min-w-0 items-baseline justify-between gap-3">
+            <h3 title={carTitle(car)} className="min-w-0 truncate font-heading text-[19px] font-bold leading-[1.3] tracking-[-0.025em] text-app-primary sm:text-[20px]">{carTitle(car)}</h3>
+            <strong className="shrink-0 whitespace-nowrap font-sans text-[19px] font-bold leading-[1.3] tracking-tight tabular-nums text-app-primary sm:text-[20px]">{formatEuro(car.price)}</strong>
+          </div>
           {carSubtitle(car) && <p className="mt-1 truncate text-[12px] leading-[1.5] text-app-secondary">{carSubtitle(car)}</p>}
           <div className="mt-3 grid min-w-0 grid-cols-[1.1fr_1fr_1.1fr] items-center text-[11px] leading-[1.5] text-app-secondary sm:text-[11px]">
             {homeSpecs.map(({ Icon, text, label }, index) => (
@@ -87,9 +91,6 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
                 <span className="min-w-0 truncate tabular-nums">{text}</span>
               </span>
             ))}
-          </div>
-          <div className="mt-3 flex min-h-[36px] items-center justify-between gap-3 border-t border-surface pt-3 sm:mt-auto">
-            <strong className="min-w-0 shrink-0 whitespace-nowrap font-sans text-[19px] font-bold leading-none tracking-tight tabular-nums text-app-primary sm:text-[20px]">{formatEuro(car.price)}</strong>
           </div>
           {showQuickActions && (hasOfferAction || onMessage) && (
             <div className="relative z-20 mt-3 flex min-w-0 items-stretch gap-2">
