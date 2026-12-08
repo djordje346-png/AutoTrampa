@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowLeftRight, ArrowRight, CheckCircle2, Heart, Search, Sparkles, Wallet, RefreshCw, Upload, X } from 'lucide-react';
+import { ArrowLeftRight, ArrowRight, CheckCircle2, Heart, Search, Sparkles, Wallet, RefreshCw, X } from 'lucide-react';
 import { formatEuro, formatYear } from '@/lib/cars';
 import type { Car } from '@/types';
 import BrandLockup from '@/components/BrandLockup';
@@ -32,9 +32,12 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
    * finds a Seat Leon). They used to take the newest listings, so any user's
    * photo, a wheel rim or a blurry test shot, became the face of the landing.
    */
+  // Same photographer style and angle (front three-quarter, daylight), so the
+  // pair reads as one set. Prices are illustrative, chosen to show a doplata.
   const illustration = {
-    own: { image: '/images/demo/volvo-v60.webp', name: 'Volvo V60' },
-    other: { image: '/images/demo/seat-leon.webp', name: 'Seat Leon' },
+    own: { image: '/images/demo/skoda-superb.webp', name: 'Škoda Superb', year: '2019' },
+    other: { image: '/images/demo/mazda-6.webp', name: 'Mazda 6' },
+    doplata: 'Dobijaš 2.500 €',
   };
   const publicCars = [...realCars.slice(0, 3), ...demoCars.filter(car => car.id.startsWith('demo-dodatni-')).slice(0, 3), ...demoCars.filter(car => !car.id.startsWith('demo-dodatni-')).slice(0, 3)];
 
@@ -77,11 +80,11 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
                       <div className={styles.stepUploadLayout}>
                         <div className={styles.stepUploadImage}>
                           <img src={illustration.own.image} alt="" loading="lazy" />
-                          <span className={styles.stepUploadBadge}><Upload size={10}/> Dodaj slike</span>
+                          <span className={styles.stepUploadBadge}><CheckCircle2 size={10}/> 6 fotografija</span>
                         </div>
                         <div className={styles.stepFormFields}>
-                          <span>Marka i model</span><strong>Moje vozilo</strong>
-                          <span>Godište</span><strong>Izaberi godište <span>⌄</span></strong>
+                          <span>Marka i model</span><strong>{illustration.own.name}</strong>
+                          <span>Godište</span><strong>{illustration.own.year} <span>⌄</span></strong>
                           <span className={styles.stepFormAction}>Nastavi <ArrowRight size={11}/></span>
                         </div>
                       </div>
@@ -89,7 +92,11 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
                   ) : index === 1 ? (
                     <div className={styles.stepMockupSwipe}>
                       <div className={styles.stepSwipeCard}>
-                        <div className={styles.stepSwipePicture}><img src={illustration.other.image} alt="" loading="lazy" /></div>
+                        <div className={styles.stepSwipePicture} style={{ position: 'relative' }}>
+                          <img src={illustration.other.image} alt="" loading="lazy" />
+                          {/* The point of AutoTrampa: the doplata is on the card before anything else. */}
+                          <span className="absolute left-1.5 top-1.5 rounded-full bg-emerald-600/90 px-2 py-0.5 text-[8px] font-bold text-white">{illustration.doplata}</span>
+                        </div>
                         <div className={styles.stepSwipeCaption}><strong>{illustration.other.name}</strong><span>Swipe režim</span></div>
                         <div className={styles.stepSwipeButtons}><span><X size={14}/></span><span><Heart size={14}/></span></div>
                       </div>
@@ -104,7 +111,7 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
                       </div>
                       <div className={styles.stepMatchPanel}>
                         <strong>Nova ponuda za zamenu</strong>
-                        <span>Vozila su povezana</span>
+                        <span>{illustration.own.name} ↔ {illustration.other.name} · {illustration.doplata}</span>
                         <span className={styles.stepMatchAction}><CheckCircle2 size={12}/> Pogledaj ponudu</span>
                       </div>
                     </div>
