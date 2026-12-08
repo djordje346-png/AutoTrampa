@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowLeftRight, ArrowRight, CarFront, Camera, CheckCircle2, Heart, Search, Sparkles, Wallet, RefreshCw, Upload, X } from 'lucide-react';
+import { ArrowLeftRight, ArrowRight, CheckCircle2, Heart, Search, Sparkles, Wallet, RefreshCw, Upload, X } from 'lucide-react';
 import { formatEuro, formatYear } from '@/lib/cars';
 import type { Car } from '@/types';
 import BrandLockup from '@/components/BrandLockup';
@@ -27,6 +27,15 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
   // Real and clearly labelled demo listings share the public showcase.
   const realCars = cars.filter(car => Boolean(car.ownerId));
   const demoCars = cars.filter(car => !car.ownerId);
+  /**
+   * Illustrations use fixed, curated photos and tell one story (your Volvo
+   * finds a Seat Leon). They used to take the newest listings, so any user's
+   * photo, a wheel rim or a blurry test shot, became the face of the landing.
+   */
+  const illustration = {
+    own: { image: '/images/demo/volvo-v60.webp', name: 'Volvo V60' },
+    other: { image: '/images/demo/seat-leon.webp', name: 'Seat Leon' },
+  };
   const publicCars = [...realCars.slice(0, 3), ...demoCars.filter(car => car.id.startsWith('demo-dodatni-')).slice(0, 3), ...demoCars.filter(car => !car.id.startsWith('demo-dodatni-')).slice(0, 3)];
 
   return (
@@ -67,7 +76,7 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
                       <div className={styles.stepMockupTop}><span className={styles.stepMockupDot} /> Dodaj vozilo <span className={styles.stepMockupCount}>Korak 1/3</span></div>
                       <div className={styles.stepUploadLayout}>
                         <div className={styles.stepUploadImage}>
-                          {publicCars[0]?.image ? <img src={publicCars[0].image} alt="" loading="lazy" /> : <Camera size={27} />}
+                          <img src={illustration.own.image} alt="" loading="lazy" />
                           <span className={styles.stepUploadBadge}><Upload size={10}/> Dodaj slike</span>
                         </div>
                         <div className={styles.stepFormFields}>
@@ -80,8 +89,8 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
                   ) : index === 1 ? (
                     <div className={styles.stepMockupSwipe}>
                       <div className={styles.stepSwipeCard}>
-                        <div className={styles.stepSwipePicture}>{publicCars[1]?.image ? <img src={publicCars[1].image} alt="" loading="lazy" /> : <Camera size={34}/>}</div>
-                        <div className={styles.stepSwipeCaption}><strong>{publicCars[1]?.brand ?? 'Pronađi'} {publicCars[1]?.model ?? 'svoj auto'}</strong><span>Swipe režim</span></div>
+                        <div className={styles.stepSwipePicture}><img src={illustration.other.image} alt="" loading="lazy" /></div>
+                        <div className={styles.stepSwipeCaption}><strong>{illustration.other.name}</strong><span>Swipe režim</span></div>
                         <div className={styles.stepSwipeButtons}><span><X size={14}/></span><span><Heart size={14}/></span></div>
                       </div>
                       <span className={styles.stepSwipeMini}><ArrowLeftRight size={15}/></span>
@@ -89,9 +98,9 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
                   ) : (
                     <div className={styles.stepMockupMatch}>
                       <div className={styles.stepMatchImages}>
-                        <div>{publicCars[0]?.image ? <img src={publicCars[0].image} alt="" loading="lazy" /> : <Camera size={26}/>}</div>
+                        <div><img src={illustration.own.image} alt="" loading="lazy" /></div>
                         <span><ArrowLeftRight size={16}/></span>
-                        <div>{publicCars[2]?.image ? <img src={publicCars[2].image} alt="" loading="lazy" /> : <Camera size={26}/>}</div>
+                        <div><img src={illustration.other.image} alt="" loading="lazy" /></div>
                       </div>
                       <div className={styles.stepMatchPanel}>
                         <strong>Nova ponuda za zamenu</strong>
@@ -189,13 +198,13 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
             <div className={styles.swipeFeatureVisual} aria-label="Ilustracija Swipe i Match funkcionalnosti sa dva automobila">
               <div className={`${styles.swipeFeatureCar} ${styles.swipeFeatureCarOwn}`}>
                 <div className={styles.swipeFeatureCarPhoto}>
-                  {publicCars[0]?.image ? <img src={publicCars[0].image} alt="" loading="lazy" /> : <CarFront size={52} aria-hidden="true" />}
+                  <img src={illustration.own.image} alt="" loading="lazy" />
                 </div>
                 <span>Tvoj auto</span>
               </div>
               <div className={`${styles.swipeFeatureCar} ${styles.swipeFeatureCarOther}`}>
                 <div className={styles.swipeFeatureCarPhoto}>
-                  {publicCars[1]?.image ? <img src={publicCars[1].image} alt="" loading="lazy" /> : <CarFront size={52} aria-hidden="true" />}
+                  <img src={illustration.other.image} alt="" loading="lazy" />
                 </div>
                 <span>Auto za zamenu</span>
               </div>
