@@ -43,6 +43,8 @@ export function useMarketplace(enabled = true) {
         let query = getSupabase()
           .from('cars')
           .select(PUBLIC_CAR_ROW_COLUMNS)
+          // Traded cars stay on their own page but leave the marketplace.
+          .eq('status', 'active')
           .order('created_at', { ascending: false })
           .limit(LISTING_LIMIT);
         // A user's own cars belong in the garage, not in the swap feed.

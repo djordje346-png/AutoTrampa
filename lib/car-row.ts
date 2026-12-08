@@ -34,6 +34,7 @@ export const PUBLIC_CAR_ROW_COLUMNS = [
   'owner_name',
   'owner_city',
   'owner_rating',
+  'status',
   'created_at',
 ].join(',');
 
@@ -49,6 +50,7 @@ export interface CarRow {
   year: number | null;
   body_type: string | null;
   condition: string | null;
+  status?: string | null;
   color: string | null;
   mileage: number | null;
   price: number | string | null;
@@ -181,6 +183,7 @@ function baseFields(row: CarRow) {
     modifications: rowList(row.modifications),
     equipment: row.equipment ? stringArray(row.equipment) : undefined,
     condition: (row.condition ?? null) as Car['condition'],
+    status: row.status === 'traded' ? 'traded' : 'active',
   };
 }
 

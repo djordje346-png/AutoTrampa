@@ -73,7 +73,7 @@ export function useOffers({ poll = false }: { poll?: boolean } = {}) {
   }, [poll, refresh, userId]);
 
   const updateOffer = useCallback(
-    async (id: string, action: "read" | "decline" | "withdraw") => {
+    async (id: string, action: "read" | "accept" | "decline" | "withdraw") => {
       try {
         const { data, error } = await getSupabase().rpc("update_trade_offer", {
           p_offer_id: id,

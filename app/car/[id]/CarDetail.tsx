@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { HeartHandshake, MessageCircle, ArrowLeftRight, Phone, MapPin, Gauge, Fuel, Settings2, Calendar, Zap, Share2, Check, Plus, Info, Pencil, CarFront, ChevronLeft, ChevronRight, Maximize2, ImageOff, Palette } from 'lucide-react';
+import { ReportListingSheet } from '@/components/ReportListingSheet';
+import { Flag, HeartHandshake, MessageCircle, ArrowLeftRight, Phone, MapPin, Gauge, Fuel, Settings2, Calendar, Zap, Share2, Check, Plus, Info, Pencil, CarFront, ChevronLeft, ChevronRight, Maximize2, ImageOff, Palette } from 'lucide-react';
 import { carTitle, formatEuro, formatKm, formatYear } from '@/lib/cars';
 import { getTradeLabel } from '@/lib/trade';
 import TradeBadge from '@/components/TradeBadge';
@@ -63,6 +64,9 @@ export default function CarDetail({ car: listing }: { car: Car }) {
   const [openingChat, setOpeningChat] = useState(false);
   const chatBusy = useRef(false);
   const [offerOpen, setOfferOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  // A traded car keeps its page (shared links still work) but takes no offers.
+  const traded = car.status === 'traded';
   const [activeImage, setActiveImage] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
@@ -143,6 +147,10 @@ export default function CarDetail({ car: listing }: { car: Car }) {
 
   function handleOfferClick() {
     if (isOwner) return;
+    if (traded) {
+      toast.message('Ovaj auto je već zamenjen.', { description: 'Vlasnik više ne prima ponude za njega.' });
+      return;
+    }
     const continueToOffer = () => requestPhoneAction(() => {
       if (!selectedCar) {
         toast.error('Prvo dodaj svoj auto u garažu.', {
@@ -264,6 +272,7 @@ export default function CarDetail({ car: listing }: { car: Car }) {
           <section aria-label="Vozilo i ponuda za zamenu" className={`${CARD} ${styles.sidebar} min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start`}>
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-elevated px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-app-secondary">{isOwner ? 'Tvoj oglas' : 'Oglas za zamenu'}</span>
+              {traded && <span className="rounded-full bg-tone-warn-surface px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-tone-warn">Zamenjen</span>}
               {!car.ownerId && <span className="text-xs text-app-muted">Demo oglas</span>}
             </div>
             <h1 className="mt-3 break-words font-heading text-3xl font-bold leading-tight tracking-tight text-app-primary xl:text-4xl">{car.brand} {car.model}</h1>
@@ -297,7 +306,9 @@ export default function CarDetail({ car: listing }: { car: Car }) {
               {ownerContact.href ? <a href={ownerContact.href} onClick={event => { event.preventDefault(); void handleCall(); }} aria-label={`Pozovi ${car.owner.name}`} className={`${CHIP} mt-2 w-full`}><Phone size={17} aria-hidden="true" />Pozovi vlasnika</a> : <button type="button" onClick={() => void handleCall()} title={contactNote ?? undefined} className={`${CHIP} mt-2 w-full`}><Phone size={17} aria-hidden="true" />Pozovi vlasnika</button>}
               {contactNote && <p role="status" className="mt-2 flex items-start gap-1.5 text-[11px] leading-relaxed text-app-muted"><Info size={13} className="mt-0.5 shrink-0" aria-hidden="true" />{contactNote}</p>}
             </>}
+            {traded && <p role="status" className="mt-4 rounded-xl border border-surface bg-elevated p-3 text-xs leading-relaxed text-app-secondary">{isOwner ? 'Označio si ovaj auto kao zamenjen. Ne prikazuje se drugima i ne prima ponude. Možeš ga vratiti u garaži.' : 'Ovaj auto je već zamenjen i vlasnik više ne prima ponude.'}</p>}
             {location && <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-app-secondary"><MapPin size={15} className="shrink-0" aria-hidden="true" />{location}</p>}
+            {!isOwner && car.ownerId && <button type="button" onClick={() => { if (requireAuth('Prijavi se da prijaviš oglas', () => setReportOpen(true))) setReportOpen(true); }} className="mt-3 inline-flex min-h-[40px] items-center gap-1.5 text-xs font-semibold text-app-muted underline-offset-2 hover:text-app-primary hover:underline"><Flag size={13} aria-hidden="true" />Prijavi oglas</button>}
             <div className="mt-5 border-t border-surface pt-5">
               <h2 className="text-base font-semibold text-app-primary">{isOwner ? 'Tvoj oglas' : 'O vlasniku'}</h2>
               <div className="mt-4 flex min-w-0 items-center gap-3">
@@ -331,6 +342,7 @@ export default function CarDetail({ car: listing }: { car: Car }) {
           {!isOwner && <button onClick={() => void handleMessage()} disabled={openingChat} aria-label="Pošalji poruku vlasniku" className={`${CHIP} h-12 w-12 shrink-0 disabled:opacity-60`}><MessageCircle size={20} aria-hidden="true" /></button>}
         </div>
       </div>}
+      {car.ownerId && <ReportListingSheet carId={car.id} open={reportOpen} onClose={() => setReportOpen(false)} />}
       {lightboxOpen && <ImageLightbox images={carImages} index={imageIndex} onIndexChange={setActiveImage} onClose={() => setLightboxOpen(false)} altPrefix={`${car.brand} ${car.model}`} />}
       {isOwner && ownEditOpen && ownerGarageCar && <CarForm editingCar={ownerGarageCar} onSave={handleOwnListingSave} onCancel={() => setOwnEditOpen(false)} />}
       <TradeOfferSheet car={offerOpen ? car : null} myCar={selectedCar} onClose={() => setOfferOpen(false)} />

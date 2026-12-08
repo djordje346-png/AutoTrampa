@@ -345,6 +345,31 @@ export function useGarage() {
     }
   }, [cars, userId]);
 
+  /** Marks a car traded (it leaves the marketplace, its pending offers close) or active again. */
+  const setCarStatus = useCallback(async (id: string, status: 'active' | 'traded'): Promise<GarageResult> => {
+    if (!userId) return { ok: false, error: 'unauthorized' };
+    try {
+      const { data, error } = await getSupabase()
+        .from('cars')
+        .update({ status, traded_at: status === 'traded' ? new Date().toISOString() : null })
+        .eq('id', id)
+        .eq('user_id', userId)
+        .select('id')
+        .maybeSingle();
+      if (error || !data) {
+        reportGarageFailure('set car status', error ?? new Error('Update returned no row'));
+        return { ok: false, error: error ? classifyGarageError(error) : 'not-found' };
+      }
+      setCars((previous) => previous.map((car) => (car.id === id ? { ...car, status } : car)));
+      window.dispatchEvent(new Event('autotrampa:garage'));
+      window.dispatchEvent(new Event('autotrampa:offers'));
+      return { ok: true };
+    } catch (error) {
+      reportGarageFailure('set car status', error);
+      return { ok: false, error: classifyGarageError(error) };
+    }
+  }, [userId]);
+
   const removeCar = useCallback(async (id: string): Promise<GarageResult> => {
     if (!userId) return { ok: false, error: 'unauthorized' };
     try {
@@ -393,6 +418,7 @@ export function useGarage() {
     addCar,
     updateCar,
     removeCar,
+    setCarStatus,
     canAddCar: cars.length < GARAGE_LIMIT,
     remainingSlots: Math.max(0, GARAGE_LIMIT - cars.length),
     limit: GARAGE_LIMIT,

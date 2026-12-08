@@ -21,7 +21,7 @@ export interface TradeOffer {
   sender_name: string;
   recipient_name: string;
   note: string;
-  status: "pending" | "declined" | "withdrawn";
+  status: "pending" | "accepted" | "declined" | "withdrawn";
   conversation_id: string | null;
   recipient_read_at: string | null;
   created_at: string;
@@ -31,13 +31,14 @@ export const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export function offerActive(offer: TradeOffer) {
   return (
-    offer.status === "pending" &&
+    (offer.status === "pending" || offer.status === "accepted") &&
     Boolean(offer.offered_car_id && offer.target_car_id)
   );
 }
 export function offerStatus(offer: TradeOffer) {
   if (offer.status === "withdrawn") return "Povučena";
   if (offer.status === "declined") return "Odbijena";
+  if (offer.status === "accepted") return "Prihvaćena";
   if (!offer.offered_car_id || !offer.target_car_id)
     return "Vozilo nije dostupno";
   return offer.conversation_id ? "Razgovor započet" : "Na čekanju";
@@ -46,6 +47,10 @@ export function offerError(error: { message?: string } | null | undefined) {
   const message = error?.message ?? "";
   if (/AUTHENTICATION_REQUIRED/.test(message))
     return "Prijavi se da pošalješ ponudu.";
+  if (/RATE_LIMITED/.test(message))
+    return "Poslao si previše ponuda u poslednja 24 sata. Pokušaj ponovo kasnije.";
+  if (/CAR_NOT_ACTIVE/.test(message))
+    return "Ovaj auto je već zamenjen i ne prima ponude.";
   if (/CAR_NOT_FOUND|OFFER_NOT_ACTIVE/.test(message))
     return "Jedno od vozila više nije dostupno za ovu zamenu.";
   if (/NOT_OWNED/.test(message)) return "Izaberi svoj automobil iz garaže.";
