@@ -2,8 +2,8 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { CalendarDays, Car as CarIcon, ChevronRight, Gauge, Heart, MapPin, MessageCircle, Settings2 } from 'lucide-react';
-import { carTitle, formatEuro, formatKm, formatYear } from '@/lib/cars';
+import { Car as CarIcon, ChevronRight, Gauge, Heart, MapPin, MessageCircle, Settings2 } from 'lucide-react';
+import { carTitle, formatEuro, formatKm } from '@/lib/cars';
 import { carSubtitle } from '@/lib/car-row';
 import { bodyLabel, transmissionLabel } from '@/lib/labels';
 import type { TradeLabel } from '@/lib/trade';
@@ -32,8 +32,8 @@ type Props = {
 
 export default function MarketplaceV13Card({ car, trade, onLike, liking = false, liked = false, onOffer, offerId, onMessage, messaging = false, photoActions, minimalHome = false, showQuickActions = false, favoriteModel = false }: Props) {
   const hasOfferAction = Boolean(onOffer || offerId);
+  // The title already starts with the year ("2016 Hyundai Tucson").
   const specs = [
-    { Icon: CalendarDays, text: formatYear(car.year), label: 'Godište' },
     { Icon: Gauge, text: formatKm(car.mileage), label: 'Kilometraža' },
     { Icon: Settings2, text: transmissionLabel(car.specs.transmission), label: 'Menjač' },
     hasOfferAction
@@ -43,7 +43,6 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
 
   if (minimalHome) {
     const homeSpecs = [
-      { Icon: CalendarDays, text: formatYear(car.year), label: 'Godište' },
       { Icon: Gauge, text: formatKm(car.mileage), label: 'Kilometraža' },
       { Icon: Settings2, text: transmissionLabel(car.specs.transmission), label: 'Menjač' },
       { Icon: MapPin, text: car.city || 'Nije navedeno', label: 'Lokacija' },
@@ -77,7 +76,7 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
         <div className={`relative flex min-w-0 flex-1 flex-col px-4 pb-4 pt-3.5 sm:px-[18px] sm:pb-[18px] ${favoriteModel ? "bg-transparent" : ""}`}>
           <h3 title={carTitle(car)} className="truncate font-heading text-[19px] font-bold leading-[1.3] tracking-[-0.025em] text-app-primary sm:text-[20px]">{carTitle(car)}</h3>
           {carSubtitle(car) && <p className="mt-1 truncate text-[12px] leading-[1.5] text-app-secondary">{carSubtitle(car)}</p>}
-          <div className="mt-3 grid min-w-0 grid-cols-[0.76fr_1.26fr_1.08fr_1.17fr] items-center text-[11px] leading-[1.5] text-app-secondary sm:text-[11px]">
+          <div className="mt-3 grid min-w-0 grid-cols-[1.1fr_1fr_1.1fr] items-center text-[11px] leading-[1.5] text-app-secondary sm:text-[11px]">
             {homeSpecs.map(({ Icon, text, label }, index) => (
               <span
                 key={label}
