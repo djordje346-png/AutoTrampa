@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { Car as CarIcon, Gauge, Heart, MapPin, MessageCircle, Settings2 } from 'lucide-react';
+import { CalendarDays, Car as CarIcon, Gauge, Heart, MapPin, MessageCircle, Settings2 } from 'lucide-react';
 import { carTitle, formatEuro, formatKm } from '@/lib/cars';
 import { carSubtitle } from '@/lib/car-row';
 import { bodyLabel, transmissionLabel } from '@/lib/labels';
@@ -43,6 +43,7 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
 
   if (minimalHome) {
     const homeSpecs = [
+      { Icon: CalendarDays, text: car.year ? String(car.year) : '—', label: 'Godište' },
       { Icon: Gauge, text: formatKm(car.mileage), label: 'Kilometraža' },
       { Icon: Settings2, text: transmissionLabel(car.specs.transmission), label: 'Menjač' },
       { Icon: MapPin, text: car.city || 'Nije navedeno', label: 'Lokacija' },
@@ -76,16 +77,17 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
         <div className={`relative flex min-w-0 flex-1 flex-col px-4 pb-4 pt-3.5 sm:px-[18px] sm:pb-[18px] ${favoriteModel ? "bg-transparent" : ""}`}>
           {/* Title and value on one line: the card ends with the specs, no half-empty footer. */}
           <div className="flex min-w-0 items-baseline justify-between gap-3">
-            <h3 title={carTitle(car)} className="min-w-0 truncate font-heading text-[19px] font-bold leading-[1.3] tracking-[-0.025em] text-app-primary sm:text-[20px]">{carTitle(car)}</h3>
+            {/* Year lives in the spec row; the title stays short enough to share a line with the price. */}
+            <h3 title={carTitle(car)} className="min-w-0 truncate font-heading text-[19px] font-bold leading-[1.3] tracking-[-0.025em] text-app-primary sm:text-[20px]">{car.brand} {car.model}</h3>
             <strong className="shrink-0 whitespace-nowrap font-sans text-[19px] font-bold leading-[1.3] tracking-tight tabular-nums text-app-primary sm:text-[20px]">{formatEuro(car.price)}</strong>
           </div>
           {carSubtitle(car) && <p className="mt-1 truncate text-[12px] leading-[1.5] text-app-secondary">{carSubtitle(car)}</p>}
-          <div className="mt-3 grid min-w-0 grid-cols-[1.1fr_1fr_1.1fr] items-center text-[11px] leading-[1.5] text-app-secondary sm:text-[11px]">
+          <div className="mt-3 flex min-w-0 items-center text-[11px] leading-[1.5] text-app-secondary sm:text-[11px]">
             {homeSpecs.map(({ Icon, text, label }, index) => (
               <span
                 key={label}
                 title={`${label}: ${text}`}
-                className={`flex min-w-0 items-center justify-start gap-1 px-1.5 first:pl-0 last:pr-0 ${index > 0 ? 'border-l border-surface' : ''}`}
+                className={`flex items-center justify-start gap-1 px-2 first:pl-0 last:min-w-0 last:pr-0 ${index > 0 ? 'border-l border-surface' : ''} ${index < homeSpecs.length - 1 ? 'shrink-0' : 'min-w-0'}`}
               >
                 <Icon size={12} className="shrink-0 text-app-muted" strokeWidth={1.7} aria-hidden="true" />
                 <span className="min-w-0 truncate tabular-nums">{text}</span>
