@@ -81,7 +81,7 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
             <h3 title={carTitle(car)} className="min-w-0 truncate font-heading text-[19px] font-bold leading-[1.3] tracking-[-0.025em] text-app-primary sm:text-[20px]">{car.brand} {car.model}</h3>
             <strong className="shrink-0 whitespace-nowrap font-sans text-[19px] font-bold leading-[1.3] tracking-tight tabular-nums text-app-primary sm:text-[20px]">{formatEuro(car.price)}</strong>
           </div>
-          {carSubtitle(car) && <p className="mt-1 truncate text-[12px] leading-[1.5] text-app-secondary">{carSubtitle(car)}</p>}
+          {/* Generation and colour stay on the listing page: on cards they appeared only on some listings, so rows of cards had uneven heights. */}
           <div className="mt-3 flex min-w-0 items-center text-[11px] leading-[1.5] text-app-secondary sm:text-[11px]">
             {homeSpecs.map(({ Icon, text, label }, index) => (
               <span
