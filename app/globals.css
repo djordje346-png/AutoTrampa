@@ -32,9 +32,9 @@
     --radius: 0.75rem;
 
     /* Denim blue denotes selections and switches with light labels. */
-    --control: 216.61017 48.36066% 47.84314%;
-    --control-hover: 216.57143 50.23923% 40.98039%;
-    --control-foreground: 210.00000 40.00000% 98.03922%;
+    --control: 26.03 90.43% 59.02%;
+    --control-hover: 25.4 81.12% 54.31%;
+    --control-foreground: 219.13 41.82% 10.78%;
     --control-thumb: 210.00000 40.00000% 98.03922%;
     --control-ring: 210.37975 39.30348% 39.41176%;
 
@@ -109,9 +109,9 @@
     --radius: 0.75rem;
 
     /* Denim blue denotes selections and switches with light labels. */
-    --control: 216.61017 48.36066% 47.84314%;
-    --control-hover: 216.57143 50.23923% 40.98039%;
-    --control-foreground: 210.00000 40.00000% 98.03922%;
+    --control: 26.03 90.43% 59.02%;
+    --control-hover: 25.4 81.12% 54.31%;
+    --control-foreground: 219.13 41.82% 10.78%;
     --control-thumb: 210.00000 40.00000% 98.03922%;
     --control-ring: 210.38961 35.15982% 57.05882%;
 

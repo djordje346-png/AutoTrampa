@@ -121,7 +121,7 @@ export function FeedHeader({ feed }: { feed: FeedState }) {
                   className={`control-focus flex-shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45 ${
                     preferences.tradePreference === key
                       ? 'border-control bg-control text-control-foreground hover:bg-control-hover'
-                      : 'border-surface bg-elevated text-app-secondary hover:bg-hover-surface hover:border-control/40 hover:text-app-primary dark:border-[#2C3B51] dark:bg-[#19263B] dark:text-[#C4CDDA] dark:hover:bg-[#22344F]'
+                      : 'border-surface bg-elevated text-app-secondary hover:bg-hover-surface hover:border-control/40 hover:text-app-primary'
                   }`}
                 >
                   {label}

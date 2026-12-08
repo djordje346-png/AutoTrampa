@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { Car as CarIcon, ChevronRight, Gauge, Heart, MapPin, MessageCircle, Settings2 } from 'lucide-react';
+import { Car as CarIcon, Gauge, Heart, MapPin, MessageCircle, Settings2 } from 'lucide-react';
 import { carTitle, formatEuro, formatKm } from '@/lib/cars';
 import { carSubtitle } from '@/lib/car-row';
 import { bodyLabel, transmissionLabel } from '@/lib/labels';
@@ -49,7 +49,7 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
     ];
 
     return (
-      <article className={`listing-card listing-card-minimal group/card relative isolate flex h-full min-w-0 flex-col overflow-hidden rounded-[14px] border bg-card-surface text-app-primary transition-shadow duration-200 ${favoriteModel ? "border-[#F58A38] ring-1 ring-[#F58A38]/70 bg-[linear-gradient(145deg,#FFFFFF,#FFF3E8)] dark:bg-[linear-gradient(145deg,#172235,#292318)] shadow-[0_6px_22px_rgba(245,138,56,.10)] hover:shadow-[0_9px_26px_rgba(245,138,56,.15)]" : "border-surface shadow-[0_4px_16px_rgba(0,0,0,.08)] hover:shadow-[0_8px_24px_rgba(0,0,0,.14)] dark:shadow-[0_4px_16px_rgba(0,0,0,.20)] dark:hover:shadow-[0_8px_24px_rgba(0,0,0,.28)]"}`}>
+      <article className={`listing-card listing-card-minimal group/card relative isolate flex h-full min-w-0 flex-col overflow-hidden rounded-[14px] border bg-card-surface text-app-primary transition-shadow duration-200 ${favoriteModel ? "border-brand-500 ring-1 ring-brand-500/70 bg-[linear-gradient(145deg,#FFFFFF,#FFF3E8)] dark:bg-[linear-gradient(145deg,#172235,#292318)] shadow-[0_6px_22px_rgba(245,138,56,.10)] hover:shadow-[0_9px_26px_rgba(245,138,56,.15)]" : "border-surface shadow-[0_4px_16px_rgba(0,0,0,.08)] hover:shadow-[0_8px_24px_rgba(0,0,0,.14)] dark:shadow-[0_4px_16px_rgba(0,0,0,.20)] dark:hover:shadow-[0_8px_24px_rgba(0,0,0,.28)]"}`}>
         <Link href={`/car/${car.id}`} aria-label={`Pogledaj oglas: ${carTitle(car)}`} className="absolute inset-0 z-10 rounded-[14px] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-brand-500" />
 
         <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-elevated">
@@ -88,11 +88,8 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
               </span>
             ))}
           </div>
-          <div className="mt-4 flex min-h-[42px] items-center justify-between gap-3 border-t border-surface pt-3.5 sm:mt-auto sm:pt-4">
-            <strong className="min-w-0 shrink-0 whitespace-nowrap font-sans text-[22px] font-bold leading-none tracking-tight tabular-nums text-app-primary sm:text-[24px]">{formatEuro(car.price)}</strong>
-            <span aria-hidden="true" className="inline-flex shrink-0 items-center gap-[3px] whitespace-nowrap text-[12px] font-medium leading-[18px] text-[#B45309] transition-colors dark:text-[#F58A38] sm:text-[13px]">
-              <span className="leading-[18px]">Pogledaj oglas</span><ChevronRight size={14} className="block shrink-0 self-center" aria-hidden="true" />
-            </span>
+          <div className="mt-3 flex min-h-[36px] items-center justify-between gap-3 border-t border-surface pt-3 sm:mt-auto">
+            <strong className="min-w-0 shrink-0 whitespace-nowrap font-sans text-[19px] font-bold leading-none tracking-tight tabular-nums text-app-primary sm:text-[20px]">{formatEuro(car.price)}</strong>
           </div>
           {showQuickActions && (hasOfferAction || onMessage) && (
             <div className="relative z-20 mt-3 flex min-w-0 items-stretch gap-2">
@@ -124,7 +121,7 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
   }
 
   return (
-    <article className={`listing-card group/card relative isolate min-w-0 overflow-hidden rounded-[14px] border border-surface bg-card-surface text-app-primary shadow-[0_4px_16px_rgba(0,0,0,.06)] transition-shadow duration-200 hover:shadow-[0_8px_24px_rgba(0,0,0,.10)] dark:shadow-[0_4px_16px_rgba(0,0,0,.18)] dark:hover:shadow-[0_8px_24px_rgba(0,0,0,.24)] sm:aspect-auto sm:flex sm:h-full sm:flex-col ${favoriteModel ? "border-[#F58A38] ring-1 ring-[#F58A38]/70 bg-[linear-gradient(145deg,#FFFFFF,#FFF3E8)] dark:bg-[linear-gradient(145deg,#172235,#292318)] shadow-[0_6px_22px_rgba(245,138,56,.10)]" : ""} ${hasOfferAction ? 'flex flex-col' : 'grid aspect-square grid-rows-[minmax(0,1fr)_auto]'}`}>
+    <article className={`listing-card group/card relative isolate min-w-0 overflow-hidden rounded-[14px] border border-surface bg-card-surface text-app-primary shadow-[0_4px_16px_rgba(0,0,0,.06)] transition-shadow duration-200 hover:shadow-[0_8px_24px_rgba(0,0,0,.10)] dark:shadow-[0_4px_16px_rgba(0,0,0,.18)] dark:hover:shadow-[0_8px_24px_rgba(0,0,0,.24)] sm:aspect-auto sm:flex sm:h-full sm:flex-col ${favoriteModel ? "border-brand-500 ring-1 ring-brand-500/70 bg-[linear-gradient(145deg,#FFFFFF,#FFF3E8)] dark:bg-[linear-gradient(145deg,#172235,#292318)] shadow-[0_6px_22px_rgba(245,138,56,.10)]" : ""} ${hasOfferAction ? 'flex flex-col' : 'grid aspect-square grid-rows-[minmax(0,1fr)_auto]'}`}>
       <Link href={`/car/${car.id}`} aria-label={`Otvori oglas: ${carTitle(car)}`} className="absolute inset-0 z-10 rounded-[14px] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-brand-500" />
       <div className={`relative overflow-hidden rounded-t-[13px] bg-elevated sm:aspect-auto sm:h-[237px] sm:flex-none ${hasOfferAction ? 'aspect-[16/10] flex-none' : 'min-h-0'}`}>
         <div className="absolute inset-0 [&>div]:!aspect-auto [&>div]:!h-full">

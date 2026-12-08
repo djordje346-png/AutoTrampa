@@ -169,7 +169,7 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                           <strong className="min-w-0 shrink-0 whitespace-nowrap font-sans text-[22px] font-bold leading-none tracking-tight tabular-nums text-app-primary sm:text-[24px]">
                             {formatEuro(swipeCar.price)}
                           </strong>
-                          <Link href={`/car/${swipeCar.id}`} className="inline-flex shrink-0 items-center gap-[3px] whitespace-nowrap text-[12px] font-medium leading-[18px] text-[#B45309] dark:text-[#F58A38] sm:text-[13px]"
+                          <Link href={`/car/${swipeCar.id}`} className="inline-flex shrink-0 items-center gap-[3px] whitespace-nowrap text-[12px] font-medium leading-[18px] text-brand-text sm:text-[13px]"
                             onPointerDown={(event) => event.stopPropagation()}
                             onPointerUp={(event) => event.stopPropagation()}>
                             <span className="leading-[18px]">Pogledaj oglas</span>

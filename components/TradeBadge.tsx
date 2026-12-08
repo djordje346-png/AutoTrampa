@@ -9,7 +9,7 @@ const TONE_STYLES = {
   },
   'you-add': {
     Icon: ArrowUpRight,
-    backgroundClass: 'bg-[#F97316]/90',
+    backgroundClass: 'bg-[#DC2626]/90',
   },
   even: {
     Icon: ArrowLeftRight,
