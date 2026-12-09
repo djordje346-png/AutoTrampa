@@ -644,25 +644,19 @@
 .howNewNumber{margin:0 0 6px}
 .howNewStep h3{margin-top:0}
 
-/* Hero: copy and the swap photo side by side (stacked on phones). The photo
-   used to sit behind the text at 62% opacity, masked and washed out. */
-.heroNew{min-height:0;background:linear-gradient(180deg,#fcfdff 0%,#f1f5f9 100%)}
-.heroNew:after{display:none}
-.heroSplit{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;align-items:center;padding-top:28px;padding-bottom:36px}
-.heroSplit .heroNewCopy{text-align:center;width:100%}
-.heroTrust{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:18px 0 0;padding:0;list-style:none;font-size:12px;font-weight:600;color:#52647c}
+/* Hero: the Focus/Golf swap photo is the background. Copy sits over its light
+   sky, the cars show below the buttons (smaller on phones). It used to be a
+   62% opacity, masked side strip that hardly showed on a phone. */
+.heroNew{min-height:0;background:#f4f7fb url('/images/landing/hero-swap-mobile.webp') center bottom/100% auto no-repeat}
+.heroNew:after{display:block;z-index:0;background:linear-gradient(180deg,rgba(250,252,254,.97) 0%,rgba(250,252,254,.9) 38%,rgba(250,252,254,.35) 58%,rgba(250,252,254,0) 72%)}
+.heroSideCars{display:none}
+.heroSplit{position:relative;z-index:1;padding-top:30px;padding-bottom:44vw}
+.heroSplit .heroNewCopy{text-align:center;width:min(100%,840px)}
+.heroTrust{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:18px 0 0;padding:0;list-style:none;font-size:12px;font-weight:600;color:#3d4f66}
 .heroTrust li{display:inline-flex;align-items:center;gap:5px}
 .heroTrust svg{color:#16a34a}
-.heroPhoto{position:relative;margin:0;border-radius:20px;overflow:hidden;box-shadow:0 18px 40px -18px rgba(8,15,30,.35)}
-.heroPhoto img{display:block;width:100%;height:auto;aspect-ratio:1144/887;object-fit:cover}
-.heroSwapChip{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 14px;border-radius:14px;background:rgba(255,255,255,.94);box-shadow:0 8px 24px -8px rgba(8,15,30,.35);backdrop-filter:blur(6px);white-space:nowrap}
-.heroSwapCars{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:#52647c}
-.heroSwapChip strong{font-size:14px;font-weight:800;color:#15803d}
-@media(min-width:1024px){
-  .heroSplit{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:56px;padding-top:56px;padding-bottom:64px}
-  .heroSplit .heroNewCopy{text-align:left}
-  .heroSplit .heroNewActions,.heroTrust{justify-content:flex-start}
-  .heroSplit .heroNewCopy>p:not(.heroNewEyebrow){margin-left:0}
-  .heroSwapChip{bottom:8%;padding:10px 18px}
-  .heroSwapChip strong{font-size:16px}
+@media(min-width:768px){
+  .heroNew{background-image:url('/images/landing/hero-swap.webp');background-size:cover;background-position:center 70%}
+  .heroNew:after{background:radial-gradient(ellipse 62% 70% at 50% 34%,rgba(250,252,254,.97) 0%,rgba(250,252,254,.85) 55%,rgba(250,252,254,0) 100%)}
+  .heroSplit{padding-top:56px;padding-bottom:230px}
 }

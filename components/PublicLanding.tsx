@@ -38,13 +38,15 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
     other: { image: '/images/demo/mazda-6.webp', name: 'Mazda 6' },
     doplata: 'Dobijaš 2.500 €',
   };
-  const publicCars = [...realCars.slice(0, 3), ...demoCars.filter(car => car.id.startsWith('demo-dodatni-')).slice(0, 3), ...demoCars.filter(car => !car.id.startsWith('demo-dodatni-')).slice(0, 3)];
+  // Three scrolling rows of five; real listings first, demo listings fill the rest for now.
+  const publicCars = [...realCars.slice(0, 6), ...demoCars.filter(car => car.id.startsWith('demo-dodatni-')), ...demoCars.filter(car => !car.id.startsWith('demo-dodatni-'))].slice(0, 15);
 
   return (
     <div className={styles.landing}>
       <PublicHeader landing onAddCar={onAddCar} onSignIn={onSignIn} onRegister={onRegister} />
       <section className={styles.heroNew} aria-labelledby="landing-title">
         <div className={`app-container ${styles.heroNewInner} ${styles.heroSplit}`}>
+          {/* The swap photo is the hero background: copy over its sky, cars below the buttons. */}
           <div className={styles.heroNewCopy}>
             <p className={styles.heroNewEyebrow}>Platforma za zamenu automobila</p>
             <h1 id="landing-title">Tvoj sledeći auto<span>možda već čeka na tebe.</span></h1>
@@ -59,15 +61,6 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
               <li><CheckCircle2 size={14} aria-hidden="true" />Direktan dogovor</li>
             </ul>
           </div>
-          {/* The swap photo shown at full strength, with the doplata between the two cars:
-              the whole idea of AutoTrampa in one glance. */}
-          <figure className={styles.heroPhoto}>
-            <img src="/images/landing/hero-swap-mobile.webp" alt="Crni Ford Focus i beli Volkswagen Golf jedan naspram drugog" width={1144} height={887} fetchPriority="high" />
-            <figcaption className={styles.heroSwapChip}>
-              <span className={styles.heroSwapCars}>Ford Focus <ArrowLeftRight size={13} aria-hidden="true" /> VW Golf</span>
-              <strong>Dobijaš 1.500 €</strong>
-            </figcaption>
-          </figure>
         </div>
       </section>
 
@@ -145,8 +138,8 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
         {!listingsReady && publicCars.length === 0 ? (
           <div className={`app-container ${styles.activityLoading}`} role="status" aria-label="Učitavanje oglasa">Oglasi se učitavaju…</div>
         ) : publicCars.length ? (
-          <div className={styles.activityViewport} aria-label="Izdvojeni oglasi u dva reda">
-            {[publicCars.filter((_, i) => i % 2 === 0), publicCars.filter((_, i) => i % 2 === 1)].map((row, i) => (
+          <div className={styles.activityViewport} aria-label="Izdvojeni oglasi u tri reda">
+            {[0, 1, 2].map((rowIndex) => publicCars.filter((_, i) => i % 3 === rowIndex)).map((row, i) => (
               <div key={i} className={`${styles.activityRow} ${i === 1 ? styles.activityRowShifted : ''}`}>
                 {row.map((car) => (
                   <Link key={car.id} href={`/car/${car.id}`} className={styles.activityCard} aria-label={`Pogledaj oglas ${car.brand} ${car.model}`}>
