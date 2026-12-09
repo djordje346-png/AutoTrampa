@@ -218,7 +218,7 @@ export default function GarageClient() {
 
               <div className="relative flex min-w-0 flex-1 flex-col bg-card-surface px-4 pb-4 pt-3.5 sm:px-[18px] sm:pb-[18px]">
                 <div className="min-w-0">
-                  <h2 className="truncate font-heading text-[19px] font-bold leading-[1.3] tracking-[-0.025em] text-app-primary sm:text-[20px]">
+                  <h2 className="truncate font-heading text-[19px] font-bold leading-[1.3] tracking-tight text-app-primary sm:text-[20px]">
                     <Link href={`/car/${car.id}`} className="rounded-sm transition-colors hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
                     {carTitle(car)}
                     </Link>

@@ -1,17 +1,24 @@
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
-import { Inter, Manrope } from 'next/font/google';
+import { Barlow, Barlow_Condensed } from 'next/font/google';
 import AppShell from '@/components/AppShell';
 
-const inter = Inter({
+/**
+ * Barlow takes its shapes from road signs and licence plates, which suits a
+ * car-swap site. One family in two widths: Barlow for reading, Barlow
+ * Condensed for headlines and the doplata figures.
+ */
+const body = Barlow({
   subsets: ['latin', 'latin-ext'],
-  variable: '--font-inter',
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-body',
   display: 'swap',
 });
 
-const manrope = Manrope({
+const display = Barlow_Condensed({
   subsets: ['latin', 'latin-ext'],
-  variable: '--font-manrope',
+  weight: ['600', '700', '800'],
+  variable: '--font-display',
   display: 'swap',
 });
 
@@ -73,7 +80,7 @@ const themeInitScript = `
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="sr" className={`${inter.variable} ${manrope.variable}`} suppressHydrationWarning>
+    <html lang="sr" className={`${body.variable} ${display.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>

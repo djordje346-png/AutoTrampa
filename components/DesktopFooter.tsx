@@ -103,7 +103,7 @@ export function DesktopFooter({ showOnMobile = false }: { showOnMobile?: boolean
           <div className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4 md:gap-6">
             {groups.map(({ heading, links }) => (
               <nav key={heading} aria-label={heading} className="min-w-0">
-                <h3 className="mb-2 font-[var(--font-manrope)] text-[13px] font-extrabold tracking-normal text-white lg:mb-4 lg:text-sm">{heading}</h3>
+                <h3 className="mb-2 font-[var(--font-display)] text-[13px] font-extrabold tracking-normal text-white lg:mb-4 lg:text-sm">{heading}</h3>
                 <ul className="space-y-1 lg:space-y-2.5">
                   {links.map(({ href, label }) => (
                     <li key={href + label}>

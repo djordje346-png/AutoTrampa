@@ -78,7 +78,7 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
           {/* Title and value on one line: the card ends with the specs, no half-empty footer. */}
           <div className="flex min-w-0 items-baseline justify-between gap-3">
             {/* Year lives in the spec row; the title stays short enough to share a line with the price. */}
-            <h3 title={carTitle(car)} className="min-w-0 truncate font-heading text-[19px] font-bold leading-[1.3] tracking-[-0.025em] text-app-primary sm:text-[20px]">{car.brand} {car.model}</h3>
+            <h3 title={carTitle(car)} className="min-w-0 truncate font-heading text-[19px] font-bold leading-[1.3] tracking-tight text-app-primary sm:text-[20px]">{car.brand} {car.model}</h3>
             <strong className="shrink-0 whitespace-nowrap font-sans text-[19px] font-bold leading-[1.3] tracking-tight tabular-nums text-app-primary sm:text-[20px]">{formatEuro(car.price)}</strong>
           </div>
           {/* Generation and colour stay on the listing page: on cards they appeared only on some listings, so rows of cards had uneven heights. */}
@@ -148,7 +148,7 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
       </div>
 
       <div className={`relative flex min-w-0 flex-col px-4 pb-4 pt-3.5 sm:flex-1 sm:px-[18px] sm:pb-[18px] ${favoriteModel ? "bg-transparent" : "bg-card-surface"}`}>
-        <h3 title={carTitle(car)} className="truncate font-heading text-[clamp(18px,4.5vw,21px)] font-extrabold leading-[1.25] tracking-[-0.025em] text-app-primary sm:text-[22px]">{carTitle(car)}</h3>
+        <h3 title={carTitle(car)} className="truncate font-heading text-[clamp(18px,4.5vw,21px)] font-extrabold leading-[1.25] tracking-tight text-app-primary sm:text-[22px]">{carTitle(car)}</h3>
         <p className="mt-1 min-h-[17px] truncate text-xs leading-[1.45] text-app-secondary sm:text-xs">{carSubtitle(car) || '\u00a0'}</p>
         <div className="listing-card-specs mt-2.5 text-[10px] leading-[1.35] text-app-secondary sm:text-[11px]">
           {specs.map(({ Icon, text, label }, index) => (
