@@ -1,10 +1,9 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowLeftRight, ArrowRight, CarFront, Camera, CheckCircle2, Heart, Search, Sparkles, Wallet, RefreshCw, Upload, X } from 'lucide-react';
+import { ArrowLeftRight, ArrowRight, CheckCircle2, Heart, Search, Sparkles, Wallet, RefreshCw, X } from 'lucide-react';
 import { formatEuro, formatYear } from '@/lib/cars';
 import type { Car } from '@/types';
-import BrandLockup from '@/components/BrandLockup';
 import { DesktopFooter } from '@/components/DesktopFooter';
 import PublicHeader from '@/components/PublicHeader';
 import styles from './PublicLanding.module.css';
@@ -27,26 +26,40 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
   // Real and clearly labelled demo listings share the public showcase.
   const realCars = cars.filter(car => Boolean(car.ownerId));
   const demoCars = cars.filter(car => !car.ownerId);
-  const publicCars = [...realCars.slice(0, 3), ...demoCars.filter(car => car.id.startsWith('demo-dodatni-')).slice(0, 3), ...demoCars.filter(car => !car.id.startsWith('demo-dodatni-')).slice(0, 3)];
+  /**
+   * Illustrations use fixed, curated photos and tell one story (your Volvo
+   * finds a Seat Leon). They used to take the newest listings, so any user's
+   * photo, a wheel rim or a blurry test shot, became the face of the landing.
+   */
+  // Same photographer style and angle (front three-quarter, daylight), so the
+  // pair reads as one set. Prices are illustrative, chosen to show a doplata.
+  const illustration = {
+    own: { image: '/images/demo/skoda-superb.webp', name: 'Škoda Superb', year: '2019' },
+    other: { image: '/images/demo/mazda-6.webp', name: 'Mazda 6' },
+    doplata: 'Dobijaš 2.500 €',
+  };
+  // Three scrolling rows of five; real listings first, demo listings fill the rest for now.
+  const publicCars = [...realCars.slice(0, 6), ...demoCars.filter(car => car.id.startsWith('demo-dodatni-')), ...demoCars.filter(car => !car.id.startsWith('demo-dodatni-'))].slice(0, 15);
 
   return (
     <div className={styles.landing}>
       <PublicHeader landing onAddCar={onAddCar} onSignIn={onSignIn} onRegister={onRegister} />
       <section className={styles.heroNew} aria-labelledby="landing-title">
-        <div className={styles.heroSideCars} aria-hidden="true">
-          <div className={`${styles.heroSideCar} ${styles.heroSideCarLeft}`} />
-          <div className={`${styles.heroSideCar} ${styles.heroSideCarRight}`} />
-        </div>
-        <div className={`app-container ${styles.heroNewInner}`}>
+        <div className={`app-container ${styles.heroNewInner} ${styles.heroSplit}`}>
+          {/* The swap photo is the hero background: copy over its sky, cars below the buttons. */}
           <div className={styles.heroNewCopy}>
-            <div className={styles.heroLogo}><BrandLockup variant="light" /></div>
             <p className={styles.heroNewEyebrow}>Platforma za zamenu automobila</p>
             <h1 id="landing-title">Tvoj sledeći auto<span>možda već čeka na tebe.</span></h1>
-            <p>Zameni svoj automobil za onaj koji stvarno želiš. Pronađi ljude koji traže baš ono što ti nudiš — jednostavno i bez gubljenja vremena.</p>
+            <p>Ponudi svoj auto u zamenu, vidi doplatu za svaki oglas i dogovori se direktno sa vlasnikom.</p>
             <div className={styles.heroNewActions}>
               <button type="button" onClick={onAddCar} className={styles.primary}>Dodaj svoj auto <ArrowRight size={17} aria-hidden="true" /></button>
               <Link href="/search" className={styles.secondary}><Search size={17} aria-hidden="true" /> Pogledaj oglase</Link>
             </div>
+            <ul className={styles.heroTrust} aria-label="Prednosti">
+              <li><CheckCircle2 size={14} aria-hidden="true" />Besplatno</li>
+              <li><CheckCircle2 size={14} aria-hidden="true" />Bez provizije</li>
+              <li><CheckCircle2 size={14} aria-hidden="true" />Direktan dogovor</li>
+            </ul>
           </div>
         </div>
       </section>
@@ -61,18 +74,21 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
           <ol className={styles.howNewGrid}>
             {STEPS.map(({ number, title, description }, index) => (
               <li className={styles.howNewStep} key={number}>
+                <div className={styles.howNewNumber}>KORAK {number}</div>
+                <h3>{title}</h3>
+                <p>{description}</p>
                 <div className={styles.howNewVisual} aria-hidden="true">
                   {index === 0 ? (
                     <div className={styles.stepMockupAdd}>
                       <div className={styles.stepMockupTop}><span className={styles.stepMockupDot} /> Dodaj vozilo <span className={styles.stepMockupCount}>Korak 1/3</span></div>
                       <div className={styles.stepUploadLayout}>
                         <div className={styles.stepUploadImage}>
-                          {publicCars[0]?.image ? <img src={publicCars[0].image} alt="" loading="lazy" /> : <Camera size={27} />}
-                          <span className={styles.stepUploadBadge}><Upload size={10}/> Dodaj slike</span>
+                          <img src={illustration.own.image} alt="" loading="lazy" />
+                          <span className={styles.stepUploadBadge}><CheckCircle2 size={10}/> 6 fotografija</span>
                         </div>
                         <div className={styles.stepFormFields}>
-                          <span>Marka i model</span><strong>Moje vozilo</strong>
-                          <span>Godište</span><strong>Izaberi godište <span>⌄</span></strong>
+                          <span>Marka i model</span><strong>{illustration.own.name}</strong>
+                          <span>Godište</span><strong>{illustration.own.year} <span>⌄</span></strong>
                           <span className={styles.stepFormAction}>Nastavi <ArrowRight size={11}/></span>
                         </div>
                       </div>
@@ -80,8 +96,12 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
                   ) : index === 1 ? (
                     <div className={styles.stepMockupSwipe}>
                       <div className={styles.stepSwipeCard}>
-                        <div className={styles.stepSwipePicture}>{publicCars[1]?.image ? <img src={publicCars[1].image} alt="" loading="lazy" /> : <Camera size={34}/>}</div>
-                        <div className={styles.stepSwipeCaption}><strong>{publicCars[1]?.brand ?? 'Pronađi'} {publicCars[1]?.model ?? 'svoj auto'}</strong><span>Swipe režim</span></div>
+                        <div className={styles.stepSwipePicture} style={{ position: 'relative' }}>
+                          <img src={illustration.other.image} alt="" loading="lazy" />
+                          {/* The point of AutoTrampa: the doplata is on the card before anything else. */}
+                          <span className="absolute left-1.5 top-1.5 rounded-full bg-emerald-600/90 px-2 py-0.5 text-[8px] font-bold text-white">{illustration.doplata}</span>
+                        </div>
+                        <div className={styles.stepSwipeCaption}><strong>{illustration.other.name}</strong><span>Swipe režim</span></div>
                         <div className={styles.stepSwipeButtons}><span><X size={14}/></span><span><Heart size={14}/></span></div>
                       </div>
                       <span className={styles.stepSwipeMini}><ArrowLeftRight size={15}/></span>
@@ -89,21 +109,18 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
                   ) : (
                     <div className={styles.stepMockupMatch}>
                       <div className={styles.stepMatchImages}>
-                        <div>{publicCars[0]?.image ? <img src={publicCars[0].image} alt="" loading="lazy" /> : <Camera size={26}/>}</div>
+                        <div><img src={illustration.own.image} alt="" loading="lazy" /></div>
                         <span><ArrowLeftRight size={16}/></span>
-                        <div>{publicCars[2]?.image ? <img src={publicCars[2].image} alt="" loading="lazy" /> : <Camera size={26}/>}</div>
+                        <div><img src={illustration.other.image} alt="" loading="lazy" /></div>
                       </div>
                       <div className={styles.stepMatchPanel}>
                         <strong>Nova ponuda za zamenu</strong>
-                        <span>Vozila su povezana</span>
+                        <span>{illustration.own.name} ↔ {illustration.other.name} · {illustration.doplata}</span>
                         <span className={styles.stepMatchAction}><CheckCircle2 size={12}/> Pogledaj ponudu</span>
                       </div>
                     </div>
                   )}
                 </div>
-                <div className={styles.howNewNumber}>KORAK {number}</div>
-                <h3>{title}</h3>
-                <p>{description}</p>
               </li>
             ))}
           </ol>
@@ -121,8 +138,8 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
         {!listingsReady && publicCars.length === 0 ? (
           <div className={`app-container ${styles.activityLoading}`} role="status" aria-label="Učitavanje oglasa">Oglasi se učitavaju…</div>
         ) : publicCars.length ? (
-          <div className={styles.activityViewport} aria-label="Izdvojeni oglasi u dva reda">
-            {[publicCars.filter((_, i) => i % 2 === 0), publicCars.filter((_, i) => i % 2 === 1)].map((row, i) => (
+          <div className={styles.activityViewport} aria-label="Izdvojeni oglasi u tri reda">
+            {[0, 1, 2].map((rowIndex) => publicCars.filter((_, i) => i % 3 === rowIndex)).map((row, i) => (
               <div key={i} className={`${styles.activityRow} ${i === 1 ? styles.activityRowShifted : ''}`}>
                 {row.map((car) => (
                   <Link key={car.id} href={`/car/${car.id}`} className={styles.activityCard} aria-label={`Pogledaj oglas ${car.brand} ${car.model}`}>
@@ -189,13 +206,13 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
             <div className={styles.swipeFeatureVisual} aria-label="Ilustracija Swipe i Match funkcionalnosti sa dva automobila">
               <div className={`${styles.swipeFeatureCar} ${styles.swipeFeatureCarOwn}`}>
                 <div className={styles.swipeFeatureCarPhoto}>
-                  {publicCars[0]?.image ? <img src={publicCars[0].image} alt="" loading="lazy" /> : <CarFront size={52} aria-hidden="true" />}
+                  <img src={illustration.own.image} alt="" loading="lazy" />
                 </div>
                 <span>Tvoj auto</span>
               </div>
               <div className={`${styles.swipeFeatureCar} ${styles.swipeFeatureCarOther}`}>
                 <div className={styles.swipeFeatureCarPhoto}>
-                  {publicCars[1]?.image ? <img src={publicCars[1].image} alt="" loading="lazy" /> : <CarFront size={52} aria-hidden="true" />}
+                  <img src={illustration.other.image} alt="" loading="lazy" />
                 </div>
                 <span>Auto za zamenu</span>
               </div>

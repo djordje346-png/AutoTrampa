@@ -637,3 +637,26 @@
 .swipeFeatureMatch{bottom:12px}
 }
 @media(prefers-reduced-motion:reduce){.swipeFeatureAction{transition:none}}
+
+/* Step illustrations float on the section background (no grey panel), and the
+   text leads: KORAK 01, title, description, then the illustration. */
+.howNewVisual{background:none;border:0;margin:16px 0 0}
+.howNewNumber{margin:0 0 6px}
+.howNewStep h3{margin-top:0}
+
+/* Hero: the Focus/Golf swap photo is the background. Copy sits over its light
+   sky, the cars show below the buttons (smaller on phones). It used to be a
+   62% opacity, masked side strip that hardly showed on a phone. */
+.heroNew{min-height:0;background:#f4f7fb url('/images/landing/hero-swap-mobile.webp') center bottom/100% auto no-repeat}
+.heroNew:after{display:block;z-index:0;background:linear-gradient(180deg,rgba(250,252,254,.97) 0%,rgba(250,252,254,.9) 38%,rgba(250,252,254,.35) 58%,rgba(250,252,254,0) 72%)}
+.heroSideCars{display:none}
+.heroSplit{position:relative;z-index:1;padding-top:30px;padding-bottom:44vw}
+.heroSplit .heroNewCopy{text-align:center;width:min(100%,840px)}
+.heroTrust{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:18px 0 0;padding:0;list-style:none;font-size:12px;font-weight:600;color:#3d4f66}
+.heroTrust li{display:inline-flex;align-items:center;gap:5px}
+.heroTrust svg{color:#16a34a}
+@media(min-width:768px){
+  .heroNew{background-image:url('/images/landing/hero-swap.webp');background-size:cover;background-position:center 70%}
+  .heroNew:after{background:radial-gradient(ellipse 62% 70% at 50% 34%,rgba(250,252,254,.97) 0%,rgba(250,252,254,.85) 55%,rgba(250,252,254,0) 100%)}
+  .heroSplit{padding-top:56px;padding-bottom:230px}
+}
