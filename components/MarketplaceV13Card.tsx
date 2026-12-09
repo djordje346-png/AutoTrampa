@@ -71,21 +71,24 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
       </div>
 
       <div className="relative flex min-w-0 flex-1 flex-col px-4 pb-4 pt-3.5 sm:px-[18px] sm:pb-[18px]">
-        <h3 title={title} className="min-w-0 truncate font-heading text-[19px] font-semibold leading-tight text-app-primary">{car.brand} {car.model}</h3>
-        <div className="mt-1 flex min-w-0 items-center justify-between gap-3">
-          <strong className="whitespace-nowrap font-heading text-[26px] font-bold leading-none tracking-tight tabular-nums text-app-primary">{formatEuro(car.price)}</strong>
-          {favoriteModel && (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-[4px] bg-brand-500/15 px-1.5 py-1 text-[12px] font-semibold leading-none text-brand-text">
-              <Star size={12} fill="currentColor" aria-hidden="true" />Omiljeni model
-            </span>
-          )}
+        {/* Two rows, two columns: what the car is on the left, price and place on the right. */}
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3">
+          <h3 title={title} className="min-w-0 truncate font-heading text-[20px] font-semibold leading-tight text-app-primary">{car.brand} {car.model}</h3>
+          <strong className="whitespace-nowrap text-right font-heading text-[22px] font-bold leading-tight tracking-tight tabular-nums text-app-primary">{formatEuro(car.price)}</strong>
         </div>
-        {/* Facts wrap instead of truncating: a long fuel + gearbox pair costs a line, never information. */}
-        <p className="mt-3 text-[13px] leading-snug text-app-secondary tabular-nums">{cardFacts(car)}</p>
-        <p className="mt-1 flex min-w-0 items-center gap-1 text-[13px] leading-snug text-app-muted">
-          <MapPin size={13} className="shrink-0" aria-hidden="true" />
-          <span className="truncate">{car.city || 'Lokacija nije navedena'}</span>
-        </p>
+        <div className="mt-1.5 grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3">
+          {/* Facts wrap instead of truncating: a long fuel + gearbox pair costs a line, never information. */}
+          <p className="min-w-0 text-[13px] leading-snug text-app-secondary tabular-nums">{cardFacts(car)}</p>
+          <p className="flex max-w-[9.5rem] items-center justify-end gap-1 text-[13px] leading-snug text-app-muted">
+            <MapPin size={13} className="shrink-0" aria-hidden="true" />
+            <span className="truncate">{car.city || 'Nije navedeno'}</span>
+          </p>
+        </div>
+        {favoriteModel && (
+          <span className="mt-2.5 inline-flex w-fit items-center gap-1 rounded-[4px] bg-brand-500/15 px-1.5 py-1 text-[12px] font-semibold leading-none text-brand-text">
+            <Star size={12} fill="currentColor" aria-hidden="true" />Omiljeni model
+          </span>
+        )}
 
         {showQuickActions && (hasOfferAction || onMessage) && (
           <div className="relative z-20 mt-auto flex min-w-0 items-stretch gap-2 pt-4">
