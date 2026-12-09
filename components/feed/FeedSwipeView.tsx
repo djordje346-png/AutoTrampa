@@ -145,7 +145,7 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
 
                       {/* Same information hierarchy as the main feed; swipe controls remain below the card. */}
                       <div className="relative flex min-w-0 flex-col px-4 pb-4 pt-3.5 sm:px-[18px] sm:pb-[18px]">
-                        <h2 title={carTitle(swipeCar)} className="truncate font-heading text-[19px] font-bold leading-[1.3] tracking-[-0.025em] text-app-primary sm:text-[20px]">
+                        <h2 title={carTitle(swipeCar)} className="truncate font-heading text-[19px] font-bold leading-[1.3] tracking-tight text-app-primary sm:text-[20px]">
                           {carTitle(swipeCar)}
                         </h2>
                         {carSubtitle(swipeCar) && (
