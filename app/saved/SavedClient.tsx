@@ -148,7 +148,7 @@ export default function SavedClient() {
                     type="button"
                     onClick={(event) => { event.preventDefault(); event.stopPropagation(); remove(car); }}
                     aria-label={`Ukloni ${car.brand} ${car.model} iz sačuvanih`}
-                    className="pointer-events-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/40 bg-black/70 text-white transition-colors hover:text-tone-negative"
+                    className="listing-overlay-button pointer-events-auto"
                   >
                     <X size={16} aria-hidden="true" />
                   </button>

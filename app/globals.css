@@ -372,22 +372,35 @@
    classes so a plain `className` assignment is enough — no tailwind-merge
    dependency at call sites. */
 @layer components {
-  /* Keep facts grouped on the left with equal breathing room around each dot. */
-  .listing-card-specs {
-    --listing-spec-divider: 14px;
-    display: grid;
-    min-width: 0;
-    grid-template-columns: minmax(0, max-content) var(--listing-spec-divider) minmax(0, max-content) var(--listing-spec-divider) minmax(0, max-content) 1fr;
+  /* Listing card depth: one shadow per theme instead of per-call-site values. */
+  .listing-card-shadow {
+    box-shadow: 0 1px 2px rgb(15 23 42 / .05), 0 6px 18px -8px rgb(15 23 42 / .16);
+    transition: box-shadow 200ms ease;
+  }
+  .listing-card-shadow:hover { box-shadow: 0 2px 4px rgb(15 23 42 / .06), 0 12px 28px -10px rgb(15 23 42 / .24); }
+  .dark .listing-card-shadow { box-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 8px 22px -10px rgb(0 0 0 / .5); }
+  .dark .listing-card-shadow:hover { box-shadow: 0 2px 4px rgb(0 0 0 / .35), 0 14px 30px -10px rgb(0 0 0 / .6); }
+  /* Round controls on listing photos (save, remove): light enough not to outweigh the doplata plate. */
+  .listing-overlay-button {
+    position: relative;
+    display: inline-flex;
+    height: 2.25rem;
+    width: 2.25rem;
+    flex-shrink: 0;
     align-items: center;
+    justify-content: center;
+    border: 1px solid rgb(255 255 255 / .55);
+    border-radius: 9999px;
+    background: rgb(15 23 42 / .32);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    color: white;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
   }
-  @media (min-width: 640px) {
-    .listing-card-specs {
-      --listing-spec-divider: 20px;
-    }
-  }
-  .listing-spec-dot {
-    background-color: hsl(var(--text-muted) / 0.7);
-  }
+  .listing-overlay-button::after { content: ""; position: absolute; inset: -4px; border-radius: 9999px; }
+  .listing-overlay-button:hover { background: rgb(15 23 42 / .5); }
+  .listing-overlay-button.is-active { background: hsl(var(--primary)); border-color: hsl(var(--primary)); color: hsl(var(--control-foreground)); }
+  .listing-overlay-button:disabled { opacity: .5; }
   .listing-photo-control {
     display: inline-flex;
     height: 2.75rem;
