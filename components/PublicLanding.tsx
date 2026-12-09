@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { ArrowLeftRight, ArrowRight, CheckCircle2, Heart, Search, Sparkles, Wallet, RefreshCw, X } from 'lucide-react';
 import { formatEuro, formatYear } from '@/lib/cars';
 import type { Car } from '@/types';
-import BrandLockup from '@/components/BrandLockup';
 import { DesktopFooter } from '@/components/DesktopFooter';
 import PublicHeader from '@/components/PublicHeader';
 import styles from './PublicLanding.module.css';
@@ -45,21 +44,30 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
     <div className={styles.landing}>
       <PublicHeader landing onAddCar={onAddCar} onSignIn={onSignIn} onRegister={onRegister} />
       <section className={styles.heroNew} aria-labelledby="landing-title">
-        <div className={styles.heroSideCars} aria-hidden="true">
-          <div className={`${styles.heroSideCar} ${styles.heroSideCarLeft}`} />
-          <div className={`${styles.heroSideCar} ${styles.heroSideCarRight}`} />
-        </div>
-        <div className={`app-container ${styles.heroNewInner}`}>
+        <div className={`app-container ${styles.heroNewInner} ${styles.heroSplit}`}>
           <div className={styles.heroNewCopy}>
-            <div className={styles.heroLogo}><BrandLockup variant="light" /></div>
             <p className={styles.heroNewEyebrow}>Platforma za zamenu automobila</p>
             <h1 id="landing-title">Tvoj sledeći auto<span>možda već čeka na tebe.</span></h1>
-            <p>Zameni svoj automobil za onaj koji stvarno želiš. Pronađi ljude koji traže baš ono što ti nudiš — jednostavno i bez gubljenja vremena.</p>
+            <p>Ponudi svoj auto u zamenu, vidi doplatu za svaki oglas i dogovori se direktno sa vlasnikom.</p>
             <div className={styles.heroNewActions}>
               <button type="button" onClick={onAddCar} className={styles.primary}>Dodaj svoj auto <ArrowRight size={17} aria-hidden="true" /></button>
               <Link href="/search" className={styles.secondary}><Search size={17} aria-hidden="true" /> Pogledaj oglase</Link>
             </div>
+            <ul className={styles.heroTrust} aria-label="Prednosti">
+              <li><CheckCircle2 size={14} aria-hidden="true" />Besplatno</li>
+              <li><CheckCircle2 size={14} aria-hidden="true" />Bez provizije</li>
+              <li><CheckCircle2 size={14} aria-hidden="true" />Direktan dogovor</li>
+            </ul>
           </div>
+          {/* The swap photo shown at full strength, with the doplata between the two cars:
+              the whole idea of AutoTrampa in one glance. */}
+          <figure className={styles.heroPhoto}>
+            <img src="/images/landing/hero-swap-mobile.webp" alt="Crni Ford Focus i beli Volkswagen Golf jedan naspram drugog" width={1144} height={887} fetchPriority="high" />
+            <figcaption className={styles.heroSwapChip}>
+              <span className={styles.heroSwapCars}>Ford Focus <ArrowLeftRight size={13} aria-hidden="true" /> VW Golf</span>
+              <strong>Dobijaš 1.500 €</strong>
+            </figcaption>
+          </figure>
         </div>
       </section>
 
