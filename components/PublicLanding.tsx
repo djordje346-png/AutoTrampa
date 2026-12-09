@@ -74,6 +74,8 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
             {STEPS.map(({ number, title, description }, index) => (
               <li className={styles.howNewStep} key={number}>
                 <div className={styles.howNewNumber}>KORAK {number}</div>
+                <h3>{title}</h3>
+                <p>{description}</p>
                 <div className={styles.howNewVisual} aria-hidden="true">
                   {index === 0 ? (
                     <div className={styles.stepMockupAdd}>
@@ -118,8 +120,6 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
                     </div>
                   )}
                 </div>
-                <h3>{title}</h3>
-                <p>{description}</p>
               </li>
             ))}
           </ol>

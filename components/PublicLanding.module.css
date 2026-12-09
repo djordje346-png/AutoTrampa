@@ -639,6 +639,7 @@
 @media(prefers-reduced-motion:reduce){.swipeFeatureAction{transition:none}}
 
 /* Step illustrations float on the section background (no grey panel), and the
-   step label leads: KORAK 01, illustration, title, text. */
-.howNewVisual{background:none;border:0;margin-bottom:14px}
-.howNewNumber{margin:0 0 10px}
+   text leads: KORAK 01, title, description, then the illustration. */
+.howNewVisual{background:none;border:0;margin:16px 0 0}
+.howNewNumber{margin:0 0 6px}
+.howNewStep h3{margin-top:0}
