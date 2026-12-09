@@ -89,7 +89,7 @@ export function DesktopFooter({ showOnMobile = false }: { showOnMobile?: boolean
 
   return (
     <footer className={`${showOnMobile ? 'block' : 'hidden lg:block'} mt-auto border-t border-brand-dark bg-brand-dark text-brand-dark-secondary`}>
-      <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
+      <div className="app-container">
         <div className="grid gap-5 py-7 sm:gap-7 sm:py-9 lg:grid-cols-[minmax(200px,1.3fr)_minmax(0,3fr)] lg:gap-14 lg:py-14">
           <div className="max-w-[290px]">
             <Link href="/" aria-label="AutoTrampa — početna" className="inline-flex origin-left scale-[.82] rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-500 lg:scale-100">

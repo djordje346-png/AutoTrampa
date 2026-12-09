@@ -1,11 +1,14 @@
 'use client';
 
+import { useMemo, useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { ArrowLeftRight, ArrowRight, CheckCircle2, Heart, Search, X } from 'lucide-react';
-import { formatEuro, formatYear } from '@/lib/cars';
+import { useRouter } from 'next/navigation';
+import { ArrowDownLeft, Heart, X } from 'lucide-react';
 import type { Car } from '@/types';
 import { DesktopFooter } from '@/components/DesktopFooter';
 import PublicHeader from '@/components/PublicHeader';
+import MarketplaceV13Card from '@/components/MarketplaceV13Card';
+import { useSearchPrefs } from '@/hooks/use-search-prefs';
 import styles from './PublicLanding.module.css';
 
 interface PublicLandingProps {
@@ -17,195 +20,199 @@ interface PublicLandingProps {
 }
 
 const STEPS = [
-  { number: '01', title: 'Predstavi svoj auto', description: 'Dodaj fotografije i osnovne podatke o svom vozilu.' },
-  { number: '02', title: 'Pronađi vozilo', description: 'Pregledaj automobile kroz Swipe i pametno sortirane oglase.' },
-  { number: '03', title: 'Ponudi zamenu', description: 'Pošalji ponudu za zamenu, a kada se dopadnete jedno drugom — povežite se.' },
+  { title: 'Dodaj svoj auto', description: 'Fotografije, godište, kilometraža i vrednost. Oglas je gotov za par minuta.' },
+  { title: 'Prevuci kroz ponudu', description: 'Za svaki auto odmah vidiš doplatu u odnosu na tvoj. Najbolje kombinacije dolaze prve.' },
+  { title: 'Dogovori zamenu', description: 'Kad se svidite jedno drugom, dobijate Match i dogovarate se direktno, bez posrednika.' },
 ] as const;
 
+/** Popular brands as written in listings (the filter matches exactly). */
+const POPULAR_BRANDS = ['Volkswagen', 'Audi', 'BMW', 'Skoda', 'Opel', 'Peugeot', 'Renault', 'Toyota'] as const;
+const brandLabel = (brand: string) => (brand === 'Skoda' ? 'Škoda' : brand);
+
+/** "Similar value" for the hero search: ±30% of the user's car, rounded to 500 €. */
+const VALUE_BAND = 0.3;
+const roundTo500 = (value: number) => Math.round(value / 500) * 500;
+
+/**
+ * Curated, matching pair (front three-quarter, daylight) used by the
+ * illustrations. Never live listings: a user's test photo once became the face
+ * of the landing. Prices are illustrative, chosen to show a doplata.
+ */
+const ILLUSTRATION = {
+  own: { image: '/images/demo/skoda-superb.webp', name: 'Škoda Superb' },
+  other: { image: '/images/demo/mazda-6.webp', name: 'Mazda 6' },
+  doplata: 'Dobijaš 2.500 €',
+};
+
 export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn, onRegister }: PublicLandingProps) {
-  // Real and clearly labelled demo listings share the public showcase.
-  const realCars = cars.filter(car => Boolean(car.ownerId));
-  const demoCars = cars.filter(car => !car.ownerId);
-  /**
-   * Illustrations use fixed, curated photos and tell one story (your Volvo
-   * finds a Seat Leon). They used to take the newest listings, so any user's
-   * photo, a wheel rim or a blurry test shot, became the face of the landing.
-   */
-  // Same photographer style and angle (front three-quarter, daylight), so the
-  // pair reads as one set. Prices are illustrative, chosen to show a doplata.
-  const illustration = {
-    own: { image: '/images/demo/skoda-superb.webp', name: 'Škoda Superb', year: '2019' },
-    other: { image: '/images/demo/mazda-6.webp', name: 'Mazda 6' },
-    doplata: 'Dobijaš 2.500 €',
-  };
-  // Three scrolling rows of five; real listings first, demo listings fill the rest for now.
-  const publicCars = [...realCars.slice(0, 6), ...demoCars.filter(car => car.id.startsWith('demo-dodatni-')), ...demoCars.filter(car => !car.id.startsWith('demo-dodatni-'))].slice(0, 15);
+  const router = useRouter();
+  const { update: updateFilters } = useSearchPrefs();
+  const [carValue, setCarValue] = useState('');
+  const [wantedBrand, setWantedBrand] = useState('');
+
+  // Real listings first; demo listings fill the strip until there are enough.
+  const showcase = useMemo(() => {
+    const real = cars.filter(car => Boolean(car.ownerId));
+    const demo = cars.filter(car => !car.ownerId);
+    return [...real.slice(0, 8), ...demo].slice(0, 10);
+  }, [cars]);
+  const brandOptions = useMemo(
+    () => Array.from(new Set(cars.map(car => car.brand))).sort((a, b) => brandLabel(a).localeCompare(brandLabel(b), 'sr')),
+    [cars],
+  );
+
+  /** Opens Pretraga with the hero search applied as ordinary search filters. */
+  function showSwaps(event: FormEvent) {
+    event.preventDefault();
+    const value = Number(carValue.replace(/\D/g, ''));
+    updateFilters({
+      brand: wantedBrand || null,
+      priceMin: value > 0 ? roundTo500(value * (1 - VALUE_BAND)) : null,
+      priceMax: value > 0 ? roundTo500(value * (1 + VALUE_BAND)) : null,
+    });
+    router.push('/search');
+  }
+
+  function browseBrand(brand: string) {
+    updateFilters({ brand, priceMin: null, priceMax: null });
+    router.push('/search');
+  }
 
   return (
     <div className={styles.landing}>
       <PublicHeader landing onAddCar={onAddCar} onSignIn={onSignIn} onRegister={onRegister} />
-      <section className={styles.heroNew} aria-labelledby="landing-title">
-        <div className={`app-container ${styles.heroNewInner} ${styles.heroSplit}`}>
-          {/* The swap photo is the hero background: copy over its sky, cars below the buttons. */}
-          <div className={styles.heroNewCopy}>
-            <h1 id="landing-title">Tvoj sledeći auto možda već čeka na tebe.</h1>
-            <p>Ponudi svoj auto u zamenu, vidi doplatu za svaki oglas i dogovori se direktno sa vlasnikom.</p>
-            <div className={styles.heroNewActions}>
-              <button type="button" onClick={onAddCar} className={styles.primary}>Dodaj svoj auto</button>
-              <Link href="/search" className={styles.secondary}><Search size={17} aria-hidden="true" /> Pogledaj oglase</Link>
+
+      {/* Hero: one stage with the two cars facing each other; copy over the
+          sky, the search for a swap overlapping the bottom edge. */}
+      <section className={styles.hero} aria-labelledby="landing-title">
+        <div className="app-container">
+          <div className={styles.stage}>
+            <picture>
+              <source media="(min-width: 768px)" srcSet="/images/landing/hero-swap.webp" />
+              <img className={styles.stageImage} src="/images/landing/hero-swap-mobile.webp" alt="" width={1144} height={887} fetchPriority="high" />
+            </picture>
+            <div className={styles.stageCopy}>
+              <h1 id="landing-title">Tvoj sledeći auto možda već čeka na tebe.</h1>
+              <p>Prevuci kroz automobile, vidi doplatu za svaki oglas i dogovori zamenu direktno sa vlasnikom.</p>
             </div>
-            <ul className={styles.heroTrust} aria-label="Prednosti">
-              <li><CheckCircle2 size={14} aria-hidden="true" />Besplatno</li>
-              <li><CheckCircle2 size={14} aria-hidden="true" />Bez provizije</li>
-              <li><CheckCircle2 size={14} aria-hidden="true" />Direktan dogovor</li>
-            </ul>
           </div>
-        </div>
-      </section>
 
-      <section id="kako-funkcionise" className={styles.howNew} aria-labelledby="how-title">
-        <div className="app-container">
-          <div className={styles.howNewHead}>
-            <h2 id="how-title">Manje pregovaranja. Više vožnje.</h2>
-            <p>AutoTrampa povezuje vlasnike koji žele da naprave pametnu promenu. Ti biraš kada i sa kim razgovaraš.</p>
-          </div>
-          <ol className={styles.howNewGrid}>
-            {STEPS.map(({ number, title, description }, index) => (
-              <li className={styles.howNewStep} key={number}>
-                <div className={styles.howNewNumber}>Korak {Number(number)}</div>
-                <h3>{title}</h3>
-                <p>{description}</p>
-                <div className={styles.howNewVisual} aria-hidden="true">
-                  {index === 0 ? (
-                    <div className={styles.stepMockupAdd}>
-                      <div className={styles.stepMockupTop}><span className={styles.stepMockupDot} /> Dodaj vozilo <span className={styles.stepMockupCount}>Korak 1/3</span></div>
-                      <div className={styles.stepUploadLayout}>
-                        <div className={styles.stepUploadImage}>
-                          <img src={illustration.own.image} alt="" loading="lazy" />
-                          <span className={styles.stepUploadBadge}><CheckCircle2 size={10}/> 6 fotografija</span>
-                        </div>
-                        <div className={styles.stepFormFields}>
-                          <span>Marka i model</span><strong>{illustration.own.name}</strong>
-                          <span>Godište</span><strong>{illustration.own.year} <span>⌄</span></strong>
-                          <span className={styles.stepFormAction}>Nastavi <ArrowRight size={11}/></span>
-                        </div>
-                      </div>
-                    </div>
-                  ) : index === 1 ? (
-                    <div className={styles.stepMockupSwipe}>
-                      <div className={styles.stepSwipeCard}>
-                        <div className={styles.stepSwipePicture} style={{ position: 'relative' }}>
-                          <img src={illustration.other.image} alt="" loading="lazy" />
-                          {/* The point of AutoTrampa: the doplata is on the card before anything else. */}
-                          <span className="absolute left-1.5 top-1.5 rounded-[3px] bg-[#15803D] px-1.5 py-0.5 font-display text-[10px] font-bold leading-none text-white ring-1 ring-inset ring-white/35">{illustration.doplata}</span>
-                        </div>
-                        <div className={styles.stepSwipeCaption}><strong>{illustration.other.name}</strong><span>Swipe režim</span></div>
-                        <div className={styles.stepSwipeButtons}><span><X size={14}/></span><span><Heart size={14}/></span></div>
-                      </div>
-                      <span className={styles.stepSwipeMini}><ArrowLeftRight size={15}/></span>
-                    </div>
-                  ) : (
-                    <div className={styles.stepMockupMatch}>
-                      <div className={styles.stepMatchImages}>
-                        <div><img src={illustration.own.image} alt="" loading="lazy" /></div>
-                        <span><ArrowLeftRight size={16}/></span>
-                        <div><img src={illustration.other.image} alt="" loading="lazy" /></div>
-                      </div>
-                      <div className={styles.stepMatchPanel}>
-                        <strong>Nova ponuda za zamenu</strong>
-                        <span>{illustration.own.name} ↔ {illustration.other.name} · {illustration.doplata}</span>
-                        <span className={styles.stepMatchAction}><CheckCircle2 size={12}/> Pogledaj ponudu</span>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              </li>
+          <form className={styles.search} onSubmit={showSwaps} aria-label="Pronađi zamenu">
+            <label className={styles.field}>
+              <span>Koliko vredi tvoj auto?</span>
+              <span className={styles.inputWrap}>
+                <input inputMode="numeric" autoComplete="off" placeholder="npr. 12.000" value={carValue} onChange={(event) => setCarValue(event.target.value.replace(/[^\d.]/g, ''))} />
+                <span aria-hidden="true">€</span>
+              </span>
+            </label>
+            <label className={styles.field}>
+              <span>Šta tražiš?</span>
+              <select value={wantedBrand} onChange={(event) => setWantedBrand(event.target.value)}>
+                <option value="">Sve marke</option>
+                {brandOptions.map(brand => <option key={brand} value={brand}>{brandLabel(brand)}</option>)}
+              </select>
+            </label>
+            <button type="submit" className={styles.primary}>Prikaži zamene</button>
+          </form>
+          <p className={styles.searchNote}>
+            Prikazujemo automobile slične vrednosti tvom.{' '}
+            <button type="button" onClick={onAddCar}>Dodaj svoj auto besplatno</button>
+          </p>
+
+          <nav className={styles.brands} aria-label="Popularne marke">
+            <span>Popularne marke</span>
+            {POPULAR_BRANDS.map(brand => (
+              <button key={brand} type="button" onClick={() => browseBrand(brand)}>{brandLabel(brand)}</button>
             ))}
-          </ol>
+          </nav>
         </div>
       </section>
 
-      <section id="popularne-zamene" className={styles.activity} aria-labelledby="listings-title">
-        <div className="app-container">
-          <div className={styles.activityHeading}>
-            <h2 id="listings-title">Pogledaj šta se nudi za zamenu.</h2>
-            <p>Istraži automobile drugih vlasnika i pronađi svoj sledeći auto.</p>
+      {/* How it works: the steps as text, the two product moments as photo tiles. */}
+      <section id="kako-funkcionise" className={styles.section} aria-labelledby="how-title">
+        <div className={`app-container ${styles.how}`}>
+          <div className={styles.howCopy}>
+            <h2 id="how-title">Zamena u tri koraka</h2>
+            <p className={styles.lead}>Ne moraš prvo da prodaš svoj auto. Ponudi ga za onaj koji želiš, uz doplatu ili bez nje.</p>
+            <ol className={styles.steps}>
+              {STEPS.map(({ title, description }, index) => (
+                <li key={title}>
+                  <span className={styles.stepNumber} aria-hidden="true">{index + 1}</span>
+                  <div>
+                    <h3>{title}</h3>
+                    <p>{description}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <button type="button" onClick={onAddCar} className={styles.primary}>Dodaj svoj auto</button>
+          </div>
+
+          <div id="zasto-autotrampa" className={styles.tiles}>
+            <figure className={styles.tile}>
+              <div className={styles.tilePhoto}>
+                <img src={ILLUSTRATION.other.image} alt="" loading="lazy" width={960} height={474} />
+                <span className={styles.plate}><ArrowDownLeft size={13} strokeWidth={2.6} aria-hidden="true" />{ILLUSTRATION.doplata}</span>
+              </div>
+              <div className={styles.swipeBar} aria-hidden="true"><span><X size={16} /></span><span><Heart size={16} /></span></div>
+              <figcaption>
+                <strong>Swipe</strong>
+                <span>Automobili jedan po jedan, sa doplatom na svakom.</span>
+              </figcaption>
+            </figure>
+            <figure className={`${styles.tile} ${styles.tileAccent}`}>
+              <div className={styles.matchPair}>
+                <img src={ILLUSTRATION.own.image} alt="" loading="lazy" width={960} height={494} />
+                <img src={ILLUSTRATION.other.image} alt="" loading="lazy" width={960} height={474} />
+                <span className={styles.matchHeart} aria-hidden="true"><Heart size={18} fill="currentColor" /></span>
+              </div>
+              <figcaption>
+                <strong>Match</strong>
+                <span>Kad se oba vlasnika zainteresuju, otvarate razgovor.</span>
+              </figcaption>
+            </figure>
+            <p className={styles.tilesNote}>Ilustrativni prikaz</p>
           </div>
         </div>
-        {!listingsReady && publicCars.length === 0 ? (
-          <div className={`app-container ${styles.activityLoading}`} role="status" aria-label="Učitavanje oglasa">Oglasi se učitavaju…</div>
-        ) : publicCars.length ? (
-          <div className={styles.activityViewport} aria-label="Izdvojeni oglasi u tri reda">
-            {[0, 1, 2].map((rowIndex) => publicCars.filter((_, i) => i % 3 === rowIndex)).map((row, i) => (
-              <div key={i} className={`${styles.activityRow} ${i === 1 ? styles.activityRowShifted : ''}`}>
-                {row.map((car) => (
-                  <Link key={car.id} href={`/car/${car.id}`} className={styles.activityCard} aria-label={`Pogledaj oglas ${car.brand} ${car.model}`}>
-                    <span className={styles.activityPhoto}><img src={car.image} alt="" loading="lazy" /></span>
-                    <span className={styles.activityDetails}>
-                      <strong>{car.brand} {car.model}</strong>
-                      <span>{formatYear(car.year)} · {car.city}</span>
-                      <b>{formatEuro(car.price)}</b>
-                      {!car.ownerId && <small>Demo oglas</small>}
-                    </span>
-                  </Link>
-                ))}
+      </section>
+
+      {/* Listings: one row, aligned to the container, scrolling past the right edge only. */}
+      <section id="popularne-zamene" className={`${styles.section} ${styles.listings}`} aria-labelledby="listings-title">
+        <div className={`app-container ${styles.listingsHead}`}>
+          <div>
+            <h2 id="listings-title">Aktuelni oglasi</h2>
+            <p className={styles.lead}>Prijavi se i dodaj svoj auto da za svaki oglas vidiš doplatu.</p>
+          </div>
+          <Link href="/search" className={styles.textLink}>Pogledaj sve oglase</Link>
+        </div>
+        {!listingsReady && showcase.length === 0 ? (
+          <p className={`app-container ${styles.loading}`} role="status">Oglasi se učitavaju…</p>
+        ) : showcase.length ? (
+          <div className={styles.rail} aria-label="Aktuelni oglasi">
+            {showcase.map(car => (
+              <div key={car.id} className={styles.railItem}>
+                <MarketplaceV13Card car={car} minimalHome />
               </div>
             ))}
           </div>
         ) : (
-          <div className={`app-container ${styles.activityLoading}`}>Novi oglasi uskoro stižu.</div>
+          <p className={`app-container ${styles.loading}`}>Još nema oglasa. Budi prvi i dodaj svoj auto.</p>
         )}
-        <div className={`app-container ${styles.activityFooter}`}>
-          <Link className={styles.activityCta} href="/search">Pogledaj sve oglase</Link>
-        </div>
       </section>
 
-      {/* One section for "why": no selling first, the doplata, and Swipe & Match. It replaces a
-          three-card feature grid that repeated the same points. */}
-      <section id="zasto-autotrampa" className={styles.swipeFeature} aria-labelledby="swipe-title">
+      {/* Closing: the one dark moment on the page, inside the container like every other block. */}
+      <section id="smart-match" className={styles.section} aria-labelledby="closing-title">
         <div className="app-container">
-          <div className={styles.swipeFeaturePanel}>
-            <div className={styles.swipeFeatureCopy}>
-              <h2 id="swipe-title">Ne moraš prvo da prodaš svoj auto.</h2>
-              <p className={styles.swipeFeatureIntro}>Ponudi auto koji već voziš za onaj koji želiš. U Swipe režimu pregledaš automobile jedan po jedan, a kad se oba vlasnika zainteresuju, dobijate Match i dogovarate se u porukama.</p>
-              <ul className={styles.swipeFeatureBullets}>
-                <li><CheckCircle2 size={18} aria-hidden="true" /> Doplata izračunata za svaki oglas</li>
-                <li><CheckCircle2 size={18} aria-hidden="true" /> Match tek kad ste oboje zainteresovani</li>
-                <li><CheckCircle2 size={18} aria-hidden="true" /> Dogovor direktno sa vlasnikom</li>
-              </ul>
-              <button type="button" onClick={onSignIn} className={styles.swipeFeatureAction}>Isprobaj Swipe</button>
+          <div className={styles.closing}>
+            <img className={styles.closingImage} src="/images/landing/drive-cta.webp" alt="" loading="lazy" width={1942} height={809} />
+            <div className={styles.closingCopy}>
+              <h2 id="closing-title">Dodaj svoj auto i vidi koje zamene te čekaju.</h2>
+              <p>Oglas praviš za par minuta. Doplatu za svaki auto vidiš odmah, a dogovor je između vas.</p>
+              <div className={styles.actions}>
+                <button type="button" className={styles.primary} onClick={onAddCar}>Dodaj svoj auto</button>
+                <Link href="/search" className={styles.secondaryDark}>Pogledaj oglase</Link>
+              </div>
             </div>
-            <div className={styles.swipeFeatureVisual} aria-label="Ilustracija Swipe i Match funkcionalnosti sa dva automobila">
-              <div className={`${styles.swipeFeatureCar} ${styles.swipeFeatureCarOwn}`}>
-                <div className={styles.swipeFeatureCarPhoto}>
-                  <img src={illustration.own.image} alt="" loading="lazy" />
-                </div>
-                <span>Tvoj auto</span>
-              </div>
-              <div className={`${styles.swipeFeatureCar} ${styles.swipeFeatureCarOther}`}>
-                <div className={styles.swipeFeatureCarPhoto}>
-                  <img src={illustration.other.image} alt="" loading="lazy" />
-                </div>
-                <span>Auto za zamenu</span>
-              </div>
-              <div className={styles.swipeFeatureMatch}>
-                <span className={styles.swipeFeatureMatchIcon}><Heart size={23} fill="currentColor" aria-hidden="true" /></span>
-                <span><strong>Imate Match!</strong><small>Obostrano interesovanje za zamenu.</small></span>
-              </div>
-              <p className={styles.swipeFeatureNote}>Ilustrativni prikaz funkcionalnosti</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="smart-match" className={styles.closing} aria-labelledby="closing-title">
-        <img className={styles.closingImage} src="/images/landing/drive-cta.webp" alt="" loading="lazy" width={1942} height={809} />
-        <div className={`app-container ${styles.closingInner}`}>
-          <h2 id="closing-title">Dodaj svoj auto i vidi koje zamene te čekaju.</h2>
-          <p className={styles.closingDescription}>Oglas praviš za par minuta. Doplatu za svaki auto vidiš odmah, a dogovor je između vas.</p>
-          <div className={styles.actions}>
-            <button type="button" className={styles.primary} onClick={onAddCar}>Dodaj svoj auto</button>
-            <Link href="/search" className={`${styles.secondary} ${styles.secondaryDark}`}><Search size={18} aria-hidden="true" /> Pogledaj oglase</Link>
           </div>
         </div>
       </section>

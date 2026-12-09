@@ -78,7 +78,10 @@ export default function PublicHeader({ onAddCar, onSignIn, onRegister, landing =
         </div>
 
         <div className="flex items-center gap-2 lg:hidden">
-          <button type="button" onClick={onSignIn} className="carbon-nav-link !px-2">Prijavi se</button>
+          {/* On the landing the phone header leads with the main action; sign-in moves into the menu. */}
+          {landing
+            ? <button type="button" onClick={onAddCar} className="carbon-header-cta !min-h-9 !px-3 text-xs">Dodaj auto</button>
+            : <button type="button" onClick={onSignIn} className="carbon-nav-link !px-2">Prijavi se</button>}
           <button
             type="button"
             ref={menuButtonRef}
@@ -99,6 +102,7 @@ export default function PublicHeader({ onAddCar, onSignIn, onRegister, landing =
             <a href={howHref} aria-current={!isSearch && activeSection === 'how' ? 'location' : undefined} onClick={() => { setActiveSection('how'); closeMenu(); }} className="carbon-nav-link">Kako funkcioniše</a>
             <Link href="/search" aria-current={isSearch ? 'page' : undefined} onClick={closeMenu} className="carbon-nav-link">Oglasi</Link>
             {!landing && <a href={whyHref} aria-current={!isSearch && activeSection === 'why' ? 'location' : undefined} onClick={() => { setActiveSection('why'); closeMenu(); }} className="carbon-nav-link">Zašto AutoTrampa</a>}
+            {landing && <button type="button" onClick={() => { closeMenu(); onSignIn(); }} className="carbon-nav-link">Prijavi se</button>}
             <button type="button" onClick={() => { closeMenu(); (landing ? onAddCar : onRegister)(); }} className="carbon-header-cta mt-3 w-full">{landing ? 'Dodaj svoj auto' : 'Registruj se'}</button>
           </div>
         </nav>
