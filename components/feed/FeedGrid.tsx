@@ -3,6 +3,7 @@
 import { HeartHandshake } from 'lucide-react';
 import { getTradeLabel } from '@/lib/trade';
 import { DesktopFeedSidebar } from '@/components/DesktopFeedSidebar';
+import { MobilePreferences } from '@/components/MobilePreferences';
 import MarketplaceV13Card from '@/components/MarketplaceV13Card';
 import ListingPagination from '@/components/ListingPagination';
 import { LISTINGS_PER_PAGE } from '@/hooks/use-listing-pagination';
@@ -43,6 +44,8 @@ export function FeedGrid({ feed }: { feed: FeedState }) {
                       {activeCarName ? `Zamene za ${activeCarName}` : 'Istraži automobile'}
                     </h1>
                   </div>
+                  {/* Preferences belong to the car named in the title. */}
+                  {selectedCar && <span className="-mr-2 -mt-1 shrink-0 desktop:hidden"><MobilePreferences key={selectedCar.id} hasGarageCar compactTrigger /></span>}
 
                 </div>
                 <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-app-muted">
@@ -122,7 +125,7 @@ export function FeedGrid({ feed }: { feed: FeedState }) {
               return (
                 <div key={car.id} className="contents">
                   {startsAlternatives && (
-                    <div className="col-span-full rounded-xl border border-surface bg-elevated/50 px-4 py-3 dark:border-[#35465E] dark:bg-[#19263B]/70" role="status">
+                    <div className="col-span-full rounded-xl border border-surface bg-elevated/50 px-4 py-3" role="status">
                       <p className="text-[13px] font-semibold text-app-primary">
                         {filteredCars.length === 0
                           ? 'Trenutno nema vozila koja ispunjavaju sve tvoje kriterijume.'
@@ -134,7 +137,7 @@ export function FeedGrid({ feed }: { feed: FeedState }) {
                     </div>
                   )}
                   {startsOutside && (
-                    <div className="col-span-full rounded-xl border border-surface bg-elevated/50 px-4 py-3 dark:border-[#35465E] dark:bg-[#19263B]/70" role="status">
+                    <div className="col-span-full rounded-xl border border-surface bg-elevated/50 px-4 py-3" role="status">
                       <p className="text-[13px] font-semibold text-app-primary">
                         Van preferencija{activeCarName ? ` za ${activeCarName}` : ''}
                       </p>

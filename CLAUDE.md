@@ -171,9 +171,13 @@ route views must use `<section>`/`<div>` and must not repeat that id.
   `text-brand-text`, `text-tone-positive/-negative/-info/-warn`, `.glass`,
   `.safe-top/.safe-bottom`. They are backed by `--surface-*` / `--text-*` / `--tone-*` vars and are
   what makes light mode work; hardcoded `zinc-*`/`slate-*` (and adding `dark:text-zinc-*` on top of
-  a semantic token) breaks it. The accent is **yellow** `#FAEB00` (`brand-300/500`, `--primary`)
-  with `--brand-hover` for hover; `brand-400` is an alias of `--brand-text`, which is dark olive in
-  light mode and the brand yellow in dark, so never use `brand-500` for text on a light surface.
+  a semantic token) breaks it. The accent is **orange** `#F58A38` (`brand-500`, `--primary`) with `--brand-hover` for hover;
+  `--control` (selected chips, toggles) uses the same orange with dark `--control-foreground`, so
+  there is one "selected" colour. `brand-400` is an alias of `--brand-text`, which is dark
+  burnt-orange in light mode and the brand orange in dark, so never use `brand-500` for text on a
+  light surface. The dark brand band (header, footer) uses `bg-brand-dark`,
+  `border-brand-dark`, `text-brand-dark-primary/-secondary`; no hex values in class names.
+  Trade badges: green = you receive, red = you pay, blue = even; never the brand orange.
   The 400-level state colours
   (`emerald-400`, `rose-400`, `sky-400`) wash out on white — use the `.text-tone-*` helpers instead,
   which swap to a readable value per theme. `text-white` is fine on an image overlay, nowhere else.
@@ -208,10 +212,10 @@ Triggers cap offers at 20 per sender per 24 h and messages at 60 per 10 min (`RA
 `listing_reports` is insert-only for users (one per user and car); the operator reads it in the
 Supabase dashboard.
 
-**Schema drift:** `car_swap_preferences` and the `find_smart_swaps` RPC exist in the live database
-but have no migration in this repo. A fresh database built from `supabase/migrations/` would lack
-them and per-car preferences and smart swaps would fail. Dump them from the live project into a
-migration before relying on the folder to rebuild the schema.
+`car_swap_preferences` and the `find_smart_swaps` RPC were created in the live project outside this
+folder; `20261208000000_car_swap_preferences_and_smart_swaps.sql` records them verbatim from the live
+schema (idempotent), so a database rebuilt from `supabase/migrations/` has them too. Any later change
+to either belongs in a new migration, not in the dashboard.
 
 `middleware.ts` is the only server-side session code: it refreshes the Supabase auth cookie on
 navigation so a stale cookie cannot make the first server render look anonymous. It fails open (any

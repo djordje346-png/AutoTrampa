@@ -2,7 +2,6 @@
 
 import { SlidersHorizontal } from 'lucide-react';
 import { DesktopFeedOverview } from '@/components/DesktopFeedOverview';
-import { MobilePreferences } from '@/components/MobilePreferences';
 import type { FeedState } from '@/components/feed/use-feed-state';
 import type { SearchFilters } from '@/hooks/use-search-prefs';
 
@@ -55,25 +54,13 @@ export function FeedNotices({ feed }: { feed: FeedState }) {
         )}
 
         {viewMode === 'grid' && authReady && isLoggedIn && (
-          <section className="app-container mt-3 space-y-3" aria-label="Moje preferencije i brzi filteri">
-            {selectedCar && (
-              <div className="desktop:hidden flex min-w-0 items-center justify-between gap-2 rounded-xl border border-surface bg-card-surface px-3 py-2 dark:border-surface">
-                <div className="flex min-w-0 items-center gap-2">
-                  {selectedCar.image && <img src={selectedCar.image} alt="" className="h-9 w-11 shrink-0 rounded-lg object-cover" />}
-                  <div className="min-w-0">
-                    <p className="text-[10px] font-medium text-app-muted">Izabrani automobil</p>
-                    <p className="truncate text-xs font-bold text-app-primary">{selectedCar.brand} {selectedCar.model}</p>
-                  </div>
-                </div>
-                <MobilePreferences key={selectedCar.id} hasGarageCar compactTrigger />
-              </div>
-            )}
-            <div className="min-w-0 space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-xs font-bold text-app-primary dark:text-app-primary">Brzi filteri</h2>
-                <button type="button" onClick={() => setFiltersOpen(true)} aria-label={`Svi filteri${activeFilters > 0 ? ` (${activeFilters} aktivnih)` : ''}`} className="inline-flex items-center gap-1 text-xs font-semibold text-brand-text"><SlidersHorizontal size={13}/> Svi filteri{activeFilters > 0 && <span className="ml-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-brand-500 px-1.5 text-[10px] font-bold text-on-accent">{activeFilters}</span>}</button>
-              </div>
+          <section className="app-container mt-3 space-y-3" aria-label="Filteri">
+            <div className="min-w-0">
               <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide" aria-label="Brzi filteri">
+                <button type="button" onClick={() => setFiltersOpen(true)} aria-label={`Svi filteri${activeFilters > 0 ? ` (${activeFilters} aktivnih)` : ''}`} className={`control-focus inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold transition-colors ${activeFilters > 0 ? 'border-control text-app-primary' : 'border-surface bg-elevated text-app-secondary'}`}>
+                  <SlidersHorizontal size={13} aria-hidden="true" />Filteri
+                  {activeFilters > 0 && <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-control px-1 text-[10px] font-bold text-control-foreground">{activeFilters}</span>}
+                </button>
                 {QUICK_FILTERS.map(({ key, label, isOn, toggle }) => {
                   const on = key === 'all' ? !QUICK_FILTERS.some((chip) => chip.key !== 'all' && chip.isOn(filters)) : isOn(filters);
                   return (

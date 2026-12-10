@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, ChevronRight, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, ChevronRight, SlidersHorizontal, X, Settings2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { FavoriteModelsEditor } from '@/components/FavoriteModelsEditor';
 import { usePreferences, type Preferences } from '@/hooks/use-preferences';
@@ -98,7 +98,7 @@ export function MobilePreferences({ hasGarageCar, autoOpen = false, hideTrigger 
         <button type="button" onClick={start} disabled={!mounted || !hasGarageCar}
           aria-label="Uredi preferencije izabranog automobila"
           className="control-focus inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-brand-text transition-colors hover:bg-brand-500/10 disabled:opacity-50">
-          <SlidersHorizontal size={14} aria-hidden="true" /> Uredi preferencije
+          <Settings2 size={14} aria-hidden="true" /> Preferencije
         </button>
       ) : (
       <button type="button" onClick={start} className="flex w-full items-center gap-3 rounded-2xl border border-brand-500/40 bg-brand-500/[.055] px-3.5 py-3.5 text-left shadow-[0_3px_12px_rgba(245,138,56,.06)] dark:bg-brand-500/[.07]">

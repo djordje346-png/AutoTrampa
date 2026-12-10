@@ -211,7 +211,7 @@ export default function SearchClient() {
             return (
               <div key={car.id} className="contents">
                 {startsAlternatives && (
-                  <div className="col-span-full rounded-xl border border-surface bg-elevated/50 px-4 py-3 dark:border-[#35465E] dark:bg-[#19263B]/70" role="status">
+                  <div className="col-span-full rounded-xl border border-surface bg-elevated/50 px-4 py-3" role="status">
                     <p className="text-[13px] font-semibold text-app-primary">
                       {results.length === 0
                         ? 'Trenutno nema vozila koja ispunjavaju sve tvoje kriterijume.'
@@ -223,7 +223,7 @@ export default function SearchClient() {
                   </div>
                 )}
                 {startsOutside && (
-                  <div className="col-span-full rounded-xl border border-surface bg-elevated/50 px-4 py-3 dark:border-[#35465E] dark:bg-[#19263B]/70" role="status">
+                  <div className="col-span-full rounded-xl border border-surface bg-elevated/50 px-4 py-3" role="status">
                     <p className="text-[13px] font-semibold text-app-primary">
                       Van preferencija{selectedCar ? ` za ${selectedCar.brand} ${selectedCar.model}` : ''}
                     </p>

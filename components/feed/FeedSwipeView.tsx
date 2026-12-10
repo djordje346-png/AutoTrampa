@@ -145,7 +145,7 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
 
                       {/* Same information hierarchy as the main feed; swipe controls remain below the card. */}
                       <div className="relative flex min-w-0 flex-col px-4 pb-4 pt-3.5 sm:px-[18px] sm:pb-[18px]">
-                        <h2 title={carTitle(swipeCar)} className="truncate font-heading text-[19px] font-bold leading-[1.3] tracking-[-0.025em] text-app-primary sm:text-[20px]">
+                        <h2 title={carTitle(swipeCar)} className="truncate font-heading text-[19px] font-bold leading-[1.3] tracking-tight text-app-primary sm:text-[20px]">
                           {carTitle(swipeCar)}
                         </h2>
                         {carSubtitle(swipeCar) && (
@@ -169,7 +169,7 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                           <strong className="min-w-0 shrink-0 whitespace-nowrap font-sans text-[22px] font-bold leading-none tracking-tight tabular-nums text-app-primary sm:text-[24px]">
                             {formatEuro(swipeCar.price)}
                           </strong>
-                          <Link href={`/car/${swipeCar.id}`} className="inline-flex shrink-0 items-center gap-[3px] whitespace-nowrap text-[12px] font-medium leading-[18px] text-[#B45309] dark:text-[#F58A38] sm:text-[13px]"
+                          <Link href={`/car/${swipeCar.id}`} className="inline-flex shrink-0 items-center gap-[3px] whitespace-nowrap text-[12px] font-medium leading-[18px] text-brand-text sm:text-[13px]"
                             onPointerDown={(event) => event.stopPropagation()}
                             onPointerUp={(event) => event.stopPropagation()}>
                             <span className="leading-[18px]">Pogledaj oglas</span>

@@ -14,9 +14,9 @@
   color-scheme: light;
   color: hsl(var(--text-primary));
   background: #fff;
-  font-family: var(--font-inter), Inter, sans-serif;
+  font-family: var(--font-body), sans-serif;
 }
-.landing h1, .landing h2, .landing h3 { font-family: var(--font-manrope), Manrope, sans-serif; letter-spacing: -.035em; }
+.landing h1, .landing h2, .landing h3 { font-family: var(--font-display),  sans-serif; letter-spacing: -.01em; }
 .landing button, .landing a { -webkit-tap-highlight-color: transparent; }
 .landing a:focus-visible, .landing button:focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 5px; }
 .hero { position: relative; overflow: hidden; background: #F4F6FA; }
@@ -24,7 +24,7 @@
 .heroInner { position: relative; min-height: 690px; display: flex; align-items: center; }
 .heroCopy { position: relative; z-index: 1; width: 52%; padding: 70px 0 65px; }
 .eyebrow { margin: 0 0 21px; font-size: 11px; line-height: 1.5; font-weight: 600; letter-spacing: .23em; text-transform: uppercase; color: hsl(var(--text-muted)); }
-.hero h1 { font-size: clamp(48px, 5.3vw, 76px); line-height: 1.04; font-weight: 700; letter-spacing: -.055em; color: #0B1628; }
+.hero h1 { font-size: clamp(48px, 5.3vw, 76px); line-height: 1.04; font-weight: 700; letter-spacing: -.01em; color: #0B1628; }
 .intro { max-width: 450px; margin-top: 25px; font-size: 19px; line-height: 1.65; color: hsl(var(--text-secondary)); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 32px; }
 .primary, .secondary { min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; padding: 14px 24px; border: 1px solid transparent; border-radius: 12px; font-size: 15px; line-height: 1.4; font-weight: 650; transition: background-color .18s, transform .18s; }
@@ -38,7 +38,7 @@
 .swapMark { position: absolute; top: 31%; left: 73%; display: flex; align-items: center; justify-content: center; width: 68px; height: 68px; background: hsl(var(--primary)); border-radius: 50%; color: #0B1628; }
 .how { padding-top: 78px; padding-bottom: 76px; scroll-margin-top: 90px; }
 .sectionHeading { display: grid; grid-template-columns: 1.15fr 1fr; align-items: flex-end; gap: 55px; }
-.landing h2 { font-size: clamp(30px, 3.55vw, 50px); line-height: 1.18; letter-spacing: -.045em; font-weight: 700; }
+.landing h2 { font-size: clamp(30px, 3.55vw, 50px); line-height: 1.18; letter-spacing: -.01em; font-weight: 700; }
 .sectionHeading .eyebrow, .listingHeading .eyebrow { margin-bottom: 13px; }
 .sectionIntro { font-size: 15px; line-height: 1.7; color: hsl(var(--text-secondary)); max-width: 490px; }
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 52px; }
@@ -50,7 +50,7 @@
 .stepIcon { width: 64px; height: 64px; }
 .stepCopy { margin: 20px 0 0 64px; }
 .step + .step .stepCopy { margin-left: 64px; }
-.step h3 { font-size: 22px; line-height: 1.3; letter-spacing: -.045em; font-weight: 650; }
+.step h3 { font-size: 22px; line-height: 1.3; letter-spacing: -.01em; font-weight: 650; }
 .step p { margin-top: 8px; max-width: 240px; color: hsl(var(--text-secondary)); font-size: 16px; line-height: 1.65; }
 .stepArrow { position: absolute; right: -10px; top: 100px; color: #5C6F88; z-index: 1; }
 .listings { padding: 72px 0 64px; background: #F4F6FA; scroll-margin-top: 90px; }
@@ -90,7 +90,7 @@
   .heroInner { min-height: 0; display: block; padding-top: 42px; padding-bottom: 320px; }
   .heroImage { top: auto; bottom: 0; height: 300px; object-fit: contain; object-position: center bottom; }
   .heroCopy { width: 100%; padding: 0; }
-  .hero h1 { font-size: clamp(36px, 7.6vw, 48px); letter-spacing: -.05em; }
+  .hero h1 { font-size: clamp(36px, 7.6vw, 48px); letter-spacing: -.01em; }
   .eyebrow { font-size: 10px; margin-bottom: 16px; }
   .intro { max-width: 440px; margin-top: 20px; font-size: 15px; line-height: 1.7; }
   .actions { margin-top: 24px; gap: 10px; }
@@ -156,7 +156,7 @@
 .heroNewCopy{width:min(100%,840px);margin:0 auto;text-align:center}
 .heroLogo{display:flex;justify-content:center;align-items:center;transform:scale(.89);margin-bottom:4px}
 .heroNewEyebrow{margin:0 0 12px;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#9a633f}
-.heroNew h1{margin:0;color:#080f1e;font-size:clamp(34px,4.6vw,57px);font-weight:800;line-height:1.12;letter-spacing:-.055em}
+.heroNew h1{margin:0;color:#080f1e;font-size:clamp(34px,4.6vw,57px);font-weight:800;line-height:1.12;letter-spacing:-.01em}
 .heroNew h1 span{display:block;color:#cc6926}
 .heroNewCopy>p:not(.heroNewEyebrow){max-width:570px;margin:16px auto 0;color:#52647c;font-size:clamp(13px,1.25vw,16px);line-height:1.68}
 .heroNewActions{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin-top:26px}
@@ -166,14 +166,14 @@
 .howNew{padding:73px 0 79px;background:#fff;scroll-margin-top:90px}
 .howNewHead{text-align:center;margin:0 auto 43px;max-width:690px}
 .howEyebrow{margin:0 0 12px;font-size:10px;letter-spacing:.15em;font-weight:800;text-transform:uppercase;color:#c36b2d}
-.howNew h2,.activity h2{color:#0b1628;font-size:clamp(28px,3.2vw,43px);font-weight:800;line-height:1.18;letter-spacing:-.048em}
+.howNew h2,.activity h2{color:#0b1628;font-size:clamp(28px,3.2vw,43px);font-weight:800;line-height:1.18;letter-spacing:-.01em}
 .howNewHead>p:last-child,.activityHeading>p:last-child{margin:12px auto 0;color:#66758c;font-size:14px;line-height:1.65}
 .howNewGrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:25px}
 .howNewStep{min-width:0}
 .howNewVisual{width:100%;height:178px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:16px;background:linear-gradient(135deg,#f3f5f9,#e9eef4);color:#8190a4}
 .howNewVisual img{width:100%;height:100%;object-fit:cover;object-position:center}
 .howNewNumber{margin-top:21px;font-size:10px;letter-spacing:.10em;font-weight:800;color:#cb702e}
-.howNewStep h3{margin:8px 0 0;color:#0b1628;font-family:var(--font-manrope),Manrope,sans-serif;font-weight:800;font-size:20px;line-height:1.3;letter-spacing:-.035em}
+.howNewStep h3{margin:8px 0 0;color:#0b1628;font-family:var(--font-display),sans-serif;font-weight:800;font-size:20px;line-height:1.3;letter-spacing:-.01em}
 .howNewStep>p{margin:8px 0 0;color:#68778a;font-size:13px;line-height:1.7;max-width:315px}
 .activity{padding:62px 0 65px;background:#f4f6fa;overflow:hidden;scroll-margin-top:90px}
 .activityHeading{text-align:center;max-width:700px;margin:0 auto 29px}
@@ -241,7 +241,7 @@
 /* Why AutoTrampa: editorial split layout, deliberately distinct from the three steps. */
 .why{background:#fff;scroll-margin-top:90px;padding:82px 0 87px}
 .whyInner{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(42px,7vw,115px);align-items:center}
-.whyIntro h2{margin:0;font-size:clamp(31px,3.7vw,48px);line-height:1.17;letter-spacing:-.049em;color:#0b1628;font-weight:800}
+.whyIntro h2{margin:0;font-size:clamp(31px,3.7vw,48px);line-height:1.17;letter-spacing:-.01em;color:#0b1628;font-weight:800}
 .whyIntro h2 span{color:#bd692d}
 .whyIntro>p:not(.howEyebrow){max-width:465px;margin:18px 0 0;color:#61718a;font-size:15px;line-height:1.8}
 .whyLink{display:inline-flex;align-items:center;gap:10px;margin-top:25px;color:#994b19;border-bottom:2px solid #f58a38;padding-bottom:6px;font-size:13px;font-weight:800;text-decoration:none}
@@ -249,7 +249,7 @@
 .whyFeatures{border-top:1px solid #e2e7ee}
 .whyFeature{display:flex;align-items:flex-start;gap:19px;padding:24px 0;border-bottom:1px solid #e2e7ee}
 .whyIcon{width:48px;height:48px;flex:0 0 48px;display:flex;align-items:center;justify-content:center;color:#ac5c27;border-radius:13px;background:#fff1e6}
-.whyFeature h3{margin:0;color:#0b1628;font-size:18px;line-height:1.4;font-weight:800;letter-spacing:-.025em}
+.whyFeature h3{margin:0;color:#0b1628;font-size:18px;line-height:1.4;font-weight:800;letter-spacing:-.01em}
 .whyFeature p{max-width:440px;margin:7px 0 0;color:#63748a;font-size:13px;line-height:1.7}
 .closingDescription{max-width:570px;margin:18px 0 0;font-size:15px;line-height:1.7;color:#e0e7ef}
 .closingInner{min-height:420px;display:flex;flex-direction:column;justify-content:center}
@@ -316,9 +316,9 @@
 /* Product flow illustrations — representative in-page UI, not screenshots or interactive controls. */
 .howNewVisual{position:relative;isolation:isolate;height:204px;align-items:center;padding:14px;background:linear-gradient(145deg,#f5f7fb,#e8edf5);border:1px solid #e5ebf3}
 .stepMockupAdd{width:min(100%,320px);background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 12px 26px rgba(18,34,57,.1);padding:11px;transform:rotate(-2deg)}
-.stepMockupTop{display:flex;align-items:center;gap:5px;font:800 10px/1.2 var(--font-manrope),sans-serif;color:#172336;margin-bottom:9px}
+.stepMockupTop{display:flex;align-items:center;gap:5px;font:800 10px/1.2 var(--font-display),sans-serif;color:#172336;margin-bottom:9px}
 .stepMockupDot{width:7px;height:7px;border-radius:50%;background:#f58a38}
-.stepMockupCount{margin-left:auto;color:#9aa5b5;font:600 8px/1.2 var(--font-inter),sans-serif}
+.stepMockupCount{margin-left:auto;color:#9aa5b5;font:600 8px/1.2 var(--font-body),sans-serif}
 .stepUploadLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;min-height:108px}
 .stepUploadImage{position:relative;min-height:102px;display:flex;align-items:center;justify-content:center;border-radius:7px;background:#edf2f7;color:#91a0b4;overflow:hidden}
 .stepUploadImage>img{width:100%;height:100%;object-fit:cover}
@@ -577,7 +577,7 @@
 .swipeFeaturePanel:after{content:"";position:absolute;right:-12%;bottom:-65%;width:65%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(245,138,56,.075),transparent 65%);pointer-events:none}
 .swipeFeatureCopy{position:relative;z-index:2;align-self:center;min-width:0}
 .swipeFeatureEyebrow{margin:0 0 19px;color:#f4a56f;font-size:11px;font-weight:800;letter-spacing:.18em}
-.swipeFeatureCopy h2{font-size:clamp(34px,3.3vw,49px);line-height:1.14;font-weight:800;letter-spacing:-.046em;color:#fff;margin:0}
+.swipeFeatureCopy h2{font-size:clamp(34px,3.3vw,49px);line-height:1.14;font-weight:800;letter-spacing:-.01em;color:#fff;margin:0}
 .swipeFeatureCopy h2 span{display:block;color:#f58a38}
 .swipeFeatureIntro{max-width:440px;margin:20px 0 0;font-size:14px;line-height:1.8;color:#b6c0ce}
 .swipeFeatureBullets{list-style:none;display:flex;flex-direction:column;gap:13px;margin:24px 0 0;padding:0;color:#e3e8f1;font-size:13px}
@@ -594,7 +594,7 @@
 .swipeFeatureCar>span{display:flex;align-items:center;justify-content:center;height:17%;font-size:13px;font-weight:800}
 .swipeFeatureMatch{position:absolute;left:8%;right:5%;bottom:15px;display:flex;align-items:center;gap:14px;padding:15px 19px;border-radius:18px;border:1px solid #4c6380;background:#273c55;box-shadow:0 15px 25px rgba(3,8,19,.28)}
 .swipeFeatureMatchIcon{display:flex;align-items:center;justify-content:center;width:48px;height:48px;flex:0 0 48px;border-radius:50%;background:#f58a38;color:#142034}
-.swipeFeatureMatch strong{display:block;font:800 20px/1.25 var(--font-manrope),Manrope,sans-serif;color:#fff}
+.swipeFeatureMatch strong{display:block;font:800 20px/1.25 var(--font-display),sans-serif;color:#fff}
 .swipeFeatureMatch small{display:block;margin-top:5px;color:#bec8d7;font-size:12px;line-height:1.35}
 .swipeFeatureNote{position:absolute;bottom:-15px;right:5%;font-size:10px;color:#9facbf;white-space:nowrap}
 @media(max-width:1023px){
@@ -637,3 +637,36 @@
 .swipeFeatureMatch{bottom:12px}
 }
 @media(prefers-reduced-motion:reduce){.swipeFeatureAction{transition:none}}
+
+/* Step illustrations float on the section background (no grey panel), and the
+   text leads: KORAK 01, title, description, then the illustration. */
+.howNewVisual{background:none;border:0;margin:16px 0 0}
+.howNewNumber{margin:0 0 6px}
+.howNewStep h3{margin-top:0}
+
+/* Hero: the Focus/Golf swap photo is the background. Copy sits over its light
+   sky, the cars show below the buttons (smaller on phones). It used to be a
+   62% opacity, masked side strip that hardly showed on a phone. */
+.heroNew{min-height:0;background:#f4f7fb url('/images/landing/hero-swap-mobile.webp') center bottom/100% auto no-repeat}
+.heroNew:after{display:block;z-index:0;background:linear-gradient(180deg,rgba(250,252,254,.97) 0%,rgba(250,252,254,.9) 38%,rgba(250,252,254,.35) 58%,rgba(250,252,254,0) 72%)}
+.heroSideCars{display:none}
+.heroSplit{position:relative;z-index:1;padding-top:30px;padding-bottom:44vw}
+.heroSplit .heroNewCopy{text-align:center;width:min(100%,840px)}
+.heroTrust{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:18px 0 0;padding:0;list-style:none;font-size:12px;font-weight:600;color:#3d4f66}
+.heroTrust li{display:inline-flex;align-items:center;gap:5px}
+.heroTrust svg{color:#16a34a}
+@media(min-width:768px){
+  .heroNew{background-image:url('/images/landing/hero-swap.webp');background-size:cover;background-position:center 70%}
+  .heroNew:after{background:radial-gradient(ellipse 62% 70% at 50% 34%,rgba(250,252,254,.97) 0%,rgba(250,252,254,.85) 55%,rgba(250,252,254,0) 100%)}
+  .heroSplit{padding-top:56px;padding-bottom:230px}
+}
+
+/* Type pass: Barlow Condensed carries the headlines (sentence case, one
+   colour); the step label is a plain "Korak 1", not tracked capitals. */
+.heroNew h1,.howNewHead h2,.activityHeading h2,.swipeFeatureCopy h2,.closing h2{font-family:var(--font-display),sans-serif;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+.heroNew h1{max-width:15ch;margin-inline:auto;font-size:clamp(42px,11vw,52px);line-height:1.02}
+@media(min-width:768px){.heroNew h1{font-size:clamp(56px,6vw,78px)}}
+.howNewHead h2,.activityHeading h2,.swipeFeatureCopy h2,.closing h2{font-size:clamp(32px,7.5vw,46px);line-height:1.05}
+.howNewNumber{font-family:var(--font-display),sans-serif;font-size:15px;font-weight:700;letter-spacing:0;text-transform:none;color:#c2621f}
+.howNewStep h3{font-family:var(--font-display),sans-serif;font-weight:700;font-size:24px;letter-spacing:-.005em}
+.activityFooter{justify-content:center}
