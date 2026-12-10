@@ -32,14 +32,44 @@ const roundTo500 = (value: number) => Math.round(value / 500) * 500;
 const brandLabel = (brand: string) => (brand === 'Skoda' ? 'Škoda' : brand === 'Citroen' ? 'Citroën' : brand);
 
 const BODY_TILES: BodyType[] = ['SUV', 'Sedan', 'Caravan', 'Hatchback', 'Coupe', 'MPV'];
-/** Side silhouettes, front to the left, drawn on a 64×28 grid with the road at y=21. */
-const BODY_SHAPES: Record<string, { path: string; wheels: [number, number] }> = {
-  SUV: { path: 'M3 21V13l9-2 7-7h33l5 7v10', wheels: [15, 47] },
-  Sedan: { path: 'M3 21v-6l11-2 8-6h18l8 6h11l2 3v5', wheels: [15, 49] },
-  Caravan: { path: 'M3 21v-6l11-2 8-6h34l3 6v8', wheels: [15, 49] },
-  Hatchback: { path: 'M3 21v-6l11-2 8-6h22l6 5 1 9', wheels: [14, 42] },
-  Coupe: { path: 'M3 21v-5l13-3 10-6h12l12 6h9l2 3v5', wheels: [15, 49] },
-  MPV: { path: 'M3 21v-7l8-3 9-7h33l5 7v10', wheels: [15, 48] },
+/** Filled side silhouettes, front to the left, on a 96×40 grid with wheel centres at y=30. */
+const BODY_SHAPES: Record<string, { body: string; windows: string[]; wheels: [number, number]; r: number }> = {
+  SUV: {
+    body: 'M6 28 L6 18 C6 16.2 7 15.2 9 15 L23 14 L30 6.5 C31 5.5 32.5 5 34.5 5 L83 5 C85.5 5 87 6 87.6 8 L89.6 15 L90 28 Z',
+    windows: ['M33 7.8 L36 7.5 L50 7.5 L50 13 L27.5 13 Z', 'M53 7.5 L67 7.5 L67 13 L53 13 Z', 'M70 7.5 L82.5 7.5 C84 7.5 84.8 8.2 85.2 9.4 L86.3 13 L70 13 Z'],
+    wheels: [23, 74],
+    r: 8,
+  },
+  Sedan: {
+    body: 'M6 30 C6 26 7 24 10 23 L24 21 L34 13 C35 12 37 11.5 39 11.5 L58 11.5 C61 11.5 63 12.5 65 14 L72 20 L86 21.5 C89 22 90 24 90 26 L90 30 Z',
+    windows: ['M37 14 L40 13.8 L50 13.8 L50 20.2 L30 20.2 Z', 'M53 13.8 L58 13.8 C60 13.8 61.5 14.5 63 15.7 L67.5 20.2 L53 20.2 Z'],
+    wheels: [22, 74],
+    r: 7,
+  },
+  Caravan: {
+    body: 'M6 30 C6 26 7 24 10 23 L24 21 L34 13 C35 12 37 11.5 39 11.5 L84 11.5 C86 11.5 87.5 12.5 88 14.5 L90 22 L90 30 Z',
+    windows: ['M37 14 L40 13.8 L50 13.8 L50 20.2 L30 20.2 Z', 'M53 13.8 L67 13.8 L67 20.2 L53 20.2 Z', 'M70 13.8 L83 13.8 C84.3 13.8 85 14.5 85.3 15.5 L86.5 20.2 L70 20.2 Z'],
+    wheels: [22, 75],
+    r: 7,
+  },
+  Hatchback: {
+    body: 'M14 30 C14 26 15 24 18 23 L31 21 L40 13 C41.5 11.8 43.5 11.5 45.5 11.5 L71 11.5 C73.5 11.5 75 12.5 76 14 L80.5 22 L82 30 Z',
+    windows: ['M43 14 L46 13.8 L56 13.8 L56 20.2 L37 20.2 Z', 'M59 13.8 L70.5 13.8 C72 13.8 73 14.5 73.6 15.6 L76.2 20.2 L59 20.2 Z'],
+    wheels: [29, 71],
+    r: 7,
+  },
+  Coupe: {
+    body: 'M5 30 C5 26 6 24 9 23 L26 20.5 L38 13.5 C40 12.5 42 12 44 12 L56 12 C60 12 63 13 66 15 L74 20 L88 22 C90 22.5 91 24 91 26 L91 30 Z',
+    windows: ['M41 14.5 L44 14 L56 14 C59 14 61 15 63 16.5 L67 20 L33 20 Z'],
+    wheels: [22, 76],
+    r: 7,
+  },
+  MPV: {
+    body: 'M6 30 L6 23.5 C6 22 7 21 9 20.5 L14 19.5 L31 6.5 C32.5 5.5 34 5 36 5 L84 5 C86.5 5 88 6 88.5 8 L90 20 L90 30 Z',
+    windows: ['M34 8 L37 7.6 L49 7.6 L49 15.5 L23.5 15.5 Z', 'M52 7.6 L66 7.6 L66 15.5 L52 15.5 Z', 'M69 7.6 L83 7.6 C84.5 7.6 85.3 8.4 85.6 9.6 L86.7 15.5 L69 15.5 Z'],
+    wheels: [22, 75],
+    r: 7.5,
+  },
 };
 
 const POPULAR_BRANDS = ['Volkswagen', 'Audi', 'BMW', 'Skoda', 'Opel', 'Peugeot', 'Renault', 'Toyota', 'Hyundai', 'Kia'];
@@ -56,10 +86,15 @@ const POPULAR_MODELS: { brand: string; models: { model: string; label?: string }
 function BodyIcon({ type }: { type: string }) {
   const shape = BODY_SHAPES[type];
   return (
-    <svg viewBox="0 0 64 28" fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" aria-hidden="true">
-      <path d={shape.path} />
-      <path d="M3 21h58" strokeOpacity={0.35} />
-      {shape.wheels.map(x => <circle key={x} cx={x} cy={21} r={4.2} className={styles.wheel} />)}
+    <svg viewBox="0 0 96 40" aria-hidden="true">
+      <path d={shape.body} fill="currentColor" />
+      {shape.windows.map(d => <path key={d} d={d} className={styles.window} />)}
+      {shape.wheels.map(x => (
+        <g key={x}>
+          <circle cx={x} cy={30} r={shape.r} fill="currentColor" className={styles.tyre} />
+          <circle cx={x} cy={30} r={2.6} className={styles.hub} />
+        </g>
+      ))}
     </svg>
   );
 }

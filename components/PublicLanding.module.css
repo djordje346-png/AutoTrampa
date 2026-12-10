@@ -106,9 +106,11 @@
   color: var(--ink); font: 600 15px var(--font-body), sans-serif; cursor: pointer;
 }
 .bodyTile:hover { border-color: hsl(var(--primary)); box-shadow: 0 0 0 1px hsl(var(--primary)); }
-.bodyTile svg { width: 80px; height: 36px; }
+.bodyTile svg { width: 88px; height: 37px; color: var(--ink); }
 .bodyTile small { font-size: 13px; font-weight: 500; color: hsl(var(--text-muted)); }
-.wheel { fill: hsl(var(--surface-card)); }
+.window { fill: hsl(214 32% 84%); }
+.tyre { stroke: hsl(var(--surface-card)); stroke-width: 2.4; }
+.hub { fill: hsl(var(--surface-card)); }
 .brands { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
 .brands button {
   min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: hsl(var(--surface-card));
