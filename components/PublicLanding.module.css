@@ -101,12 +101,12 @@
 .bodies { display: flex; gap: 10px; padding-bottom: 6px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .bodies::-webkit-scrollbar { display: none; }
 .bodyTile {
-  flex: 0 0 116px; scroll-snap-align: start; display: grid; justify-items: center; gap: 4px;
+  flex: 0 0 128px; scroll-snap-align: start; display: grid; justify-items: center; gap: 4px;
   padding: 14px 8px 12px; border: 1px solid var(--line); border-radius: 14px; background: hsl(var(--surface-card));
   color: var(--ink); font: 600 15px var(--font-body), sans-serif; cursor: pointer;
 }
 .bodyTile:hover { border-color: hsl(var(--primary)); box-shadow: 0 0 0 1px hsl(var(--primary)); }
-.bodyTile svg { width: 88px; height: 37px; color: var(--ink); }
+.bodyTile svg { width: 104px; height: 44px; color: var(--ink); }
 .bodyTile small { font-size: 13px; font-weight: 500; color: hsl(var(--text-muted)); }
 .window { fill: hsl(214 32% 84%); }
 .tyre { stroke: hsl(var(--surface-card)); stroke-width: 2.4; }
