@@ -90,6 +90,7 @@ export async function fetchRecentListings(limit: number): Promise<Car[]> {
     const { data, error } = await supabase
       .from('cars')
       .select(PUBLIC_CAR_ROW_COLUMNS)
+      .eq('status', 'active')
       .order('created_at', { ascending: false })
       .limit(limit);
     if (error || !data) return [];

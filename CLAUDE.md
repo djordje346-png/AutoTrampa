@@ -203,6 +203,15 @@ already has `profiles`, `cars`, `saved_cars` and `conversations`; the migration 
 adds car display/image fields and configures Storage. Don't reintroduce public profile reads because
 the profile table contains phone numbers.
 
+**Trade lifecycle** (`20261208010000_trade_lifecycle_reports_limits.sql`): `cars.status` is
+`active` or `traded`. Marketplace queries (`use-marketplace`, `fetchRecentListings`) select only
+active cars; a traded car keeps its `/car/[id]` page with a "Zamenjen" notice and takes no offers.
+Owners toggle it in Garaža (`setCarStatus`); a trigger closes that car's pending offers. Offers go
+`pending` → `accepted` / `declined` / `withdrawn`; an accepted offer can still open its chat.
+Triggers cap offers at 20 per sender per 24 h and messages at 60 per 10 min (`RATE_LIMITED`).
+`listing_reports` is insert-only for users (one per user and car); the operator reads it in the
+Supabase dashboard.
+
 `car_swap_preferences` and the `find_smart_swaps` RPC were created in the live project outside this
 folder; `20261208000000_car_swap_preferences_and_smart_swaps.sql` records them verbatim from the live
 schema (idempotent), so a database rebuilt from `supabase/migrations/` has them too. Any later change

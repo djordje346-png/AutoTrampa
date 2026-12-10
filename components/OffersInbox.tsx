@@ -88,7 +88,7 @@ interface Props {
   onSelect: (id: string | null) => void;
   onAction: (
     offer: TradeOffer,
-    action: "decline" | "withdraw",
+    action: "accept" | "decline" | "withdraw",
   ) => Promise<void>;
   onMessage: (offer: TradeOffer) => Promise<void>;
   onRead: (id: string) => void;
@@ -321,6 +321,12 @@ export function OffersInbox({
                 </p>
               </div>
             )}
+            {active.status === "accepted" && (
+              <p className="mt-6 rounded-xl border border-surface bg-elevated px-4 py-3 text-sm leading-relaxed text-app-secondary">
+                {received ? "Prihvatio si ovu ponudu." : "Vlasnik je prihvatio tvoju ponudu."}{" "}
+                Dogovorite pregled vozila i doplatu u porukama. Kad zamena bude gotova, označite automobile kao zamenjene u garaži.
+              </p>
+            )}
             {offerActive(active) ? (
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <button
@@ -337,6 +343,15 @@ export function OffersInbox({
                     ? "Otvori razgovor"
                     : "Pošalji poruku"}
                 </button>
+                {received && active.status === "pending" && (
+                  <button
+                    onClick={() => void onAction(active, "accept")}
+                    disabled={busy}
+                    className="min-h-[46px] rounded-xl border border-tone-positive-surface bg-tone-positive-surface px-4 text-sm font-semibold text-tone-positive disabled:opacity-60"
+                  >
+                    Prihvati ponudu
+                  </button>
+                )}
                 <button
                   onClick={() =>
                     setConfirmation({

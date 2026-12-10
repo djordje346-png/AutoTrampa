@@ -454,7 +454,7 @@ export default function MessagesClient() {
   }
   async function handleOfferAction(
     offer: TradeOffer,
-    action: "decline" | "withdraw",
+    action: "accept" | "decline" | "withdraw",
   ) {
     if (busyRef.current) return;
     busyRef.current = true;
@@ -463,7 +463,14 @@ export default function MessagesClient() {
     if (!result.ok) toast.error(result.message);
     else
       toast.success(
-        action === "decline" ? "Ponuda je odbijena." : "Ponuda je povučena.",
+        action === "accept"
+          ? "Ponuda je prihvaćena."
+          : action === "decline"
+            ? "Ponuda je odbijena."
+            : "Ponuda je povučena.",
+        action === "accept"
+          ? { description: "Dogovorite detalje u porukama. Kad zamena bude gotova, označi auto kao zamenjen u garaži." }
+          : undefined,
       );
     busyRef.current = false;
     setBusy(false);

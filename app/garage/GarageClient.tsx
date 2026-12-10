@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { TrendingUp, CalendarDays, Settings2, Gauge, MapPin, Plus, Pencil as Edit3, Trash2, Check, TriangleAlert } from 'lucide-react';
+import { TrendingUp, Repeat, Settings2, Gauge, MapPin, Plus, Pencil as Edit3, Trash2, Check, TriangleAlert } from 'lucide-react';
 import { toast } from 'sonner';
-import { carTitle, formatEuro, formatKm, formatYear } from '@/lib/cars';
+import { carTitle, formatEuro, formatKm } from '@/lib/cars';
 import { transmissionLabel } from '@/lib/labels';
 import { carSubtitle } from '@/lib/car-row';
 import { MyGarageCar, getCarImages } from '@/types';
@@ -20,13 +20,14 @@ import { MobilePreferences } from '@/components/MobilePreferences';
 export default function GarageClient() {
   const router = useRouter();
   const params = useSearchParams();
-  const { cars, selectedId, selectCar, addCar, updateCar, removeCar, canAddCar, limit, mounted, ownerPhone } = useGarage();
+  const { cars, selectedId, selectCar, addCar, updateCar, removeCar, setCarStatus, canAddCar, limit, mounted, ownerPhone } = useGarage();
   const { isLoggedIn, userId, mounted: authReady } = useAuth();
   const { user: profile, profileReady } = useUser();
   const [showForm, setShowForm] = useState(false);
   const [preferencesCarId, setPreferencesCarId] = useState<string | null>(null);
   const [editingCar, setEditingCar] = useState<MyGarageCar | null>(null);
   const [pendingDelete, setPendingDelete] = useState<MyGarageCar | null>(null);
+  const [statusBusyId, setStatusBusyId] = useState<string | null>(null);
   const handledEdit = useRef<string | null>(null);
   const editId = params.get('edit');
 
@@ -93,6 +94,25 @@ export default function GarageClient() {
       toast.success(`${pendingDelete.brand} ${pendingDelete.model} obrisan iz garaže.`);
     }
     setPendingDelete(null);
+  }
+
+  /** "Zamenjen" takes the car off the marketplace and closes its pending offers. */
+  async function toggleTraded(car: MyGarageCar) {
+    const next = car.status === 'traded' ? 'active' : 'traded';
+    setStatusBusyId(car.id);
+    const result = await setCarStatus(car.id, next);
+    setStatusBusyId(null);
+    if (!result.ok) {
+      toast.error(garageErrorMessage(result.error, 'update', limit));
+      return;
+    }
+    toast.success(next === 'traded'
+      ? `${car.brand} ${car.model} je označen kao zamenjen.`
+      : `${car.brand} ${car.model} je ponovo aktivan oglas.`, {
+      description: next === 'traded'
+        ? 'Oglas više nije u ponudi, a otvorene ponude za njega su zatvorene.'
+        : 'Oglas se ponovo prikazuje drugim korisnicima.',
+    });
   }
 
   if (authReady && !isLoggedIn) {
@@ -207,6 +227,11 @@ export default function GarageClient() {
                     {images.length} slika
                   </span>
                 )}
+                {car.status === 'traded' && (
+                  <span className="absolute bottom-3 left-3 rounded-full bg-black/70 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
+                    Zamenjen
+                  </span>
+                )}
                 {isSelected && (
                   <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-brand-500 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-on-accent">
                     <Check size={11} strokeWidth={3} />
@@ -226,9 +251,8 @@ export default function GarageClient() {
                   <p className="mt-1 truncate text-[12px] leading-[1.5] text-app-secondary">{carSubtitle(car)}</p>
 
 
-                  <div className="mt-3 grid min-w-0 grid-cols-[0.76fr_1.26fr_1.08fr_1.17fr] items-center text-[11px] leading-[1.5] text-app-secondary">
+                  <div className="mt-3 grid min-w-0 grid-cols-[1.1fr_1fr_1.1fr] items-center text-[11px] leading-[1.5] text-app-secondary">
                     {[
-                      { Icon: CalendarDays, text: formatYear(car.year), label: 'Godište' },
                       { Icon: Gauge, text: formatKm(car.mileage), label: 'Kilometraža' },
                       { Icon: Settings2, text: transmissionLabel(car.specs.transmission), label: 'Menjač' },
                       { Icon: MapPin, text: car.city || 'Nije navedeno', label: 'Lokacija' },
@@ -272,6 +296,16 @@ export default function GarageClient() {
                   <button type="button" onClick={() => { selectCar(car.id); setPreferencesCarId(car.id); }}
                     className="mt-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-brand-500/35 bg-brand-500/10 px-4 text-xs font-semibold text-brand-text transition-colors hover:bg-brand-500/15">
                     <Settings2 size={15} /> Preferencije za ovaj auto
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={statusBusyId === car.id}
+                    onClick={() => void toggleTraded(car)}
+                    className="mt-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-surface bg-elevated px-4 text-xs font-semibold text-app-secondary transition-colors hover:bg-hover-surface disabled:opacity-60"
+                  >
+                    <Repeat size={15} />
+                    {car.status === 'traded' ? 'Vrati oglas među aktivne' : 'Označi kao zamenjen'}
                   </button>
 
                   {!isSelected && (

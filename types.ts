@@ -45,6 +45,8 @@ export interface Car {
   modifications?: string[];
   equipment?: string[];
   condition?: VehicleCondition | null;
+  /** 'traded' once the owner marks the swap done; traded cars leave the marketplace. */
+  status?: 'active' | 'traded';
 }
 
 export interface MyGarageCar extends Car {
