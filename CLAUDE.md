@@ -203,10 +203,10 @@ already has `profiles`, `cars`, `saved_cars` and `conversations`; the migration 
 adds car display/image fields and configures Storage. Don't reintroduce public profile reads because
 the profile table contains phone numbers.
 
-**Schema drift:** `car_swap_preferences` and the `find_smart_swaps` RPC exist in the live database
-but have no migration in this repo. A fresh database built from `supabase/migrations/` would lack
-them and per-car preferences and smart swaps would fail. Dump them from the live project into a
-migration before relying on the folder to rebuild the schema.
+`car_swap_preferences` and the `find_smart_swaps` RPC were created in the live project outside this
+folder; `20261208000000_car_swap_preferences_and_smart_swaps.sql` records them verbatim from the live
+schema (idempotent), so a database rebuilt from `supabase/migrations/` has them too. Any later change
+to either belongs in a new migration, not in the dashboard.
 
 `middleware.ts` is the only server-side session code: it refreshes the Supabase auth cookie on
 navigation so a stale cookie cannot make the first server render look anonymous. It fails open (any
