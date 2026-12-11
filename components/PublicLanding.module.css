@@ -37,8 +37,6 @@
   transition: background-color .15s;
 }
 .btn:hover { background: hsl(var(--brand-hover)); }
-.btnDark { background: hsl(var(--surface-brand-dark)); color: #fff; }
-.btnDark:hover { background: hsl(var(--surface-brand-dark) / .88); }
 .link { font-weight: 600; color: hsl(var(--brand-text)); text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
 .muted { color: hsl(var(--text-muted)); }
 
@@ -152,11 +150,18 @@
 .even { background: #2563eb; }
 @media (min-width: 900px) { .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } }
 
-/* ---------- Closing call to action ---------- */
-.cta { background: hsl(var(--primary)); }
-.cta > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-block: 32px; }
-.cta h2 { font-size: clamp(28px, 6vw, 36px); }
-.cta p { margin-top: 4px; color: #4a2508; }
+/* ---------- Closing call to action: photo beside the ask, the one dark block ---------- */
+.cta { display: grid; overflow: hidden; border-radius: 20px; background: hsl(var(--surface-brand-dark)); }
+.ctaPhoto { width: 100%; height: 220px; object-fit: cover; object-position: 50% 62%; }
+.ctaCopy { display: grid; justify-items: start; gap: 12px; padding: 24px 20px 28px; }
+.cta h2 { font-size: clamp(30px, 7vw, 42px); color: #fff; }
+.cta p { max-width: 44ch; color: #c7d1df; line-height: 1.55; }
+.ctaCopy .btn { margin-top: 8px; }
+@media (min-width: 768px) {
+  .cta { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; }
+  .ctaPhoto { height: 100%; min-height: 340px; }
+  .ctaCopy { padding: 40px 48px; }
+}
 
 /* ---------- Popular models ---------- */
 .models { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 16px; }

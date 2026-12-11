@@ -278,13 +278,17 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
         </div>
       </section>
 
-      <section id="smart-match" className={styles.cta} aria-labelledby="cta-title">
+      <section id="smart-match" className={styles.section} aria-labelledby="cta-title">
         <div className="app-container">
-          <div>
-            <h2 id="cta-title">Imaš auto za zamenu?</h2>
-            <p>Dodaj ga besplatno i vidi koje zamene te čekaju.</p>
+          <div className={styles.cta}>
+            {/* Photo: Janne Aspegren on Unsplash (Unsplash License). */}
+            <img className={styles.ctaPhoto} src="/images/landing/keys-handover.webp" alt="" width={1000} height={1250} loading="lazy" />
+            <div className={styles.ctaCopy}>
+              <h2 id="cta-title">Imaš auto za zamenu?</h2>
+              <p>Dodaj ga besplatno i vidi koje zamene te čekaju. Doplatu za svaki oglas vidiš odmah, a dogovor je samo između vas.</p>
+              <button type="button" className={styles.btn} onClick={onAddCar}>Dodaj svoj auto</button>
+            </div>
           </div>
-          <button type="button" className={`${styles.btn} ${styles.btnDark}`} onClick={onAddCar}>Dodaj svoj auto</button>
         </div>
       </section>
 
