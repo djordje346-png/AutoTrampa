@@ -141,7 +141,7 @@ function LandingCard({ car }: { car: Car }) {
         <b className={styles.cardName}>{name}</b>
         <b className={styles.cardPrice}>{formatEuro(car.price)}</b>
         <span className={styles.cardFacts}>{cardFacts(car)}</span>
-        <span className={styles.cardCity}><MapPin size={12} aria-hidden="true" />{car.city || 'Srbija'}</span>
+        <span className={styles.cardCity}><MapPin size={12} aria-hidden="true" /><span>{car.city || 'Srbija'}</span></span>
       </span>
     </Link>
   );
