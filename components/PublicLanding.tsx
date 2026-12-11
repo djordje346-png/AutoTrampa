@@ -1,11 +1,18 @@
 'use client';
 
+import { useMemo } from 'react';
 import Link from 'next/link';
-import { ArrowLeftRight, ArrowRight, CheckCircle2, Heart, Search, X } from 'lucide-react';
-import { formatEuro, formatYear } from '@/lib/cars';
-import type { Car } from '@/types';
+import { useRouter } from 'next/navigation';
+import {
+  ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CalendarDays, Check, ChevronDown, ChevronRight, Flame, Gauge,
+  Heart, LayoutGrid, MapPin, MessageCircle, Settings2, SlidersHorizontal, Sparkles, User, X,
+} from 'lucide-react';
+import type { BodyType, Car } from '@/types';
 import { DesktopFooter } from '@/components/DesktopFooter';
 import PublicHeader from '@/components/PublicHeader';
+import { cardFacts } from '@/components/MarketplaceV13Card';
+import { useSearchPrefs, type SearchFilters } from '@/hooks/use-search-prefs';
+import { formatEuro } from '@/lib/cars';
 import styles from './PublicLanding.module.css';
 
 interface PublicLandingProps {
@@ -16,201 +23,258 @@ interface PublicLandingProps {
   onRegister: () => void;
 }
 
+const brandLabel = (brand: string) => (brand === 'Skoda' ? 'Škoda' : brand === 'Citroen' ? 'Citroën' : brand);
+
+/** Cut-out photos (Unsplash and Pexels licences), all light cars from the front three-quarter. */
+const BODY_TILES: { type: BodyType; label: string; image: string }[] = [
+  { type: 'SUV', label: 'SUV', image: '/images/body/suv.webp' },
+  { type: 'Sedan', label: 'Limuzina', image: '/images/body/sedan.webp' },
+  { type: 'Caravan', label: 'Karavan', image: '/images/body/caravan.webp' },
+  { type: 'Hatchback', label: 'Hečbek', image: '/images/body/hatchback.webp' },
+  { type: 'Coupe', label: 'Kupe', image: '/images/body/coupe.webp' },
+  { type: 'MPV', label: 'Monovolumen', image: '/images/body/mpv.webp' },
+];
+
+const FEATURES = [
+  {
+    icon: ArrowLeftRight,
+    title: 'Doplata za svaki oglas',
+    text: 'Čim dodaš svoj auto, na svakom oglasu piše ko kome doplaćuje i koliko. Bez računanja i bez pogađanja.',
+    plates: true,
+  },
+  {
+    icon: Flame,
+    title: 'Svajp',
+    text: 'Prevuci kroz automobile jedan po jedan. Desno ako ti se sviđa, levo ako ne. Najbolje kombinacije dolaze prve.',
+    plates: false,
+  },
+  {
+    icon: Sparkles,
+    title: 'Pametne zamene',
+    text: 'Za svaki tvoj auto podesiš šta prihvataš, a mi nađemo vlasnike kojima odgovara baš tvoj auto.',
+    plates: false,
+  },
+  {
+    icon: MessageCircle,
+    title: 'Direktan dogovor',
+    text: 'Pošalji ponudu ili poruku vlasniku. Kad se oboje zainteresujete, dogovarate se sami, bez posrednika i provizije.',
+    plates: false,
+  },
+];
+
 const STEPS = [
-  { number: '01', title: 'Predstavi svoj auto', description: 'Dodaj fotografije i osnovne podatke o svom vozilu.' },
-  { number: '02', title: 'Pronađi vozilo', description: 'Pregledaj automobile kroz Swipe i pametno sortirane oglase.' },
-  { number: '03', title: 'Ponudi zamenu', description: 'Pošalji ponudu za zamenu, a kada se dopadnete jedno drugom — povežite se.' },
-] as const;
+  { title: 'Dodaj svoj auto', text: 'Fotografije, godište, kilometraža i vrednost. Oglas je gotov za par minuta.' },
+  { title: 'Pregledaj ponudu', text: 'U feedu ili kroz Svajp, sa doplatom na svakom oglasu.' },
+  { title: 'Dogovori zamenu', text: 'Pošalji ponudu, dopisuj se sa vlasnikom i dogovorite se direktno.' },
+];
+
+/** The real Svajp screen, drawn as a static picture of the app (decorative). */
+function SwipePhone() {
+  return (
+    <div className={styles.phone} role="img" aria-label="Svajp u aplikaciji AutoTrampa: oglas za Mazdu 6 sa oznakom Dobijaš 2.500 €">
+      <div className={styles.screen} aria-hidden="true">
+        <div className={styles.statusBar}><span>9:41</span><i /><span>5G</span></div>
+        <div className={styles.appBar}>
+          <img src="/brand/autotrampa-dark.svg" alt="" width={110} height={22} />
+          <span className={styles.myCar}>
+            <img src="/images/demo/skoda-superb.webp" alt="" />
+            <span><small>Moj auto</small><b>Škoda Superb</b></span>
+            <ChevronDown size={10} strokeWidth={2.4} />
+          </span>
+        </div>
+        <div className={styles.swipeBar}>
+          <span className={styles.swipeTitle}><Flame size={13} />Svajp</span>
+          <span className={styles.filterChip}><SlidersHorizontal size={11} />Filteri</span>
+        </div>
+        <div className={styles.swipeBody}>
+          <div className={styles.progress}><i /></div>
+          <div className={styles.stack}>
+            <div className={styles.peek}><img src="/images/demo/volvo-v60.webp" alt="" /></div>
+            <div className={styles.swipeCard}>
+              <div className={styles.swipePhoto}>
+                <img src="/images/demo/mazda-6.webp" alt="" />
+                <span className={`${styles.plate} ${styles.receive}`}><ArrowDownLeft size={10} strokeWidth={2.8} />Dobijaš 2.500 €</span>
+                <span className={styles.matchChip}><Sparkles size={9} />Dobar match</span>
+                <span className={styles.likeStamp}>LIKE</span>
+              </div>
+              <div className={styles.swipeInfo}>
+                <b>Mazda 6</b>
+                <small>2.2 SkyActiv-D Revolution</small>
+                <span className={styles.swipeSpecs}>
+                  <span><CalendarDays size={9} strokeWidth={1.7} />2018.</span>
+                  <span><Gauge size={9} strokeWidth={1.7} />132.000 km</span>
+                  <span><Settings2 size={9} strokeWidth={1.7} />Manuelni</span>
+                  <span><MapPin size={9} strokeWidth={1.7} />Beograd</span>
+                </span>
+                <span className={styles.swipePrice}><b>10.000 €</b><em>Pogledaj oglas<ChevronRight size={9} /></em></span>
+              </div>
+            </div>
+          </div>
+          <div className={styles.swipeActions}>
+            <span className={styles.skip}><X size={20} strokeWidth={3} /></span>
+            <em>3 / 24</em>
+            <span className={styles.like}><Heart size={20} strokeWidth={3} /></span>
+          </div>
+          <p className={styles.swipeHint}>Prevuci desno = LIKE · levo = PRESKOK</p>
+        </div>
+        <div className={styles.tabBar}>
+          <span><LayoutGrid size={15} strokeWidth={1.8} />Oglasi</span>
+          <span><Heart size={15} strokeWidth={1.8} />Sačuvano</span>
+          <span className={styles.tabActive}><Flame size={15} strokeWidth={2.5} />Svajp</span>
+          <span><MessageCircle size={15} strokeWidth={1.8} />Poruke</span>
+          <span><User size={15} strokeWidth={1.8} />Profil</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Landing card: on phones two a row with name, price and city; from tablets up the facts join in. */
+function LandingCard({ car }: { car: Car }) {
+  const name = `${brandLabel(car.brand)} ${car.model}`;
+  return (
+    <Link href={`/car/${car.id}`} className={styles.card} aria-label={`Pogledaj oglas: ${name}, ${formatEuro(car.price)}`}>
+      <span className={styles.cardPhoto}>
+        {car.image ? <img src={car.image} alt="" loading="lazy" /> : null}
+      </span>
+      <span className={styles.cardBody}>
+        <b className={styles.cardName}>{name}</b>
+        <b className={styles.cardPrice}>{formatEuro(car.price)}</b>
+        <span className={styles.cardFacts}>{cardFacts(car)}</span>
+        <span className={styles.cardCity}><MapPin size={12} aria-hidden="true" />{car.city || 'Srbija'}</span>
+      </span>
+    </Link>
+  );
+}
 
 export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn, onRegister }: PublicLandingProps) {
-  // Real and clearly labelled demo listings share the public showcase.
-  const realCars = cars.filter(car => Boolean(car.ownerId));
-  const demoCars = cars.filter(car => !car.ownerId);
-  /**
-   * Illustrations use fixed, curated photos and tell one story (your Volvo
-   * finds a Seat Leon). They used to take the newest listings, so any user's
-   * photo, a wheel rim or a blurry test shot, became the face of the landing.
-   */
-  // Same photographer style and angle (front three-quarter, daylight), so the
-  // pair reads as one set. Prices are illustrative, chosen to show a doplata.
-  const illustration = {
-    own: { image: '/images/demo/skoda-superb.webp', name: 'Škoda Superb', year: '2019' },
-    other: { image: '/images/demo/mazda-6.webp', name: 'Mazda 6' },
-    doplata: 'Dobijaš 2.500 €',
-  };
-  // Three scrolling rows of five; real listings first, demo listings fill the rest for now.
-  const publicCars = [...realCars.slice(0, 6), ...demoCars.filter(car => car.id.startsWith('demo-dodatni-')), ...demoCars.filter(car => !car.id.startsWith('demo-dodatni-'))].slice(0, 15);
+  const router = useRouter();
+  const { update, reset } = useSearchPrefs();
+
+  // Real listings first; demo listings fill the grid until there are enough.
+  const showcase = useMemo(() => {
+    const real = cars.filter(car => Boolean(car.ownerId));
+    const demo = cars.filter(car => !car.ownerId);
+    return [...real, ...demo].slice(0, 8);
+  }, [cars]);
+
+  /** Body-style tiles land on Pretraga with just that body style selected. */
+  function openSearch(patch: Partial<SearchFilters>) {
+    reset();
+    update(patch);
+    router.push('/search');
+  }
 
   return (
+    <>
     <div className={styles.landing}>
       <PublicHeader landing onAddCar={onAddCar} onSignIn={onSignIn} onRegister={onRegister} />
-      <section className={styles.heroNew} aria-labelledby="landing-title">
-        <div className={`app-container ${styles.heroNewInner} ${styles.heroSplit}`}>
-          {/* The swap photo is the hero background: copy over its sky, cars below the buttons. */}
-          <div className={styles.heroNewCopy}>
-            <h1 id="landing-title">Tvoj sledeći auto možda već čeka na tebe.</h1>
-            <p>Ponudi svoj auto u zamenu, vidi doplatu za svaki oglas i dogovori se direktno sa vlasnikom.</p>
-            <div className={styles.heroNewActions}>
-              <button type="button" onClick={onAddCar} className={styles.primary}>Dodaj svoj auto</button>
-              <Link href="/search" className={styles.secondary}><Search size={17} aria-hidden="true" /> Pogledaj oglase</Link>
+
+      <section className={styles.hero} aria-labelledby="landing-title">
+        <div className={`app-container ${styles.heroInner}`}>
+          <div className={styles.heroCopy}>
+            <h1 id="landing-title">Zameni auto bez prodaje.</h1>
+            <p>Dodaj svoj auto i za svaki oglas odmah vidi ko kome doplaćuje. Dogovor je direktno sa vlasnikom.</p>
+            <div className={styles.actions}>
+              <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} onClick={onAddCar}>Dodaj svoj auto</button>
+              <Link href="/search" className={`${styles.btn} ${styles.btnSecondary}`}>Pogledaj oglase</Link>
             </div>
-            <ul className={styles.heroTrust} aria-label="Prednosti">
-              <li><CheckCircle2 size={14} aria-hidden="true" />Besplatno</li>
-              <li><CheckCircle2 size={14} aria-hidden="true" />Bez provizije</li>
-              <li><CheckCircle2 size={14} aria-hidden="true" />Direktan dogovor</li>
+            <ul className={styles.perks}>
+              {['Besplatno', 'Bez provizije', 'Direktan dogovor'].map(perk => (
+                <li key={perk}><Check size={16} strokeWidth={2.4} aria-hidden="true" />{perk}</li>
+              ))}
             </ul>
+          </div>
+          <SwipePhone />
+        </div>
+      </section>
+
+      <section className={styles.section} aria-labelledby="bodies-title">
+        <div className="app-container">
+          <h2 id="bodies-title" className={styles.title}>Šta tražiš?</h2>
+          <div className={styles.bodies}>
+            {BODY_TILES.map(({ type, label, image }) => (
+              <button key={type} type="button" className={styles.bodyTile} onClick={() => openSearch({ bodyType: type })}>
+                <img src={image} alt="" width={560} height={250} />
+                {label}
+              </button>
+            ))}
           </div>
         </div>
       </section>
 
-      <section id="kako-funkcionise" className={styles.howNew} aria-labelledby="how-title">
+      <section id="popularne-zamene" className={`${styles.section} ${styles.sectionTight}`} aria-labelledby="listings-title">
         <div className="app-container">
-          <div className={styles.howNewHead}>
-            <h2 id="how-title">Manje pregovaranja. Više vožnje.</h2>
-            <p>AutoTrampa povezuje vlasnike koji žele da naprave pametnu promenu. Ti biraš kada i sa kim razgovaraš.</p>
+          <div className={styles.head}>
+            <h2 id="listings-title" className={styles.title}>Najnoviji oglasi</h2>
+            <Link href="/search" className={styles.link}>Pogledaj sve</Link>
           </div>
-          <ol className={styles.howNewGrid}>
-            {STEPS.map(({ number, title, description }, index) => (
-              <li className={styles.howNewStep} key={number}>
-                <div className={styles.howNewNumber}>Korak {Number(number)}</div>
+          {!listingsReady && showcase.length === 0 ? (
+            <p className={styles.muted} role="status">Oglasi se učitavaju…</p>
+          ) : showcase.length ? (
+            <div className={styles.grid}>
+              {showcase.map((car, index) => (
+                <div key={car.id} className={index >= 6 ? styles.wideOnly : undefined}><LandingCard car={car} /></div>
+              ))}
+            </div>
+          ) : (
+            <p className={styles.muted}>Još nema oglasa. Budi prvi i dodaj svoj auto.</p>
+          )}
+        </div>
+      </section>
+
+      <section id="zasto-autotrampa" className={`${styles.section} ${styles.band}`} aria-labelledby="features-title">
+        <div className="app-container">
+          <h2 id="features-title" className={styles.title}>Sve što ti treba za zamenu</h2>
+          <p className={styles.lead}>Ne moraš prvo da prodaš svoj auto. AutoTrampa ti pokazuje razliku u ceni i spaja te sa vlasnicima koje zanima baš tvoj auto.</p>
+          <div className={styles.features}>
+            {FEATURES.map(({ icon: Icon, title, text, plates }) => (
+              <article key={title} className={styles.feature}>
+                <span className={styles.featureIcon}><Icon size={20} aria-hidden="true" /></span>
                 <h3>{title}</h3>
-                <p>{description}</p>
-                <div className={styles.howNewVisual} aria-hidden="true">
-                  {index === 0 ? (
-                    <div className={styles.stepMockupAdd}>
-                      <div className={styles.stepMockupTop}><span className={styles.stepMockupDot} /> Dodaj vozilo <span className={styles.stepMockupCount}>Korak 1/3</span></div>
-                      <div className={styles.stepUploadLayout}>
-                        <div className={styles.stepUploadImage}>
-                          <img src={illustration.own.image} alt="" loading="lazy" />
-                          <span className={styles.stepUploadBadge}><CheckCircle2 size={10}/> 6 fotografija</span>
-                        </div>
-                        <div className={styles.stepFormFields}>
-                          <span>Marka i model</span><strong>{illustration.own.name}</strong>
-                          <span>Godište</span><strong>{illustration.own.year} <span>⌄</span></strong>
-                          <span className={styles.stepFormAction}>Nastavi <ArrowRight size={11}/></span>
-                        </div>
-                      </div>
-                    </div>
-                  ) : index === 1 ? (
-                    <div className={styles.stepMockupSwipe}>
-                      <div className={styles.stepSwipeCard}>
-                        <div className={styles.stepSwipePicture} style={{ position: 'relative' }}>
-                          <img src={illustration.other.image} alt="" loading="lazy" />
-                          {/* The point of AutoTrampa: the doplata is on the card before anything else. */}
-                          <span className="absolute left-1.5 top-1.5 rounded-[3px] bg-[#15803D] px-1.5 py-0.5 font-display text-[10px] font-bold leading-none text-white ring-1 ring-inset ring-white/35">{illustration.doplata}</span>
-                        </div>
-                        <div className={styles.stepSwipeCaption}><strong>{illustration.other.name}</strong><span>Swipe režim</span></div>
-                        <div className={styles.stepSwipeButtons}><span><X size={14}/></span><span><Heart size={14}/></span></div>
-                      </div>
-                      <span className={styles.stepSwipeMini}><ArrowLeftRight size={15}/></span>
-                    </div>
-                  ) : (
-                    <div className={styles.stepMockupMatch}>
-                      <div className={styles.stepMatchImages}>
-                        <div><img src={illustration.own.image} alt="" loading="lazy" /></div>
-                        <span><ArrowLeftRight size={16}/></span>
-                        <div><img src={illustration.other.image} alt="" loading="lazy" /></div>
-                      </div>
-                      <div className={styles.stepMatchPanel}>
-                        <strong>Nova ponuda za zamenu</strong>
-                        <span>{illustration.own.name} ↔ {illustration.other.name} · {illustration.doplata}</span>
-                        <span className={styles.stepMatchAction}><CheckCircle2 size={12}/> Pogledaj ponudu</span>
-                      </div>
-                    </div>
-                  )}
-                </div>
+                <p>{text}</p>
+                {plates && (
+                  <span className={styles.plates} aria-label="Primeri oznaka doplate">
+                    <span className={`${styles.plate} ${styles.receive}`}><ArrowDownLeft size={12} strokeWidth={2.6} aria-hidden="true" />Dobijaš 2.500 €</span>
+                    <span className={`${styles.plate} ${styles.pay}`}><ArrowUpRight size={12} strokeWidth={2.6} aria-hidden="true" />Doplata 1.200 €</span>
+                    <span className={`${styles.plate} ${styles.even}`}><ArrowLeftRight size={12} strokeWidth={2.6} aria-hidden="true" />Ravna zamena</span>
+                  </span>
+                )}
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="kako-funkcionise" className={styles.section} aria-labelledby="how-title">
+        <div className="app-container">
+          <h2 id="how-title" className={styles.title}>Kako funkcioniše</h2>
+          <ol className={styles.steps}>
+            {STEPS.map(step => (
+              <li key={step.title}>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
               </li>
             ))}
           </ol>
         </div>
       </section>
 
-      <section id="popularne-zamene" className={styles.activity} aria-labelledby="listings-title">
+      <section id="smart-match" className={`${styles.section} ${styles.sectionTight}`} aria-labelledby="cta-title">
         <div className="app-container">
-          <div className={styles.activityHeading}>
-            <h2 id="listings-title">Pogledaj šta se nudi za zamenu.</h2>
-            <p>Istraži automobile drugih vlasnika i pronađi svoj sledeći auto.</p>
-          </div>
-        </div>
-        {!listingsReady && publicCars.length === 0 ? (
-          <div className={`app-container ${styles.activityLoading}`} role="status" aria-label="Učitavanje oglasa">Oglasi se učitavaju…</div>
-        ) : publicCars.length ? (
-          <div className={styles.activityViewport} aria-label="Izdvojeni oglasi u tri reda">
-            {[0, 1, 2].map((rowIndex) => publicCars.filter((_, i) => i % 3 === rowIndex)).map((row, i) => (
-              <div key={i} className={`${styles.activityRow} ${i === 1 ? styles.activityRowShifted : ''}`}>
-                {row.map((car) => (
-                  <Link key={car.id} href={`/car/${car.id}`} className={styles.activityCard} aria-label={`Pogledaj oglas ${car.brand} ${car.model}`}>
-                    <span className={styles.activityPhoto}><img src={car.image} alt="" loading="lazy" /></span>
-                    <span className={styles.activityDetails}>
-                      <strong>{car.brand} {car.model}</strong>
-                      <span>{formatYear(car.year)} · {car.city}</span>
-                      <b>{formatEuro(car.price)}</b>
-                      {!car.ownerId && <small>Demo oglas</small>}
-                    </span>
-                  </Link>
-                ))}
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className={`app-container ${styles.activityLoading}`}>Novi oglasi uskoro stižu.</div>
-        )}
-        <div className={`app-container ${styles.activityFooter}`}>
-          <Link className={styles.activityCta} href="/search">Pogledaj sve oglase</Link>
-        </div>
-      </section>
-
-      {/* One section for "why": no selling first, the doplata, and Swipe & Match. It replaces a
-          three-card feature grid that repeated the same points. */}
-      <section id="zasto-autotrampa" className={styles.swipeFeature} aria-labelledby="swipe-title">
-        <div className="app-container">
-          <div className={styles.swipeFeaturePanel}>
-            <div className={styles.swipeFeatureCopy}>
-              <h2 id="swipe-title">Ne moraš prvo da prodaš svoj auto.</h2>
-              <p className={styles.swipeFeatureIntro}>Ponudi auto koji već voziš za onaj koji želiš. U Swipe režimu pregledaš automobile jedan po jedan, a kad se oba vlasnika zainteresuju, dobijate Match i dogovarate se u porukama.</p>
-              <ul className={styles.swipeFeatureBullets}>
-                <li><CheckCircle2 size={18} aria-hidden="true" /> Doplata izračunata za svaki oglas</li>
-                <li><CheckCircle2 size={18} aria-hidden="true" /> Match tek kad ste oboje zainteresovani</li>
-                <li><CheckCircle2 size={18} aria-hidden="true" /> Dogovor direktno sa vlasnikom</li>
-              </ul>
-              <button type="button" onClick={onSignIn} className={styles.swipeFeatureAction}>Isprobaj Swipe</button>
+          <div className={styles.cta}>
+            <div>
+              <h2 id="cta-title">Tvoj auto može biti nečija sledeća zamena.</h2>
+              <p>Dodaj ga besplatno za par minuta i odmah vidi koje zamene te čekaju.</p>
             </div>
-            <div className={styles.swipeFeatureVisual} aria-label="Ilustracija Swipe i Match funkcionalnosti sa dva automobila">
-              <div className={`${styles.swipeFeatureCar} ${styles.swipeFeatureCarOwn}`}>
-                <div className={styles.swipeFeatureCarPhoto}>
-                  <img src={illustration.own.image} alt="" loading="lazy" />
-                </div>
-                <span>Tvoj auto</span>
-              </div>
-              <div className={`${styles.swipeFeatureCar} ${styles.swipeFeatureCarOther}`}>
-                <div className={styles.swipeFeatureCarPhoto}>
-                  <img src={illustration.other.image} alt="" loading="lazy" />
-                </div>
-                <span>Auto za zamenu</span>
-              </div>
-              <div className={styles.swipeFeatureMatch}>
-                <span className={styles.swipeFeatureMatchIcon}><Heart size={23} fill="currentColor" aria-hidden="true" /></span>
-                <span><strong>Imate Match!</strong><small>Obostrano interesovanje za zamenu.</small></span>
-              </div>
-              <p className={styles.swipeFeatureNote}>Ilustrativni prikaz funkcionalnosti</p>
-            </div>
+            <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} onClick={onAddCar}>Dodaj svoj auto</button>
           </div>
         </div>
       </section>
 
-      <section id="smart-match" className={styles.closing} aria-labelledby="closing-title">
-        <img className={styles.closingImage} src="/images/landing/drive-cta.webp" alt="" loading="lazy" width={1942} height={809} />
-        <div className={`app-container ${styles.closingInner}`}>
-          <h2 id="closing-title">Dodaj svoj auto i vidi koje zamene te čekaju.</h2>
-          <p className={styles.closingDescription}>Oglas praviš za par minuta. Doplatu za svaki auto vidiš odmah, a dogovor je između vas.</p>
-          <div className={styles.actions}>
-            <button type="button" className={styles.primary} onClick={onAddCar}>Dodaj svoj auto</button>
-            <Link href="/search" className={`${styles.secondary} ${styles.secondaryDark}`}><Search size={18} aria-hidden="true" /> Pogledaj oglase</Link>
-          </div>
-        </div>
-      </section>
-
-      <DesktopFooter showOnMobile />
     </div>
+    {/* Outside the scoped light tokens, so the dark footer keeps its own colours. */}
+    <DesktopFooter showOnMobile />
+    </>
   );
 }
