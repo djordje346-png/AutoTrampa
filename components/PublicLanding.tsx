@@ -203,6 +203,20 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
         </div>
       </section>
 
+      <section id="kako-funkcionise" className={`${styles.section} ${styles.sectionTight}`} aria-labelledby="how-title">
+        <div className="app-container">
+          <h2 id="how-title" className={styles.title}>Kako funkcioniše</h2>
+          <ol className={styles.steps}>
+            {STEPS.map(step => (
+              <li key={step.title}>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
       <section id="popularne-zamene" className={`${styles.section} ${styles.sectionTight}`} aria-labelledby="listings-title">
         <div className="app-container">
           <div className={styles.head}>
@@ -243,20 +257,6 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
               </article>
             ))}
           </div>
-        </div>
-      </section>
-
-      <section id="kako-funkcionise" className={styles.section} aria-labelledby="how-title">
-        <div className="app-container">
-          <h2 id="how-title" className={styles.title}>Kako funkcioniše</h2>
-          <ol className={styles.steps}>
-            {STEPS.map(step => (
-              <li key={step.title}>
-                <h3>{step.title}</h3>
-                <p>{step.text}</p>
-              </li>
-            ))}
-          </ol>
         </div>
       </section>
 
