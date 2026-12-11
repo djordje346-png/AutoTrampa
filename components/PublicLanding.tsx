@@ -3,10 +3,7 @@
 import { useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CalendarDays, Check, ChevronDown, ChevronRight, Flame, Gauge,
-  Heart, LayoutGrid, MapPin, MessageCircle, Settings2, SlidersHorizontal, Sparkles, User, X,
-} from 'lucide-react';
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, CheckCircle2, Flame, MapPin, MessageCircle, Search, Sparkles } from 'lucide-react';
 import type { BodyType, Car } from '@/types';
 import { DesktopFooter } from '@/components/DesktopFooter';
 import PublicHeader from '@/components/PublicHeader';
@@ -68,67 +65,6 @@ const STEPS = [
   { title: 'Dogovori zamenu', text: 'Pošalji ponudu, dopisuj se sa vlasnikom i dogovorite se direktno.' },
 ];
 
-/** The real Svajp screen, drawn as a static picture of the app (decorative). */
-function SwipePhone() {
-  return (
-    <div className={styles.phone} role="img" aria-label="Svajp u aplikaciji AutoTrampa: oglas za Mazdu 6 sa oznakom Dobijaš 2.500 €">
-      <div className={styles.screen} aria-hidden="true">
-        <div className={styles.statusBar}><span>9:41</span><i /><span>5G</span></div>
-        <div className={styles.appBar}>
-          <img src="/brand/autotrampa-dark.svg" alt="" width={110} height={22} />
-          <span className={styles.myCar}>
-            <img src="/images/demo/skoda-superb.webp" alt="" />
-            <span><small>Moj auto</small><b>Škoda Superb</b></span>
-            <ChevronDown size={10} strokeWidth={2.4} />
-          </span>
-        </div>
-        <div className={styles.swipeBar}>
-          <span className={styles.swipeTitle}><Flame size={13} />Svajp</span>
-          <span className={styles.filterChip}><SlidersHorizontal size={11} />Filteri</span>
-        </div>
-        <div className={styles.swipeBody}>
-          <div className={styles.progress}><i /></div>
-          <div className={styles.stack}>
-            <div className={styles.peek}><img src="/images/demo/volvo-v60.webp" alt="" /></div>
-            <div className={styles.swipeCard}>
-              <div className={styles.swipePhoto}>
-                <img src="/images/demo/mazda-6.webp" alt="" />
-                <span className={`${styles.plate} ${styles.receive}`}><ArrowDownLeft size={10} strokeWidth={2.8} />Dobijaš 2.500 €</span>
-                <span className={styles.matchChip}><Sparkles size={9} />Dobar match</span>
-                <span className={styles.likeStamp}>LIKE</span>
-              </div>
-              <div className={styles.swipeInfo}>
-                <b>Mazda 6</b>
-                <small>2.2 SkyActiv-D Revolution</small>
-                <span className={styles.swipeSpecs}>
-                  <span><CalendarDays size={9} strokeWidth={1.7} />2018.</span>
-                  <span><Gauge size={9} strokeWidth={1.7} />132.000 km</span>
-                  <span><Settings2 size={9} strokeWidth={1.7} />Manuelni</span>
-                  <span><MapPin size={9} strokeWidth={1.7} />Beograd</span>
-                </span>
-                <span className={styles.swipePrice}><b>10.000 €</b><em>Pogledaj oglas<ChevronRight size={9} /></em></span>
-              </div>
-            </div>
-          </div>
-          <div className={styles.swipeActions}>
-            <span className={styles.skip}><X size={20} strokeWidth={3} /></span>
-            <em>3 / 24</em>
-            <span className={styles.like}><Heart size={20} strokeWidth={3} /></span>
-          </div>
-          <p className={styles.swipeHint}>Prevuci desno = LIKE · levo = PRESKOK</p>
-        </div>
-        <div className={styles.tabBar}>
-          <span><LayoutGrid size={15} strokeWidth={1.8} />Oglasi</span>
-          <span><Heart size={15} strokeWidth={1.8} />Sačuvano</span>
-          <span className={styles.tabActive}><Flame size={15} strokeWidth={2.5} />Svajp</span>
-          <span><MessageCircle size={15} strokeWidth={1.8} />Poruke</span>
-          <span><User size={15} strokeWidth={1.8} />Profil</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /** Landing card: on phones two a row with name, price and city; from tablets up the facts join in. */
 function LandingCard({ car }: { car: Car }) {
   const name = `${brandLabel(car.brand)} ${car.model}`;
@@ -171,21 +107,22 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
       <PublicHeader landing onAddCar={onAddCar} onSignIn={onSignIn} onRegister={onRegister} />
 
       <section className={styles.hero} aria-labelledby="landing-title">
-        <div className={`app-container ${styles.heroInner}`}>
-          <div className={styles.heroCopy}>
-            <h1 id="landing-title">Zameni auto bez prodaje.</h1>
-            <p>Dodaj svoj auto i za svaki oglas odmah vidi ko kome doplaćuje. Dogovor je direktno sa vlasnikom.</p>
-            <div className={styles.actions}>
-              <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} onClick={onAddCar}>Dodaj svoj auto</button>
-              <Link href="/search" className={`${styles.btn} ${styles.btnSecondary}`}>Pogledaj oglase</Link>
-            </div>
-            <ul className={styles.perks}>
-              {['Besplatno', 'Bez provizije', 'Direktan dogovor'].map(perk => (
-                <li key={perk}><Check size={16} strokeWidth={2.4} aria-hidden="true" />{perk}</li>
-              ))}
-            </ul>
+        <div className={`app-container ${styles.heroCopy}`}>
+          <h1 id="landing-title">Tvoj sledeći auto možda već čeka na tebe.</h1>
+          <p>Ponudi svoj auto u zamenu, vidi doplatu za svaki oglas i dogovori se direktno sa vlasnikom.</p>
+          <div className={styles.actions}>
+            <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} onClick={onAddCar}>Dodaj svoj auto</button>
+            <Link href="/search" className={`${styles.btn} ${styles.btnSecondary}`}><Search size={18} aria-hidden="true" />Pogledaj oglase</Link>
           </div>
-          <SwipePhone />
+          <ul className={styles.perks}>
+            {['Besplatno', 'Bez provizije', 'Direktan dogovor'].map(perk => (
+              <li key={perk}><CheckCircle2 size={16} aria-hidden="true" />{perk}</li>
+            ))}
+          </ul>
+        </div>
+        {/* The two cars facing each other; the photo fades into the page behind the copy and ends under the wheels. */}
+        <div className={styles.heroPhoto}>
+          <img src="/images/landing/hero-swap-mobile.webp" alt="" width={1144} height={887} fetchPriority="high" />
         </div>
       </section>
 
