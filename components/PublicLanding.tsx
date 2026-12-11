@@ -37,35 +37,35 @@ const BODY_TILES: { type: BodyType; label: string; image: string }[] = [
 
 const FEATURES = [
   {
+    icon: Flame,
+    title: 'Svajp',
+    text: 'Automobili jedan po jedan. Desno ako ti se sviđa, levo ako ne. Najbolje kombinacije za tvoj auto dolaze prve.',
+    plates: false,
+  },
+  {
+    icon: Heart,
+    title: 'Match',
+    text: 'Kad se i drugom vlasniku dopadne tvoj auto, dobijate match i odmah vam se otvara razgovor. Bez posrednika i bez provizije.',
+    plates: false,
+  },
+  {
     icon: ArrowLeftRight,
     title: 'Doplata za svaki oglas',
-    text: 'Čim dodaš svoj auto, na svakom oglasu piše ko kome doplaćuje i koliko. Bez računanja i bez pogađanja.',
+    text: 'Na svakom autu piše ko kome doplaćuje i koliko, u odnosu na tvoj auto. Bez računanja i bez pogađanja.',
     plates: true,
   },
   {
-    icon: Flame,
-    title: 'Svajp',
-    text: 'Prevuci kroz automobile jedan po jedan. Desno ako ti se sviđa, levo ako ne. Najbolje kombinacije dolaze prve.',
-    plates: false,
-  },
-  {
-    icon: Sparkles,
-    title: 'Pametne zamene',
-    text: 'Za svaki tvoj auto podesiš šta prihvataš, a mi nađemo vlasnike kojima odgovara baš tvoj auto.',
-    plates: false,
-  },
-  {
-    icon: MessageCircle,
-    title: 'Direktan dogovor',
-    text: 'Pošalji ponudu ili poruku vlasniku. Kad se oboje zainteresujete, dogovarate se sami, bez posrednika i provizije.',
+    icon: LayoutGrid,
+    title: 'Svi oglasi na jednom mestu',
+    text: 'Više voliš klasičnu pretragu? Svi oglasi su i u preglednoj listi, sa filterima po marki, ceni, gorivu i karoseriji.',
     plates: false,
   },
 ];
 
 const STEPS = [
-  { title: 'Dodaj svoj auto', text: 'Fotografije, godište, kilometraža i vrednost. Oglas je gotov za par minuta.' },
-  { title: 'Pregledaj ponudu', text: 'U feedu ili kroz Svajp, sa doplatom na svakom oglasu.' },
-  { title: 'Dogovori zamenu', text: 'Pošalji ponudu, dopisuj se sa vlasnikom i dogovorite se direktno.' },
+  { title: 'Dodaj svoj auto', text: 'Fotografije, godište, kilometraža i vrednost. To je tvoj profil, gotov za par minuta.' },
+  { title: 'Svajpuj', text: 'Prevlači kroz automobile i lajkuj one koje bi uzeo za svoj, sa doplatom na svakom.' },
+  { title: 'Match i dogovor', text: 'Kad se dopadnete jedno drugom, dopisujete se i dogovarate zamenu direktno.' },
 ];
 
 /** The real Svajp screen, drawn as a static picture of the app (decorative). */
@@ -173,14 +173,14 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
       <section className={styles.hero} aria-labelledby="landing-title">
         <div className={`app-container ${styles.heroInner}`}>
           <div className={styles.heroCopy}>
-            <h1 id="landing-title">Zameni auto bez prodaje.</h1>
-            <p>Dodaj svoj auto i za svaki oglas odmah vidi ko kome doplaćuje. Dogovor je direktno sa vlasnikom.</p>
+            <h1 id="landing-title">Svajpuj automobile. Menjaj bez prodaje.</h1>
+            <p>Dodaj svoj auto i prevlači kroz ponudu. Kad se dopadnete jedno drugom, dobijate match i dogovarate zamenu direktno sa vlasnikom.</p>
             <div className={styles.actions}>
               <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} onClick={onAddCar}>Dodaj svoj auto</button>
               <Link href="/search" className={`${styles.btn} ${styles.btnSecondary}`}>Pogledaj oglase</Link>
             </div>
             <ul className={styles.perks}>
-              {['Besplatno', 'Bez provizije', 'Direktan dogovor'].map(perk => (
+              {['Besplatno', 'Bez provizije', 'Doplata na svakom oglasu'].map(perk => (
                 <li key={perk}><Check size={16} strokeWidth={2.4} aria-hidden="true" />{perk}</li>
               ))}
             </ul>
@@ -240,7 +240,7 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
       <section id="zasto-autotrampa" className={`${styles.section} ${styles.band}`} aria-labelledby="features-title">
         <div className="app-container">
           <h2 id="features-title" className={styles.title}>Sve što ti treba za zamenu</h2>
-          <p className={styles.lead}>Ne moraš prvo da prodaš svoj auto. AutoTrampa ti pokazuje razliku u ceni i spaja te sa vlasnicima koje zanima baš tvoj auto.</p>
+          <p className={styles.lead}>Ne moraš prvo da prodaš svoj auto. Svajpuj, skupljaj matcheve i dogovori zamenu sa vlasnikom kome se dopada baš tvoj auto.</p>
           <div className={styles.features}>
             {FEATURES.map(({ icon: Icon, title, text, plates }) => (
               <article key={title} className={styles.feature}>
@@ -264,8 +264,8 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
         <div className="app-container">
           <div className={styles.cta}>
             <div>
-              <h2 id="cta-title">Tvoj auto može biti nečija sledeća zamena.</h2>
-              <p>Dodaj ga besplatno za par minuta i odmah vidi koje zamene te čekaju.</p>
+              <h2 id="cta-title">Tvoj auto može biti nečiji sledeći match.</h2>
+              <p>Dodaj ga besplatno za par minuta i počni da svajpuješ.</p>
             </div>
             <button type="button" className={`${styles.btn} ${styles.btnPrimary}`} onClick={onAddCar}>Dodaj svoj auto</button>
           </div>
