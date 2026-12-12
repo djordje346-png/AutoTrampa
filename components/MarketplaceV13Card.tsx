@@ -45,8 +45,8 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
   const hasTopOverlay = Boolean(trade || onLike || photoActions);
 
   return (
-    <article className="listing-card listing-card-minimal listing-card-shadow group/card relative isolate flex h-full min-w-0 flex-col overflow-hidden rounded-[14px] border border-surface bg-card-surface text-app-primary">
-      <Link href={`/car/${car.id}`} aria-label={`Pogledaj oglas: ${title}`} className="absolute inset-0 z-10 rounded-[14px] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-brand-500" />
+    <article className="listing-card listing-card-minimal listing-card-shadow group/card relative isolate flex h-full min-w-0 flex-col overflow-hidden rounded-[18px] border border-surface bg-card-surface text-app-primary">
+      <Link href={`/car/${car.id}`} aria-label={`Pogledaj oglas: ${title}`} className="absolute inset-0 z-10 rounded-[18px] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-brand-500" />
 
       <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-elevated">
         <div className="absolute inset-0 [&>div]:!aspect-auto [&>div]:!h-full">

@@ -96,7 +96,7 @@ export default function SearchClient() {
       <header className="app-page-header safe-top">
         <div className="app-container pt-4 pb-3">
         <div className="flex items-center justify-between mb-3">
-          <h1 className="app-page-title-accent text-xl font-bold tracking-tight text-app-primary dark:text-app-primary">Pretraga</h1>
+          <h1 className="app-page-title text-app-primary">Pretraga</h1>
           {mounted && showTrade && selectedCar && (
             <Link
               href="/garage"
@@ -143,7 +143,7 @@ export default function SearchClient() {
             </button>
           )}
 
-          <span className="flex-shrink-0 text-[10px] text-app-muted font-medium uppercase tracking-wider">Sortiraj:</span>
+          <span className="flex-shrink-0 text-[13px] font-semibold text-app-muted">Sortiraj</span>
           {([
             ...(showTrade ? [{ key: 'trade', label: 'Najbolja zamena' }] as const : []),
             { key: 'price-asc', label: 'Cena ↑' },
