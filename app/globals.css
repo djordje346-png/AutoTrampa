@@ -559,6 +559,17 @@
       padding-right: 2rem;
     }
   }
+  /* Top-level page titles: the landing's heading voice, Barlow Condensed 800. */
+  .app-page-title {
+    font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+  @media (min-width: 1024px) {
+    .app-page-title { font-size: 36px; }
+  }
   /* Restrained brand accent used on top-level page titles only. */
   .app-page-title-accent {
     display: flex;
@@ -675,7 +686,7 @@ button, a {
   .btn-primary,
   .btn-primary-compact,
   .carbon-header-cta {
-    border-radius: 9999px;
+    border-radius: 12px;
     font-weight: 700;
     transition-property: transform, background-color, box-shadow;
     transition-duration: 200ms;
@@ -710,14 +721,16 @@ button, a {
    Covers authenticated pages and custom Tailwind buttons, not just public header.
    Keep existing color tokens, click handlers, heights, and semantic controls. */
 :where(
-  button[class*="rounded-"]:not([class*="aspect-"]):not([class*="inset-"]):not([class*="text-left"]):not([class*="rounded-sm"]):not([role="switch"]):not([role="checkbox"]):not([role="radio"]):not([role="tab"]),
-  a[class*="rounded-"][class*="px-"]:not([class*="aspect-"]):not([class*="inset-"]):not([class*="text-left"]),
+  button[class*="rounded-"]:not([class*="rounded-full"]):not([class*="aspect-"]):not([class*="inset-"]):not([class*="text-left"]):not([class*="rounded-sm"]):not([role="switch"]):not([role="checkbox"]):not([role="radio"]):not([role="tab"]),
+  a[class*="rounded-"][class*="px-"]:not([class*="rounded-full"]):not([class*="aspect-"]):not([class*="inset-"]):not([class*="text-left"]),
   button.btn-primary,
   a.btn-primary,
   input[type="submit"],
   input[type="button"]
 ) {
-  border-radius: 9999px !important;
+  /* One control radius for the whole site, the same 12px as the landing. Round
+     icon buttons and pill chips keep their own rounded-full. */
+  border-radius: 12px !important;
 }
 
 /* Buttons with text keep a consistent premium visual rhythm.
@@ -746,7 +759,7 @@ button, a {
   height: 40px;
   min-height: 40px;
   padding-inline: 18px;
-  border-radius: 9999px;
+  border-radius: 12px;
   font-size: 13px;
   line-height: 1;
   font-weight: 700;

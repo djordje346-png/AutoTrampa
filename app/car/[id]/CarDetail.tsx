@@ -271,7 +271,7 @@ export default function CarDetail({ car: listing }: { car: Car }) {
 
           <section aria-label="Vozilo i ponuda za zamenu" className={`${CARD} ${styles.sidebar} min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start`}>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-elevated px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-app-secondary">{isOwner ? 'Tvoj oglas' : 'Oglas za zamenu'}</span>
+              <span className="rounded-full bg-elevated px-3 py-1 text-[13px] font-semibold text-app-secondary">{isOwner ? 'Tvoj oglas' : 'Oglas za zamenu'}</span>
               {traded && <span className="rounded-full bg-tone-warn-surface px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-tone-warn">Zamenjen</span>}
               {!car.ownerId && <span className="text-xs text-app-muted">Demo oglas</span>}
             </div>

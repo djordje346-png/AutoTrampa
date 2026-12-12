@@ -48,7 +48,7 @@ export function SignedOutPage({
     <div className="flex flex-col">
       <header className="app-page-header safe-top">
         <div className="app-container py-4">
-          <h1 className="text-xl font-bold tracking-tight text-app-primary dark:text-app-primary">{heading}</h1>
+          <h1 className="app-page-title text-app-primary">{heading}</h1>
         </div>
       </header>
       <SignedOut {...props} />
