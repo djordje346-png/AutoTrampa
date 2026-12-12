@@ -1,10 +1,10 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Caveat_Brush } from 'next/font/google';
-import { ArrowDownLeft, ArrowLeftRight, ArrowRight, ArrowUpRight, Check, Flame, ChevronRight, Heart, LayoutGrid, MapPin, MessageCircle, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowDownLeft, ArrowLeftRight, ArrowRight, ArrowUpRight, Check, Flame, ChevronRight, Heart, LayoutGrid, MapPin, MessageCircle, SlidersHorizontal, X, ShieldCheck, FileCheck, Handshake } from 'lucide-react';
 import type { BodyType, Car } from '@/types';
 import { DesktopFooter } from '@/components/DesktopFooter';
 import PublicHeader from '@/components/PublicHeader';
@@ -41,11 +41,18 @@ const STEPS = [
   { title: 'Dogovori zamenu', text: 'Pošalji ponudu, dopisuj se sa vlasnikom i nađite se.' },
 ];
 
+/** Short version of /safety, in its own words. */
+const SAFETY_TIPS = [
+  { Icon: ShieldCheck, title: 'Proveri vlasništvo', text: 'Uporedi podatke sa saobraćajnom dozvolom i proveri broj šasije (VIN).' },
+  { Icon: FileCheck, title: 'Pregledaj auto uživo', text: 'Probna vožnja i, ako možeš, nezavisni pregled kod majstora pre dogovora.' },
+  { Icon: Handshake, title: 'Dogovor na papiru', text: 'Tačan iznos doplate i pisani dokument o zameni pre predaje ključeva.' },
+];
+
 function DoplataPlates() {
   return (
     <span className={styles.plates} aria-label="Primeri oznaka doplate">
-      <span className={`${styles.plate} ${styles.receive}`}><ArrowDownLeft size={16} strokeWidth={2.8} aria-hidden="true" />Dobijaš 2.500 €</span>
-      <span className={`${styles.plate} ${styles.pay}`}><ArrowUpRight size={16} strokeWidth={2.8} aria-hidden="true" />Doplata 1.200 €</span>
+      <span className={`${styles.plate} ${styles.receive}`}><ArrowDownLeft size={16} strokeWidth={2.8} aria-hidden="true" />Doplata tebi 2.500 €</span>
+      <span className={`${styles.plate} ${styles.pay}`}><ArrowUpRight size={16} strokeWidth={2.8} aria-hidden="true" />Tvoja doplata 1.200 €</span>
       <span className={`${styles.plate} ${styles.even}`}><ArrowLeftRight size={16} strokeWidth={2.6} aria-hidden="true" />Ravna zamena</span>
     </span>
   );
@@ -108,6 +115,22 @@ function LandingCard({ car }: { car: Car }) {
 export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn, onRegister }: PublicLandingProps) {
   const router = useRouter();
   const { update, reset } = useSearchPrefs();
+  const heroRef = useRef<HTMLElement>(null);
+  const ctaRef = useRef<HTMLElement>(null);
+  const [showStickyCta, setShowStickyCta] = useState(false);
+
+  // Show the phone bar only while neither the hero, the closing CTA nor the footer is on screen.
+  useEffect(() => {
+    const targets = [heroRef.current, ctaRef.current, document.querySelector('footer')].filter((el): el is HTMLElement => Boolean(el));
+    if (!targets.length || typeof IntersectionObserver === 'undefined') return;
+    const visible = new Set<Element>();
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => (entry.isIntersecting ? visible.add(entry.target) : visible.delete(entry.target)));
+      setShowStickyCta(visible.size === 0);
+    });
+    targets.forEach(el => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   // Real listings first; demo listings fill the grid until there are enough.
   const showcase = useMemo(() => {
@@ -128,7 +151,7 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
       <div className={`${styles.landing} ${marker.variable}`}>
         <PublicHeader landing onAddCar={onAddCar} onSignIn={onSignIn} onRegister={onRegister} />
 
-        <section className={styles.hero} aria-labelledby="landing-title">
+        <section ref={heroRef} className={styles.hero} aria-labelledby="landing-title">
           <div className={`app-container ${styles.heroInner}`}>
             <div className={styles.heroCopy}>
               <h1 id="landing-title">Zameni auto.<span>Bez prodaje.</span></h1>
@@ -147,7 +170,7 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
             </div>
 
             {/* Your car and the one you want, side by side; one sign says what the swap pays. */}
-            <div className={styles.lot} role="img" aria-label="Tvoj auto, Volkswagen Golf, pored Volva sa tablom: menjam, dobijaš 2.500 € doplate">
+            <div className={styles.lot} role="img" aria-label="Tvoj auto, Volkswagen Golf, pored Volva sa tablom: menjam, doplata tebi 2.500 €">
               <div className={styles.bay}>
                 <span className={`${styles.carWrap} ${styles.carGolf}`}>
                   <img src="/images/landing/swap-golf.webp" alt="" width={645} height={328} />
@@ -159,7 +182,7 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
                   <img src="/images/landing/swap-volvo.webp" alt="" width={760} height={396} />
                   <span className={styles.sign} aria-hidden="true">
                     <span className={styles.signHand}>Menjam</span>
-                    <span className={`${styles.plate} ${styles.receive} ${styles.signPlate}`}><ArrowDownLeft size={14} strokeWidth={3} />Dobijaš 2.500 €</span>
+                    <span className={`${styles.plate} ${styles.receive} ${styles.signPlate}`}><ArrowDownLeft size={14} strokeWidth={3} />Doplata tebi 2.500 €</span>
                   </span>
                 </span>
                 <span className={styles.carLabel} aria-hidden="true">Auto koji želiš</span>
@@ -178,6 +201,10 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
                   {label}
                 </button>
               ))}
+              <Link href="/search" className={`${styles.bodyTile} ${styles.bodyAll}`}>
+                <span className={styles.bodyAllIcon} aria-hidden="true"><LayoutGrid size={26} strokeWidth={2} /></span>
+                Svi oglasi
+              </Link>
             </div>
           </div>
         </section>
@@ -218,13 +245,12 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
                   <span className={styles.bubbleOut}>Može, vidimo se u subotu.</span>
                 </div>
               </article>
-              <article className={`${styles.tile} ${styles.tileMuted}`}>
+              <Link href="/search" className={`${styles.tile} ${styles.tileMuted} ${styles.tileLink}`}>
                 <span className={styles.tileIcon} aria-hidden="true"><LayoutGrid size={22} /></span>
-                <div className={styles.tileBottom}>
-                  <h3>Ili klasično</h3>
-                  <p>Svi oglasi su i u preglednoj listi, sa filterima po marki, ceni, gorivu i karoseriji.</p>
-                </div>
-              </article>
+                <h3>Ili klasično</h3>
+                <p>Svi oglasi su i u preglednoj listi, sa filterima po marki, ceni, gorivu i karoseriji.</p>
+                <span className={styles.tileMore}>Pogledaj oglase<ArrowRight size={16} strokeWidth={2.4} aria-hidden="true" /></span>
+              </Link>
             </div>
           </div>
         </section>
@@ -261,17 +287,43 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
           </div>
         </section>
 
-        <section id="smart-match" className={styles.cta} aria-labelledby="cta-title">
+        <section id="bezbedna-zamena" className={`${styles.section} ${styles.noTop}`} aria-labelledby="safety-title">
+          <div className="app-container">
+            <div className={styles.head}>
+              <h2 id="safety-title" className={styles.h2}>Bezbedna zamena</h2>
+              <Link href="/safety" className={styles.link}>Sve preporuke</Link>
+            </div>
+            <ul className={styles.safety}>
+              {SAFETY_TIPS.map(({ Icon, title, text }) => (
+                <li key={title}>
+                  <span className={styles.safetyIcon} aria-hidden="true"><Icon size={20} strokeWidth={2.2} /></span>
+                  <h3>{title}</h3>
+                  <p>{text}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section id="smart-match" ref={ctaRef} className={styles.cta} aria-labelledby="cta-title">
           <div className={`app-container ${styles.ctaInner}`}>
             <div>
               <h2 id="cta-title">Tvoj auto može biti nečija sledeća zamena.</h2>
               <p>Dodaj ga besplatno za par minuta i vidi koje zamene te čekaju.</p>
             </div>
-            <button type="button" className={`${styles.btn} ${styles.btnNavy}`} onClick={onAddCar}>
+            <button type="button" className={`${styles.btn} ${styles.btnNavy} ${styles.btnCompact}`} onClick={onAddCar}>
               Dodaj svoj auto<ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
             </button>
           </div>
         </section>
+        {/* Phones only: keeps the main action at hand once the hero has scrolled away. */}
+        {showStickyCta && (
+          <div className={styles.stickyCta}>
+            <button type="button" className={`${styles.btn} ${styles.btnOrange}`} onClick={onAddCar}>
+              Dodaj svoj auto<ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
+            </button>
+          </div>
+        )}
       </div>
       {/* Outside the scoped light tokens, so the dark footer keeps its own colours. */}
       <DesktopFooter showOnMobile />
