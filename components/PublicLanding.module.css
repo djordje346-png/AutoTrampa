@@ -95,9 +95,13 @@
 .perks li { display: flex; align-items: center; gap: 8px; }
 .perks svg { box-sizing: content-box; padding: 3px; border-radius: 50%; background: rgb(245 138 56 / .16); color: var(--orange); }
 @media (min-width: 960px) {
-  .heroInner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 48px; padding-block: 44px 36px; }
+  .heroInner { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: 32px; padding-block: 44px 36px; }
   .heroCopy { display: block; }
-  .lot { gap: 4%; max-width: none; margin: 0; }
+  .lot { gap: 0; max-width: none; margin: 0; }
+  /* Closer together: the Volvo's nose slightly overlaps the Golf's tail. */
+  .lot .bay { position: relative; }
+  .lot .bay:first-child { z-index: 1; margin-right: -9%; }
+  .lot .bay:last-child { z-index: 2; margin-left: -9%; }
 }
 
 /* Your car and the one you want, same scale, one baseline, both facing left. */
@@ -129,6 +133,7 @@
   .sign .signPlate svg { width: 13px; height: 13px; }
   .carLabel { font-size: 14px; }
 }
+@media (min-width: 1280px) { .lot { width: calc(100% + 56px); margin: 0 -56px 0 -8px; } }
 @keyframes carInLeft { from { opacity: 0; translate: -48px 0; } }
 @keyframes swing { from { opacity: 0; transform: rotate(-12deg); } 60% { transform: rotate(1deg); } }
 
