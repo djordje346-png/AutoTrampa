@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { useAppPathname } from '@/hooks/use-app-pathname';
 import { Menu, X } from 'lucide-react';
 import BrandLockup from '@/components/BrandLockup';
 
@@ -14,7 +14,7 @@ interface PublicHeaderProps {
 }
 
 export default function PublicHeader({ onAddCar, onSignIn, onRegister, landing = false }: PublicHeaderProps) {
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const headerRef = useRef<HTMLElement>(null);
