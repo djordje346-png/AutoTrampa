@@ -81,11 +81,12 @@
 .heroCopy { display: contents; }
 .hero h1 { order: 1; }
 .landing .hero .heroSub { order: 2; }
-.lot { order: 3; margin-top: 22px; }
+.lot { order: 3; width: 100%; max-width: 520px; margin-top: 22px; }
 .heroActions { order: 4; }
 .perks { order: 5; }
 .landing .hero h1 { font-size: clamp(40px, 10.5vw, 68px); font-weight: 800; line-height: .94; letter-spacing: -.01em; color: #fff; }
 .hero h1 span { display: block; color: var(--orange); }
+.hero ::selection { background: rgb(245 138 56 / .4); color: #fff; }
 .landing .heroSub { max-width: 40ch; margin-top: 16px; font-size: 17px; color: var(--on-navy); }
 .heroActions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
 .heroActions .btn { min-height: 48px; padding: 0 20px; font-size: 16px; }
@@ -96,26 +97,31 @@
 @media (min-width: 960px) {
   .heroInner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 48px; padding-block: 44px 36px; }
   .heroCopy { display: block; }
-  .lot { gap: 4%; margin: 0; }
+  .lot { gap: 4%; max-width: none; margin: 0; }
 }
 
 /* Your car and the one you want, same scale, one baseline, both facing left. */
 .lot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 6%; }
 .bay { display: grid; justify-items: center; gap: 12px; min-width: 0; }
 .carWrap { position: relative; display: block; width: 100%; }
-.carWrap img { display: block; width: 100%; height: auto; filter: drop-shadow(0 16px 12px rgb(0 0 0 / .5)); }
+/* Contact shadow so the cars stand on the ground instead of floating. */
+.carWrap::before { content: ""; position: absolute; left: 8%; right: 8%; bottom: 2%; height: 12%; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / .55), transparent); filter: blur(2px); }
+.carWrap img { position: relative; }
+.carWrap img { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 10px rgb(0 0 0 / .35)); }
 .carVolvo img { transform: scaleX(-1); }
+/* The mirrored photo would show a back-to-front plate; blur it like a listing photo. */
+.carVolvo::after { content: ""; position: absolute; left: 5.5%; top: 65%; width: 10%; height: 8%; border-radius: 2px; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
 .carGolf { animation: carInLeft .8s var(--ease) .1s both; }
 .carVolvo { animation: carInLeft .8s var(--ease) .25s both; }
-.carLabel { padding: 4px 11px; border-radius: 999px; background: rgb(255 255 255 / .08); color: var(--on-navy); font-size: 13px; font-weight: 600; }
+.carLabel { padding: 4px 11px; border-radius: 999px; background: rgb(255 255 255 / .08); color: var(--on-navy); font-size: 13px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
 .sign {
   position: absolute; left: 14%; bottom: 66%; display: grid; justify-items: start; gap: 3px; padding: 5px 7px 6px;
   border-radius: 3px; background: #fff; box-shadow: 0 6px 14px -6px rgb(0 0 0 / .55);
   transform: rotate(-3deg); transform-origin: 50% 0; animation: swing 1.1s var(--ease) .9s both;
 }
-.signHand { font-family: var(--font-marker), cursive; font-size: 13px; line-height: 1; color: var(--navy); }
-.sign .signPlate { gap: 3px; padding: 3px 5px; font-size: 11px; box-shadow: none; }
-.sign .signPlate svg { width: 11px; height: 11px; }
+.signHand { font-family: var(--font-marker), cursive; font-size: 14px; line-height: 1; color: var(--navy); }
+.sign .signPlate { gap: 3px; padding: 3px 6px; font-size: 12px; font-variant-numeric: tabular-nums; box-shadow: none; }
+.sign .signPlate svg { width: 12px; height: 12px; }
 @media (min-width: 600px) {
   .sign { padding: 6px 9px 7px; gap: 4px; }
   .signHand { font-size: 16px; }
@@ -124,7 +130,6 @@
   .carLabel { font-size: 14px; }
 }
 @keyframes carInLeft { from { opacity: 0; translate: -48px 0; } }
-@keyframes carInRight { from { opacity: 0; translate: 48px 0; } }
 @keyframes swing { from { opacity: 0; transform: rotate(-12deg); } 60% { transform: rotate(1deg); } }
 
 /* ---------- Doplata plates ---------- */
