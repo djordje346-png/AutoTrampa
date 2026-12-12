@@ -39,6 +39,7 @@ Mobile-first. Serbian (Latin script) throughout. Listings come from real users (
 - Fonts stay: Barlow (body) and Barlow Condensed (display).
 - Doplata colours are fixed semantics: green = you receive cash, red = you pay, blue = even swap. Never orange for these.
 - Copy is plain, direct Serbian; no "Tinder za automobile" framing in the product copy.
+- Standing preference (chosen after a themed "auto-pijaca" landing read as unserious and cheap): a conventional, serious, tidy look at the craft level of the big European car marketplaces (AutoScout24, mobile.de). No themed or playful visual worlds.
 
 ## Evidence on Hand
 

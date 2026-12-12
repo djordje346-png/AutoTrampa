@@ -1,74 +1,76 @@
 {
-  "northStar": "The Sunday market before dawn.",
-  "overview": "**Creative North Star: \"The Sunday market before dawn.\"** The landing is the auto-pijaca at six in the morning: navy wet asphalt under orange lot lamps, painted bays, cars with a board behind the windshield saying what the owner would take, and one empty bay left for the visitor's car. Direct, local, a little handmade on the signs and disciplined everywhere else.\n\nAnti-references: the classifieds-portal hero (a search box over a stock photo), the generic split hero, cream and serif, neon on black.",
-  "keyCharacteristics": "asphalt bands alternate with cool concrete; painted lines are the structure; marker lettering lives only on signs; the doplata is always a semantic plate or figure.",
+  "northStar": "The serious marketplace.",
+  "overview": "**Creative North Star: \"The serious marketplace.\"** A tidy, trustworthy page at the craft level of AutoScout24 and mobile.de. The one product-specific move is the swap preview: your car and the car you want side by side, with the doplata label exactly as the app shows it.\n\nAnti-references: themed visual worlds (a market, a contract, a poster wall), giant shouty headlines, cream grounds, neon.",
+  "keyCharacteristics": "white and cool light-grey sections alternate; navy carries text, the header, footer and closing band; orange appears only on primary actions; thin borders and one soft shadow.",
   "rules": [
     {
       "section": "Colors",
-      "text": "**The Plate Rule.** Doplata colours carry meaning only: green you receive, red you pay, blue even. Never orange, never decoration."
+      "text": "**The Plate Rule.** Doplata colours carry meaning only, with the app's own wording: green \"Doplata tebi\", red \"Tvoja doplata\", blue \"Ravna zamena\". Never orange."
     },
     {
       "section": "Colors",
-      "text": "**The Lamp Rule.** Orange is light and action on asphalt; on concrete it appears only as burnt orange text, focus and hover."
+      "text": "**The One Orange Rule.** Orange fills only the primary action; everywhere else on light grounds it is burnt orange text or an icon."
     }
   ],
   "dos": [
-    "Do put the primary action inside an empty bay.",
-    "Do keep every doplata in its semantic colour.",
-    "Do mark example figures as examples."
+    "Do use the app's exact doplata wording on the landing.",
+    "Do mark example figures as examples.",
+    "Do keep orange for the primary action."
   ],
   "donts": [
-    "Don't use marker lettering outside signs.",
+    "Don't add themed backgrounds, textures or handwriting.",
     "Don't use cream or warm paper grounds.",
-    "Don't add grid-line or gradient-mesh backgrounds to the asphalt."
+    "Don't set headlines heavier than 700 or larger than 64px."
   ],
   "extensions": {
+    "shadows": {
+      "soft": "0 1px 2px rgb(11 22 40 / .05), 0 8px 24px -12px rgb(11 22 40 / .18)"
+    },
     "motion": {
       "ease": "cubic-bezier(.2,.7,.2,1)",
-      "park": "cars slide 48px into their bay, 0.9s, once on load",
-      "swing": "signs swing from -12deg to -3deg, 1.1s, after the cars",
-      "reducedMotion": "all entrance motion off"
-    },
-    "shadows": {
-      "car": "drop-shadow(0 14px 10px rgb(0 0 0 / .45))",
-      "board": "0 6px 14px -6px rgb(0 0 0 / .55)",
-      "card": "0 1px 2px rgb(11 22 40 / .06), 0 12px 26px -16px rgb(11 22 40 / .3)"
+      "hover": "150-200ms colour, border and shadow; photos scale 1.03 on card hover",
+      "reducedMotion": "all transitions off"
     },
     "breakpoints": {
-      "row-three-bays": "720px",
       "bodies-grid": "900px",
-      "wide": "1024px"
+      "hero-two-column": "1024px",
+      "listings-4up": "1024px"
     },
     "focus": {
-      "onAsphalt": "3px solid #F58A38, offset 3px",
-      "onConcrete": "3px solid #A6521A, offset 3px"
+      "light": "3px solid #A6521A, offset 3px",
+      "dark": "3px solid #F58A38, offset 3px"
     }
   },
   "components": [
     {
       "name": "button-primary",
-      "html": "<button class=\"ds-btn\">+ Dodaj svoj auto</button>",
-      "css": ".ds-btn{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 24px;border:0;border-radius:12px;background:#F58A38;color:#0B1628;font:700 17px Barlow,sans-serif;cursor:pointer}.ds-btn:hover{background:#E87A26}.ds-btn:focus-visible{outline:3px solid #F58A38;outline-offset:3px}.ds-btn:active{transform:scale(.98)}"
+      "html": "<button class=\"ds-btn\">Dodaj svoj auto</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 22px;border:0;border-radius:10px;background:#F58A38;color:#0B1628;font:700 16px Barlow,sans-serif;cursor:pointer}.ds-btn:hover{background:#E87A26}.ds-btn:focus-visible{outline:3px solid #A6521A;outline-offset:3px}.ds-btn:active{transform:translateY(1px)}"
     },
     {
-      "name": "empty-bay",
-      "html": "<div class=\"ds-bay\"><span class=\"ds-stencil\">Tvoje mesto</span><button class=\"ds-btn\">+ Dodaj svoj auto</button></div>",
-      "css": ".ds-bay{position:relative;display:grid;place-content:center;justify-items:center;gap:12px;min-height:232px;padding:18px;background:#0B1628;border-left:3px solid rgba(233,238,245,.75);border-right:3px solid rgba(233,238,245,.75);border-top:3px solid rgba(233,238,245,.75)}.ds-bay::before{content:'';position:absolute;inset:12px;border:3px dashed rgba(233,238,245,.4);border-radius:4px}.ds-bay:hover::before,.ds-bay:focus-within::before{border-color:#F58A38;background:rgba(245,138,56,.08)}.ds-stencil{position:relative;font:800 24px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(233,238,245,.55)}.ds-btn{position:relative;min-height:52px;padding:0 22px;border:0;border-radius:12px;background:#F58A38;color:#0B1628;font:700 17px Barlow,sans-serif}.ds-btn:focus-visible{outline:3px solid #F58A38;outline-offset:3px}.ds-btn:active{transform:scale(.98)}"
+      "name": "button-secondary",
+      "html": "<a class=\"ds-btn2\" href=\"#\">Pogledaj oglase</a>",
+      "css": ".ds-btn2{display:inline-flex;align-items:center;min-height:50px;padding:0 22px;border-radius:10px;background:#fff;color:#0B1628;font:700 16px Barlow,sans-serif;text-decoration:none;box-shadow:inset 0 0 0 1.5px #DDE3EB}.ds-btn2:hover{box-shadow:inset 0 0 0 1.5px #0B1628}.ds-btn2:focus-visible{outline:3px solid #A6521A;outline-offset:3px}.ds-btn2:active{transform:translateY(1px)}"
     },
     {
-      "name": "windshield-sign",
-      "html": "<span class=\"ds-sign\"><span class=\"ds-hand\">Menjam</span><span class=\"ds-plate\">Dobijaš 2.500 €</span></span>",
-      "css": ".ds-sign{display:inline-grid;gap:6px;padding:8px 11px 9px;border-radius:3px;background:#fff;box-shadow:0 6px 14px -6px rgba(0,0,0,.55);transform:rotate(-3deg)}.ds-hand{font:400 22px/1 'Caveat Brush',cursive;color:#0B1628}.ds-plate{display:inline-flex;padding:5px 8px;border-radius:6px;background:#15803D;color:#fff;font:700 15px/1 'Barlow Condensed',sans-serif}"
+      "name": "doplata-plate",
+      "html": "<span class=\"ds-plate\">Doplata tebi 2.500 €</span>",
+      "css": ".ds-plate{display:inline-flex;align-items:center;padding:7px 11px;border-radius:8px;background:#15803D;color:#fff;font:700 19px/1 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}"
     },
     {
-      "name": "doplata-board",
-      "html": "<div class=\"ds-board\"><span class=\"ds-car\">Volvo V60</span><span class=\"ds-hand\">Menjam za SUV</span><span class=\"ds-fig\"><small>Doplaćuješ</small>1.200 €</span></div>",
-      "css": ".ds-board{display:grid;gap:8px;padding:20px;border-radius:4px;background:#fff;box-shadow:0 1px 2px rgba(11,22,40,.06),0 12px 26px -16px rgba(11,22,40,.3)}.ds-car{font:600 14px Barlow,sans-serif;color:#3F5068}.ds-hand{font:400 24px/1 'Caveat Brush',cursive;color:#0B1628}.ds-fig{display:grid;margin-top:14px;color:#DC2626;font:800 42px/.95 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}.ds-fig small{font:700 14px/1.2 Barlow,sans-serif}"
+      "name": "body-tile",
+      "html": "<button class=\"ds-tile\"><span class=\"ds-img\"></span>Karavan</button>",
+      "css": ".ds-tile{display:grid;justify-items:center;gap:10px;width:150px;padding:14px 10px 16px;border:1px solid #DDE3EB;border-radius:14px;background:#fff;color:#0B1628;font:700 17px/1 'Barlow Condensed',sans-serif;cursor:pointer}.ds-tile:hover{border-color:#0B1628}.ds-tile:focus-visible{outline:3px solid #A6521A;outline-offset:3px}.ds-tile:active{transform:scale(.98)}.ds-img{width:100%;height:64px;border-radius:8px;background:#F5F7FA}"
     },
     {
       "name": "listing-card",
       "html": "<a class=\"ds-card\" href=\"#\"><span class=\"ds-photo\"></span><span class=\"ds-body\"><b class=\"ds-name\">Volvo V60</b><b class=\"ds-price\">12.500 €</b><span class=\"ds-city\">Beograd</span></span></a>",
-      "css": ".ds-card{display:flex;flex-direction:column;overflow:hidden;border-radius:16px;background:#fff;color:#0B1628;text-decoration:none;box-shadow:0 1px 2px rgba(11,22,40,.06),0 12px 26px -16px rgba(11,22,40,.3);transition:transform .2s}.ds-card:hover{transform:translateY(-3px)}.ds-card:focus-visible{outline:3px solid #A6521A;outline-offset:3px}.ds-card:active{transform:translateY(-1px)}.ds-photo{aspect-ratio:16/10;background:#dfe5ee}.ds-body{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;padding:12px}.ds-name{grid-column:1/-1;font:700 18px/1.2 'Barlow Condensed',sans-serif}.ds-price{font:800 19px/1.2 'Barlow Condensed',sans-serif}.ds-city{justify-self:end;font:13px Barlow,sans-serif;color:#536177}"
+      "css": ".ds-card{display:flex;flex-direction:column;width:260px;overflow:hidden;border:1px solid #DDE3EB;border-radius:14px;background:#fff;color:#0B1628;text-decoration:none}.ds-card:hover{box-shadow:0 1px 2px rgba(11,22,40,.05),0 8px 24px -12px rgba(11,22,40,.18)}.ds-card:focus-visible{outline:3px solid #A6521A;outline-offset:3px}.ds-card:active{transform:translateY(1px)}.ds-photo{aspect-ratio:16/10;background:#F5F7FA}.ds-body{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;padding:12px}.ds-name{grid-column:1/-1;font:700 18px/1.2 'Barlow Condensed',sans-serif}.ds-price{font:700 19px/1.2 'Barlow Condensed',sans-serif}.ds-city{justify-self:end;font:13px Barlow,sans-serif;color:#5B6779}"
+    },
+    {
+      "name": "cta-band",
+      "html": "<div class=\"ds-cta\"><b>Tvoj auto može biti nečija sledeća zamena.</b><button>Dodaj svoj auto</button></div>",
+      "css": ".ds-cta{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:40px 48px;border-radius:20px;background:#0B1628;color:#fff}.ds-cta b{font:700 36px/1.05 'Barlow Condensed',sans-serif}.ds-cta button{min-height:50px;padding:0 22px;border:0;border-radius:10px;background:#F58A38;color:#0B1628;font:700 16px Barlow,sans-serif}.ds-cta button:hover{background:#E87A26}.ds-cta button:focus-visible{outline:3px solid #F58A38;outline-offset:3px}.ds-cta button:active{transform:translateY(1px)}"
     }
   ]
 }

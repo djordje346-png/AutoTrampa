@@ -15,14 +15,14 @@ Constraints: logo, orange #F58A38, navy #0B1628, Barlow/Barlow Condensed; doplat
 
 ## Direction contract
 
-THESIS: The landing is the Sunday auto-pijaca before dawn: a row of parked cars with signs behind their windshields, and one empty bay waiting for yours. It refuses the classifieds-portal hero (search box over a stock photo) and the generic split hero.
+THESIS: A classic, serious car-marketplace landing whose one product-specific move is the swap preview: your car and the car you want side by side, with the doplata label the app really shows. It refuses themed worlds; the user rejected the auto-pijaca build as unserious.
 
-OWN-WORLD: Navy wet asphalt lit by orange lot lamps; white painted bay lines and stencil bay numbers; white poster-board and fluo-orange signs lettered in marker (Caveat Brush, on signs only); Barlow Condensed headlines like stencil paint. Light sections are cool concrete, never cream. Doplata plates keep green/red/blue.
+OWN-WORLD: White and cool light-grey surfaces, navy text and header, orange only for the primary action, thin borders and soft shadows, Barlow Condensed 700 headings at moderate size, Barlow body. Doplata labels keep green/red/blue and the app's wording.
 
-STORY: The visitor sees cars offered for trade with what the swap would pay on their signs, grasps that nobody sells here, sees the empty bay marked for their car and taps Dodaj svoj auto; or walks the rows by body type and the newest listings.
+STORY: The visitor reads what AutoTrampa does, sees one swap with its doplata, and adds their car; or picks a body type or a newest listing.
 
-FIRST VIEWPORT: Headline and one-line sub at the top; under them a full-width lot strip on asphalt: painted bays, two parked cars with windshield signs (one carrying Dobijaš 2.500 €) and a dashed empty bay holding the primary button. Phone: headline, sub, then two bays (empty bay with button, one car), Pogledaj oglase link below. Hero ends with the strip.
+FIRST VIEWPORT: Desktop: headline, sub, Dodaj svoj auto + Pogledaj oglase and three checks on the left; swap preview card on the right. Phone: headline, sub, buttons, then the swap preview.
 
-FORM: Impeccable's pick (own grounded list position 1: auto-pijaca), seed:d35efa0c96c3cf8a. Raises: monumental doplata figure on signs (from the command-center wall); numbered bays carry the real step sequence (from the crane sequence's margin column).
+FORM: The usual (canon card), seed:d35efa0c96c3cf8a. Craft bar: AutoScout24, mobile.de.
 
 FINISH: "unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance"

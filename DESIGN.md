@@ -1,45 +1,37 @@
 ---
 name: AutoTrampa landing
-description: The public landing at / as a Sunday car market before dawn. App screens keep the semantic tokens in app/globals.css.
+description: The public landing at / in a classic, serious marketplace style. App screens keep the semantic tokens in app/globals.css.
 colors:
-  asphalt: "#0B1628"
-  asphalt-lit: "#12203A"
-  lamp-orange: "#F58A38"
-  lamp-orange-hover: "#E87A26"
+  navy: "#0B1628"
+  orange: "#F58A38"
+  orange-hover: "#E87A26"
   burnt-orange-text: "#A6521A"
-  line-paint: "#E9EEF5"
-  on-asphalt: "#B9C4D4"
-  concrete: "#EDF0F4"
-  poster-board: "#FFFFFF"
+  white: "#FFFFFF"
+  tint: "#F5F7FA"
+  line: "#DDE3EB"
   ink: "#0B1628"
-  ink-secondary: "#3F5068"
+  ink-secondary: "#43516A"
+  ink-muted: "#5B6779"
   receive-green: "#15803D"
   pay-red: "#DC2626"
   even-blue: "#2563EB"
 typography:
   display:
     fontFamily: "Barlow Condensed"
-    fontSize: "clamp(46px, 12vw, 88px)"
-    fontWeight: 800
-    lineHeight: 0.92
-    letterSpacing: "-0.015em"
-  headline:
-    fontFamily: "Barlow Condensed"
-    fontSize: "clamp(34px, 7vw, 52px)"
-    fontWeight: 800
+    fontSize: "clamp(40px, 9vw, 64px)"
+    fontWeight: 700
     lineHeight: 1
     letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Barlow Condensed"
+    fontSize: "clamp(30px, 6vw, 42px)"
+    fontWeight: 700
+    lineHeight: 1.05
   title:
     fontFamily: "Barlow Condensed"
-    fontSize: "24px"
+    fontSize: "22px"
     fontWeight: 700
-    lineHeight: 1.1
-  figure:
-    fontFamily: "Barlow Condensed"
-    fontSize: "42px"
-    fontWeight: 800
-    lineHeight: 0.95
-    fontFeature: "tnum"
+    lineHeight: 1.15
   body:
     fontFamily: "Barlow"
     fontSize: "16px"
@@ -50,113 +42,109 @@ typography:
     fontSize: "18px"
     fontWeight: 400
     lineHeight: 1.55
-  marker:
-    fontFamily: "Caveat Brush"
-    fontSize: "22px"
-    fontWeight: 400
-    lineHeight: 1
-  stencil:
-    fontFamily: "Barlow Condensed"
-    fontSize: "24px"
-    fontWeight: 800
-    lineHeight: 1
-    letterSpacing: "0.08em"
+  label:
+    fontFamily: "Barlow"
+    fontSize: "13px"
+    fontWeight: 600
+    lineHeight: 1.4
 rounded:
-  board: "4px"
-  plate: "6px"
-  control: "12px"
-  card: "16px"
+  control: "10px"
+  card: "14px"
+  panel: "18px"
+  band: "20px"
 spacing:
   section: "56px"
-  section-wide: "88px"
-  bay-inset: "12px"
+  section-wide: "80px"
 components:
   button-primary:
-    backgroundColor: "{colors.lamp-orange}"
-    textColor: "{colors.asphalt}"
+    backgroundColor: "{colors.orange}"
+    textColor: "{colors.navy}"
     rounded: "{rounded.control}"
-    height: "52px"
-    padding: "0 24px"
+    height: "50px"
+    padding: "0 22px"
   button-primary-hover:
-    backgroundColor: "{colors.lamp-orange-hover}"
-    textColor: "{colors.asphalt}"
-  windshield-sign:
-    backgroundColor: "{colors.poster-board}"
+    backgroundColor: "{colors.orange-hover}"
+    textColor: "{colors.navy}"
+  button-secondary:
+    backgroundColor: "{colors.white}"
     textColor: "{colors.ink}"
-    typography: "{typography.marker}"
-    rounded: "{rounded.board}"
-  doplata-plate:
-    backgroundColor: "{colors.receive-green}"
-    textColor: "{colors.poster-board}"
-    rounded: "{rounded.plate}"
-  listing-card:
-    backgroundColor: "{colors.poster-board}"
+    rounded: "{rounded.control}"
+    height: "50px"
+    padding: "0 22px"
+  card:
+    backgroundColor: "{colors.white}"
     textColor: "{colors.ink}"
     rounded: "{rounded.card}"
+  doplata-plate:
+    backgroundColor: "{colors.receive-green}"
+    textColor: "{colors.white}"
+    rounded: "8px"
+  cta-band:
+    backgroundColor: "{colors.navy}"
+    textColor: "{colors.white}"
+    rounded: "{rounded.band}"
 ---
 
 # Design System: AutoTrampa landing
 
 ## Overview
 
-**Creative North Star: "The Sunday market before dawn."** The landing is the auto-pijaca at six in the morning: navy wet asphalt under orange lot lamps, painted bays, cars with a board behind the windshield saying what the owner would take, and one empty bay left for the visitor's car. Direct, local, a little handmade on the signs and disciplined everywhere else.
+**Creative North Star: "The serious marketplace."** A tidy, trustworthy page at the craft level of AutoScout24 and mobile.de. The one product-specific move is the swap preview: your car and the car you want side by side, with the doplata label exactly as the app shows it.
 
-Anti-references: the classifieds-portal hero (a search box over a stock photo), the generic split hero, cream and serif, neon on black.
+Anti-references: themed visual worlds (a market, a contract, a poster wall), giant shouty headlines, cream grounds, neon.
 
-**Key characteristics:** asphalt bands alternate with cool concrete; painted lines are the structure; marker lettering lives only on signs; the doplata is always a semantic plate or figure.
+**Key characteristics:** white and cool light-grey sections alternate; navy carries text, the header, footer and closing band; orange appears only on primary actions; thin borders and one soft shadow.
 
 ## Colors
 
 ### Primary
-- **Asphalt** (#0B1628): ground of the header, hero, steps and close. Always the brand navy.
-- **Lamp orange** (#F58A38): the primary button, step numbers and the lamp glow. Never text on a light ground.
+- **Navy** (#0B1628): text, header, footer, step numbers, closing band.
+- **Orange** (#F58A38): primary buttons only.
 
 ### Neutral
-- **Concrete** (#EDF0F4): ground of the light sections. Cool, never cream.
-- **Line paint** (#E9EEF5): bay lines and dashed empty bays on asphalt, 40–75% opacity.
-- **Poster board** (#FFFFFF): signs and listing cards.
-- **Burnt orange text** (#A6521A): orange for text and focus on light grounds.
+- **White** (#FFFFFF) and **Tint** (#F5F7FA): alternating section grounds and photo wells.
+- **Line** (#DDE3EB): 1px borders on cards, tiles and the preview.
+- **Burnt orange text** (#A6521A): links, icons and focus on light grounds.
 
 ### Named Rules
-**The Plate Rule.** Doplata colours carry meaning only: green you receive, red you pay, blue even. Never orange, never decoration.
-**The Lamp Rule.** Orange is light and action on asphalt; on concrete it appears only as burnt orange text, focus and hover.
+**The Plate Rule.** Doplata colours carry meaning only, with the app's own wording: green "Doplata tebi", red "Tvoja doplata", blue "Ravna zamena". Never orange.
+**The One Orange Rule.** Orange fills only the primary action; everywhere else on light grounds it is burnt orange text or an icon.
 
 ## Typography
 
 ### Hierarchy
-- **Display** (Barlow Condensed 800, clamp 46–88px, 0.92): hero headline only.
-- **Headline** (Barlow Condensed 800, clamp 34–52px, 1.0): section titles. Body text below sits at least 20px down because the tight leading lets descenders hang.
-- **Title** (Barlow Condensed 700, 24–26px): perks and steps.
-- **Figure** (Barlow Condensed 800, 34–42px, tabular): doplata amounts on boards.
-- **Body / Lead** (Barlow 400, 16 / 18px, 1.55, max 44–46ch).
-- **Marker** (Caveat Brush 17–24px): sign lettering only, never headings or UI.
-- **Stencil** (Barlow Condensed 800 caps, 0.08em): paint on asphalt ("Tvoje mesto") only.
+- **Display** (Barlow Condensed 700, 40–64px, 1.0): hero headline only.
+- **Headline** (Barlow Condensed 700, 30–42px, 1.05): section titles.
+- **Title** (Barlow Condensed 700, 21–22px): steps, features, card names.
+- **Body / Lead** (Barlow 400, 16 / 18px, 1.55, max 46–60ch).
+- **Label** (Barlow 600, 13px): small roles such as "Tvoj auto".
 
 ## Layout
 
-Mobile first, `.app-container` for width. Sections 56px vertical, 88px from 1024px. The hero ends with the market row: two bays on phones (empty bay with the button, one car), three from 720px. Body types scroll horizontally on phones and become a six-bay row from 900px. Steps are three bays separated by painted lines.
+Mobile first inside `.app-container`. Sections 56px vertical, 80px from 1024px, alternating white and tint. Hero is two columns from 1024px (copy left, swap preview right). Body types scroll horizontally on phones and become six tiles from 900px. Listings are 2-up on phones and 4-up from 1024px.
 
 ## Elevation & Depth
 
-Flat ground with real cast shadows: cars drop a dark shadow onto the asphalt, boards a short soft one. Cards use one ambient shadow. No glass, no glow on text.
+Mostly flat: 1px borders define surfaces, one soft shadow on the swap preview and on hover.
 
 ## Shapes
 
-Boards 4px, plates 6px, controls 12px, cards 16px. Painted lines are 2–3px square-ended strokes.
+Controls 10px, cards and tiles 14px, the preview 18px, the closing band 20px, step numbers fully round.
 
 ## Components
 
-- **Market row:** bays bounded by painted lines with a back line on top; a car cut-out with a windshield sign per bay.
-- **Empty bay:** dashed paint outline inset 12px, stencil label, primary button; the outline turns lamp orange on hover and focus.
-- **Windshield sign:** white board rotated about -3°, marker text, optional doplata plate.
-- **Doplata board:** car name, marker note, big semantic figure with an arrow icon.
+- **Swap preview:** two car photos on tint wells with role, name and year · price; a swap icon between; the doplata plate and one sentence below; "Primer" caption.
+- **Body tile:** white bordered tile, car cut-out, condensed label; border darkens on hover.
+- **Step:** bordered card with a round navy number.
+- **Feature:** tinted icon square, title, text.
 - **Listing card:** photo 16:10, name, price, city.
+- **Closing band:** navy rounded band with headline, text and the primary button.
 
 ## Do's and Don'ts
 
-- Do put the primary action inside an empty bay.
-- Do keep every doplata in its semantic colour.
+- Do use the app's exact doplata wording on the landing.
 - Do mark example figures as examples.
-- Don't use marker lettering outside signs.
+- Do keep orange for the primary action.
+- Don't add themed backgrounds, textures or handwriting.
 - Don't use cream or warm paper grounds.
-- Don't add grid-line or gradient-mesh backgrounds to the asphalt.
+- Don't set headlines heavier than 700 or larger than 64px.
