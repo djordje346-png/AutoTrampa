@@ -109,9 +109,9 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
               </ul>
             </div>
 
-            {/* Two cars on the lot, each with a sign behind the windshield. */}
-            <div className={styles.lot} role="img" aria-label="Dva auta za zamenu: Volkswagen Golf sa tablom „Menjam za karavan“ i Volvo sa tablom „Menjam, dobijaš 2.500 €“">
-              <div className={styles.bay}>
+            {/* Three cars in a row, each with a sign behind the windshield. */}
+            <div className={styles.lot} role="img" aria-label="Tri auta za zamenu: Volkswagen Golf sa tablom „Menjam za karavan“, SUV sa tablom „Menjam za limuzinu“ i Volvo sa tablom „Menjam, dobijaš 2.500 €“">
+              <div className={`${styles.bay} ${styles.bayGolf}`}>
                 <span className={`${styles.carWrap} ${styles.carGolf}`}>
                   <img src="/images/landing/swap-golf.webp" alt="" width={645} height={328} />
                   <span className={`${styles.sign} ${styles.signGolf}`} aria-hidden="true">
@@ -119,7 +119,15 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
                   </span>
                 </span>
               </div>
-              <div className={styles.bay}>
+              <div className={`${styles.bay} ${styles.baySuv}`}>
+                <span className={`${styles.carWrap} ${styles.carSuv}`}>
+                  <img src="/images/body/suv.webp" alt="" width={560} height={246} />
+                  <span className={`${styles.sign} ${styles.signSuv}`} aria-hidden="true">
+                    <span className={styles.signHand}>Menjam za limuzinu</span>
+                  </span>
+                </span>
+              </div>
+              <div className={`${styles.bay} ${styles.bayVolvo}`}>
                 <span className={`${styles.carWrap} ${styles.carVolvo}`}>
                   <img src="/images/landing/swap-volvo.webp" alt="" width={760} height={396} />
                   <span className={`${styles.sign} ${styles.signVolvo}`} aria-hidden="true">
