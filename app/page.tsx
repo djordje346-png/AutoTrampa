@@ -1,6 +1,30 @@
 import { Suspense } from 'react';
 import { fetchRecentListings } from '@/lib/listings';
 import FeedClient, { LandingFallback } from './FeedClient';
+import { SITE_URL } from '@/lib/seo';
+
+/** Who runs the site and what it is, for search engines. */
+const HOME_JSON_LD = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: 'AutoTrampa',
+      inLanguage: 'sr-Latn-RS',
+      description: 'Platforma za zamenu automobila uz doplatu u Srbiji.',
+    },
+    {
+      '@type': 'Organization',
+      '@id': `${SITE_URL}/#organization`,
+      name: 'AutoTrampa',
+      url: SITE_URL,
+      logo: `${SITE_URL}/brand/autotrampa-mark.svg`,
+      areaServed: 'RS',
+    },
+  ],
+}).replace(/</g, '\\u003c');
 
 /** Same freshness as a listing page: a new car reaches the landing within a minute. */
 export const revalidate = 60;
@@ -17,8 +41,11 @@ const SERVER_LISTING_LIMIT = 12;
 export default async function Page() {
   const initialCars = await fetchRecentListings(SERVER_LISTING_LIMIT);
   return (
-    <Suspense fallback={<LandingFallback initialCars={initialCars} />}>
-      <FeedClient initialCars={initialCars} />
-    </Suspense>
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: HOME_JSON_LD }} />
+      <Suspense fallback={<LandingFallback initialCars={initialCars} />}>
+        <FeedClient initialCars={initialCars} />
+      </Suspense>
+    </>
   );
 }

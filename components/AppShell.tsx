@@ -22,7 +22,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const isPublicSearch = pathname === '/search' && !isLoggedIn;
   const isListing = pathname.startsWith('/car/');
   const isPublicListing = isListing && !isLoggedIn;
-  const isLegalPage = pathname === '/terms' || pathname === '/privacy' || pathname === '/help' || pathname === '/safety';
+  const isLegalPage = pathname === '/terms' || pathname === '/privacy' || pathname === '/help' || pathname === '/safety' || pathname.startsWith('/zamena-auta');
   const isPublicLegalPage = isLegalPage && !isLoggedIn;
   const hasPublicHeader = authReady && (isPublicSearch || isPublicListing || isPublicLegalPage);
   const hasDesktopAppNavigation = authReady && !isPublicLanding && !hasPublicHeader;

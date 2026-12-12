@@ -3,7 +3,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PUBLIC_DEMO_CARS, formatEuro, formatKm } from '@/lib/cars';
 import { fetchListing, listingTitle } from '@/lib/listings';
-import { fuelLabel } from '@/lib/labels';
+import { bodyLabel, fuelLabel, transmissionLabel } from '@/lib/labels';
+import { SITE_URL } from '@/lib/seo';
 import type { Car } from '@/types';
 import CarDetail from './CarDetail';
 
@@ -47,13 +48,66 @@ const getCar = cache(async (id: string): Promise<Car | null> => {
   return fetchListing(id);
 });
 
+/** Readable city, or '' when the listing left it empty or as a placeholder like "-". */
+const listingCity = (car: Car) => (/^[A-Za-zÀ-žА-я]/.test(car.city?.trim() ?? '') ? car.city.trim() : '');
+
+/** "Mazda 6, 2014, 205.500 km, dizel, Novi Sad. Vlasnik ga nudi u zamenu, vrednost 9.700 €. …" without empty parts. */
+function listingDescription(car: Car) {
+  const facts = [
+    `${car.brand} ${car.model}`.trim(),
+    car.year ? String(car.year) : '',
+    car.mileage != null ? formatKm(car.mileage) : '',
+    car.specs.fuelType ? fuelLabel(car.specs.fuelType).toLowerCase() : '',
+    listingCity(car),
+  ].filter(Boolean).join(', ');
+  return `${facts}. Vlasnik ga nudi u zamenu, vrednost ${formatEuro(car.price)}. Ponudi svoj auto i vidi doplatu na AutoTrampi.`;
+}
+
+/** Structured data for real listings; demo cars are illustrations and get none. */
+function listingJsonLd(car: Car) {
+  const url = `${SITE_URL}/car/${car.id}`;
+  const breadcrumb = {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'AutoTrampa', item: SITE_URL },
+      { '@type': 'ListItem', position: 2, name: 'Oglasi', item: `${SITE_URL}/search` },
+      { '@type': 'ListItem', position: 3, name: `${car.brand} ${car.model}`, item: url },
+    ],
+  };
+  if (!car.ownerId) return { '@context': 'https://schema.org', '@graph': [breadcrumb] };
+  const vehicle: Record<string, unknown> = {
+    '@type': 'Car',
+    name: listingTitle(car),
+    url,
+    brand: { '@type': 'Brand', name: car.brand },
+    model: car.model,
+    description: listingDescription(car),
+    image: car.images?.length ? car.images : car.image ? [car.image] : undefined,
+    vehicleModelDate: car.year ? String(car.year) : undefined,
+    mileageFromOdometer: car.mileage != null ? { '@type': 'QuantitativeValue', value: car.mileage, unitCode: 'KMT' } : undefined,
+    fuelType: car.specs.fuelType ? fuelLabel(car.specs.fuelType) : undefined,
+    vehicleTransmission: car.specs.transmission ? transmissionLabel(car.specs.transmission) : undefined,
+    bodyType: car.bodyType ? bodyLabel(car.bodyType) : undefined,
+    color: car.color || undefined,
+    offers: {
+      '@type': 'Offer',
+      url,
+      price: car.price,
+      priceCurrency: 'EUR',
+      availability: car.status === 'traded' ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock',
+      areaServed: listingCity(car) || 'Srbija',
+    },
+  };
+  return { '@context': 'https://schema.org', '@graph': [breadcrumb, vehicle] };
+}
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params;
   const car = await getCar(id);
   if (!car) return { title: 'Oglas nije pronađen' };
 
   const title = listingTitle(car);
-  const description = `${title} · ${formatEuro(car.price)} · ${formatKm(car.mileage)} · ${fuelLabel(car.specs.fuelType)} · ${car.city}. Ponudi zamenu na AutoTrampi.`;
+  const description = listingDescription(car);
 
   return {
     title,
@@ -79,5 +133,10 @@ export default async function CarPage({ params }: PageProps) {
   const { id } = await params;
   const car = await getCar(id);
   if (!car) notFound();
-  return <CarDetail car={car} />;
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(listingJsonLd(car)).replace(/</g, '\\u003c') }} />
+      <CarDetail car={car} />
+    </>
+  );
 }

@@ -22,9 +22,9 @@ const display = Barlow_Condensed({
   display: 'swap',
 });
 
-const title = 'AutoTrampa — Platforma za zamenu automobila';
+const title = 'Zamena automobila uz doplatu, trampa auta u Srbiji | AutoTrampa';
 const description =
-  'Trampi svoj auto. Pronađi zamenu, vidi koliko je doplata i dogovori se direktno sa vlasnikom.';
+  'Ponudi svoj auto u zamenu za drugi, bez prodaje. Kod svakog oglasa vidiš ko kome doplaćuje i dogovaraš se direktno sa vlasnikom, bez provizije.';
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://autotrampa.vercel.app';
 
