@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { Caveat_Brush } from 'next/font/google';
 import { ArrowDownLeft, ArrowLeftRight, ArrowRight, ArrowUpRight, Check, Flame, Heart, LayoutGrid, MapPin, MessageCircle, X } from 'lucide-react';
 import type { BodyType, Car } from '@/types';
 import { DesktopFooter } from '@/components/DesktopFooter';
@@ -10,6 +11,9 @@ import PublicHeader from '@/components/PublicHeader';
 import { useSearchPrefs, type SearchFilters } from '@/hooks/use-search-prefs';
 import { formatEuro } from '@/lib/cars';
 import styles from './PublicLanding.module.css';
+
+/** Marker lettering, used only on the windshield signs. */
+const marker = Caveat_Brush({ weight: '400', subsets: ['latin', 'latin-ext'], display: 'swap', variable: '--font-marker' });
 
 interface PublicLandingProps {
   cars: Car[];
@@ -84,12 +88,12 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
 
   return (
     <>
-      <div className={styles.landing}>
+      <div className={`${styles.landing} ${marker.variable}`}>
         <PublicHeader landing onAddCar={onAddCar} onSignIn={onSignIn} onRegister={onRegister} />
 
         <section className={styles.hero} aria-labelledby="landing-title">
           <div className={`app-container ${styles.heroInner}`}>
-            <div>
+            <div className={styles.heroCopy}>
               <h1 id="landing-title">Zameni auto.<span>Bez prodaje.</span></h1>
               <p className={styles.heroSub}>Ponudi svoj auto u zamenu, vidi doplatu za svaki oglas i dogovori se direktno sa vlasnikom.</p>
               <div className={styles.heroActions}>
@@ -105,17 +109,24 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
               </ul>
             </div>
 
-            {/* The swap itself: your car and the one you want, facing each other over the doplata. */}
-            <div className={styles.slab} role="img" aria-label="Dva auta u zameni, oznaka: Dobijaš 2.500 €">
-              <i className={styles.ring} />
-              <i className={styles.ground} />
-              <img className={`${styles.slabCar} ${styles.carLeft}`} src="/images/landing/swap-golf.webp" alt="" width={645} height={328} />
-              <img className={`${styles.slabCar} ${styles.carRight}`} src="/images/landing/swap-volvo.webp" alt="" width={760} height={396} />
-              <div className={styles.slabMid} aria-hidden="true">
-                <span className={`${styles.plate} ${styles.receive} ${styles.slabPlate}`}><ArrowDownLeft size={16} strokeWidth={2.8} />Dobijaš 2.500 €</span>
-                <span className={styles.swapIcon}><ArrowLeftRight size={26} strokeWidth={2.4} /></span>
+            {/* Your car and the one you want, side by side; one sign says what the swap pays. */}
+            <div className={styles.lot} role="img" aria-label="Tvoj auto, Volkswagen Golf, pored Volva sa tablom: menjam, dobijaš 2.500 € doplate">
+              <div className={styles.bay}>
+                <span className={`${styles.carWrap} ${styles.carGolf}`}>
+                  <img src="/images/landing/swap-golf.webp" alt="" width={645} height={328} />
+                </span>
+                <span className={styles.carLabel} aria-hidden="true">Tvoj auto</span>
               </div>
-              <div className={styles.slabLabels} aria-hidden="true"><span>Tvoj auto</span><span>Auto koji želiš</span></div>
+              <div className={styles.bay}>
+                <span className={`${styles.carWrap} ${styles.carVolvo}`}>
+                  <img src="/images/landing/swap-volvo.webp" alt="" width={760} height={396} />
+                  <span className={styles.sign} aria-hidden="true">
+                    <span className={styles.signHand}>Menjam</span>
+                    <span className={`${styles.plate} ${styles.receive} ${styles.signPlate}`}><ArrowDownLeft size={14} strokeWidth={3} />Dobijaš 2.500 €</span>
+                  </span>
+                </span>
+                <span className={styles.carLabel} aria-hidden="true">Auto koji želiš</span>
+              </div>
             </div>
           </div>
         </section>
