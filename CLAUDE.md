@@ -24,6 +24,12 @@ resolves its car on the server, so a shared link carries that listing's own titl
 image. Both depend on `NEXT_PUBLIC_SITE_URL` being set — without it the sitemap and every
 `og:url`/canonical point at the fallback domain instead of the live one.
 
+**SEO pages**: `/zamena-auta` and `/zamena-auta/[slug]` (`lib/seo.ts`) are city and brand pages
+for searches like "zamena auta Beograd" or "zamena BMW", with hand-written Serbian copy per kind
+(locative/genitive forms live in the data). Only the listed slugs exist (`dynamicParams = false`).
+The home page carries WebSite/Organization JSON-LD; real listings carry `Car` JSON-LD with an
+`Offer` for the stated value, demo listings only a breadcrumb.
+
 Sign-in is asked for at the moment an action needs an identity, never as a wall. `useAuth()`
 exposes `requireAuth(reason)`: it returns true when the caller may proceed, otherwise it opens
 `AuthOverlay` with that reason and returns false. Garaža, Poruke and Profil render `SignedOutPage`
