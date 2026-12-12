@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 import { useAuth } from '@/hooks/use-auth';
-import { usePathname } from 'next/navigation';
+import { useAppPathname } from '@/hooks/use-app-pathname';
 import AuthOverlay from '@/components/AuthOverlay';
 import Footer from '@/components/Footer';
 import { DesktopFooter } from '@/components/DesktopFooter';
@@ -16,7 +16,7 @@ import PublicHeader from '@/components/PublicHeader';
  * see `requireAuth` in use-auth — not as a wall in front of the app.
  */
 export default function AppShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const { promptOpen, isLoggedIn, mounted: authReady, requireAuth } = useAuth();
   const isPublicLanding = pathname === '/' && !isLoggedIn;
   const isPublicSearch = pathname === '/search' && !isLoggedIn;

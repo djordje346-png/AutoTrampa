@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { useRouter } from 'next/navigation';
+import { useAppPathname } from '@/hooks/use-app-pathname';
 import { House as Home, Heart, Warehouse, MessageCircle, Plus, Flame, LayoutGrid, User } from 'lucide-react';
 import BrandLockup from '@/components/BrandLockup';
 import HeaderCarSelector from '@/components/HeaderCarSelector';
@@ -38,7 +39,7 @@ function Badge({ count, desktop = false }: { count: number; desktop?: boolean })
 }
 
 export default function Footer({ hideDesktopHeader = false }: { hideDesktopHeader?: boolean }) {
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const { unread: offerUnread, mounted: offersReady } = useOffers({ poll: true });
   const { totalUnread, unreadMatches, mounted: messagesReady } = useMessages({ poll: true });
   const { viewMode, setViewMode, hrefForView } = useFeedView();

@@ -1,14 +1,15 @@
 'use client';
 
 import { useCallback } from 'react';
-import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useAppPathname } from '@/hooks/use-app-pathname';
 
 export type FeedView = 'grid' | 'swipe';
 
 /** Both feed destinations share the same page, filters, car and pagination. */
 export function useFeedView() {
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = useAppPathname();
   const params = useSearchParams();
   const viewMode: FeedView = params.get('view') === 'swipe' ? 'swipe' : 'grid';
 
