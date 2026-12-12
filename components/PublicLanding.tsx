@@ -8,6 +8,7 @@ import { ArrowDownLeft, ArrowLeftRight, ArrowRight, ArrowUpRight, Check, Flame, 
 import type { BodyType, Car } from '@/types';
 import { DesktopFooter } from '@/components/DesktopFooter';
 import PublicHeader from '@/components/PublicHeader';
+import { cardCity } from '@/components/MarketplaceV13Card';
 import { useSearchPrefs, type SearchFilters } from '@/hooks/use-search-prefs';
 import { formatEuro } from '@/lib/cars';
 import styles from './PublicLanding.module.css';
@@ -106,7 +107,7 @@ function LandingCard({ car }: { car: Car }) {
       <span className={styles.cardBody}>
         <b className={styles.cardName}>{name}</b>
         <b className={styles.cardPrice}>{formatEuro(car.price)}</b>
-        <span className={styles.cardCity}><MapPin size={12} aria-hidden="true" /><span>{car.city || 'Srbija'}</span></span>
+        <span className={styles.cardCity}><MapPin size={12} aria-hidden="true" /><span>{cardCity(car.city) ?? 'Srbija'}</span></span>
       </span>
     </Link>
   );

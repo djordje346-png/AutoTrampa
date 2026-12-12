@@ -39,8 +39,15 @@ export function cardFacts(car: Car): string {
   ].filter(Boolean).join(' · ');
 }
 
+/** City for the card, or null when the listing left it empty or as a placeholder like "-". */
+export function cardCity(city: string | undefined | null) {
+  const value = city?.trim() ?? '';
+  return /^[A-Za-zÀ-žА-я]/.test(value) ? value : null;
+}
+
 export default function MarketplaceV13Card({ car, trade, onLike, liking = false, liked = false, onOffer, offerId, onMessage, messaging = false, photoActions, showQuickActions = false, favoriteModel = false }: Props) {
   const title = carTitle(car);
+  const city = cardCity(car.city);
   const hasOfferAction = Boolean(onOffer || offerId);
   const hasTopOverlay = Boolean(trade || onLike || photoActions);
 
@@ -67,7 +74,7 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
           )}
         </div>
         {trade && <TradeBadge trade={trade} variant="photo" className={`pointer-events-none absolute left-3 top-3 z-20 ${photoActions ? '!max-w-[calc(100%-112px)]' : '!max-w-[calc(100%-72px)]'}`} />}
-        {!car.ownerId && <span className="pointer-events-none absolute bottom-2.5 left-3 z-20 rounded-[4px] bg-black/55 px-1.5 py-0.5 text-[11px] font-semibold text-white">Demo</span>}
+        {!car.ownerId && <span className="pointer-events-none absolute bottom-2.5 left-3 z-20 rounded-[4px] bg-black/60 px-1.5 py-0.5 text-[12px] font-semibold text-white">Demo</span>}
       </div>
 
       <div className="relative flex min-w-0 flex-1 flex-col px-4 pb-4 pt-3.5 sm:px-[18px] sm:pb-[18px]">
@@ -79,10 +86,12 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
         <div className="mt-1.5 grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3">
           {/* Facts wrap instead of truncating: a long fuel + gearbox pair costs a line, never information. */}
           <p className="min-w-0 text-[13px] leading-snug text-app-secondary tabular-nums">{cardFacts(car)}</p>
-          <p className="flex max-w-[9.5rem] items-center justify-end gap-1 text-[13px] leading-snug text-app-muted">
-            <MapPin size={13} className="shrink-0" aria-hidden="true" />
-            <span className="truncate">{car.city || 'Nije navedeno'}</span>
-          </p>
+          {city && (
+            <p className="flex max-w-[9.5rem] items-center justify-end gap-1 text-[13px] leading-snug text-app-muted">
+              <MapPin size={13} className="shrink-0" aria-hidden="true" />
+              <span className="truncate">{city}</span>
+            </p>
+          )}
         </div>
         {favoriteModel && (
           <span className="mt-2.5 inline-flex w-fit items-center gap-1 rounded-[4px] bg-brand-500/15 px-1.5 py-1 text-[12px] font-semibold leading-none text-brand-text">
