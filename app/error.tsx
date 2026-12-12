@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import Link from 'next/link';
+import { reportClientError } from '@/lib/report-error';
 import { TriangleAlert, RotateCcw, House as Home } from 'lucide-react';
 
 export default function Error({
@@ -13,6 +14,7 @@ export default function Error({
 }) {
   useEffect(() => {
     console.error(error);
+    reportClientError(error, 'error-boundary', error.digest);
   }, [error]);
 
   return (

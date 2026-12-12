@@ -33,7 +33,8 @@ export default function ProfileClient() {
   const { logout, isLoggedIn, userId, mounted: authReady } = useAuth();
   const { cars, selectedCar, addCar, selectCar, canAddCar, limit: garageLimit, mounted } = useGarage();
   const { theme, toggleTheme } = useTheme();
-  const { user, profileReady } = useUser();
+  const { user, profileReady, setEmailNotifications } = useUser();
+  const [emailSaving, setEmailSaving] = useState(false);
   const { preferences, update: updatePreferences, toggleBodyPref, mounted: preferencesReady } = usePreferences();
   const [activeModal, setActiveModal] = useState<'faq' | null>(null);
   const [showAddForm, setShowAddForm] = useState(false);
@@ -65,6 +66,17 @@ export default function ProfileClient() {
       await savePreference({ phoneAfterMatch: !phoneAfterMatch });
     } finally {
       setPhonePrivacySaving(false);
+    }
+  }
+
+  async function toggleEmailNotifications() {
+    if (!profileReady || emailSaving) return;
+    setEmailSaving(true);
+    try {
+      const result = await setEmailNotifications(!user.emailNotifications);
+      if (!result.ok) toast.error(result.message || 'Podešavanje nije sačuvano. Pokušaj ponovo.');
+    } finally {
+      setEmailSaving(false);
     }
   }
 
@@ -417,6 +429,27 @@ export default function ProfileClient() {
               >
                 <span className={`absolute top-1 left-1 w-5 h-5 rounded-full bg-control-thumb shadow-sm transition-transform duration-200 ${
                   phoneAfterMatch ? 'translate-x-5' : 'translate-x-0'
+                }`} />
+              </button>
+            </div>
+            <div className="mt-4 flex items-center justify-between gap-3 border-t border-surface pt-4">
+              <div className="flex-1">
+                <p className="text-xs font-medium text-app-secondary">Obaveštenja na e-mail</p>
+                <p className="text-xs text-app-muted mt-0.5">Javljamo ti kad stigne ponuda, kad neko odgovori na tvoju ili kad dobiješ poruku. Za poruke najviše jedan e-mail na pola sata po razgovoru.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => void toggleEmailNotifications()}
+                disabled={!profileReady || emailSaving}
+                aria-busy={emailSaving}
+                aria-pressed={user.emailNotifications}
+                aria-label="Obaveštenja na e-mail"
+                className={`control-focus relative w-12 h-7 rounded-full flex-shrink-0 transition-colors duration-200 ${
+                  user.emailNotifications ? 'bg-control' : 'bg-elevated'
+                }`}
+              >
+                <span className={`absolute top-1 left-1 w-5 h-5 rounded-full bg-control-thumb shadow-sm transition-transform duration-200 ${
+                  user.emailNotifications ? 'translate-x-5' : 'translate-x-0'
                 }`} />
               </button>
             </div>

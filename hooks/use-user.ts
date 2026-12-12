@@ -18,11 +18,13 @@ export interface UserProfile {
   searchRadius: number;
   noTopUp: boolean;
   phoneAfterMatch: boolean;
+  /** E-mail when someone sends an offer, answers one, or writes a message. */
+  emailNotifications: boolean;
 }
 
 const EMPTY_USER: UserProfile = {
   id: '', name: '', email: '', city: '', phone: '', trades: 0, rating: 5, verified: false,
-  budget: null, searchRadius: 50, noTopUp: false, phoneAfterMatch: true,
+  budget: null, searchRadius: 50, noTopUp: false, phoneAfterMatch: true, emailNotifications: true,
 };
 
 /** In-memory only: profile and contact details must never leak between accounts. */
@@ -42,6 +44,12 @@ function profileFromAuth(user: NonNullable<ReturnType<typeof useAuth>['user']>):
   };
 }
 
+type ProfileRow = {
+  name: string | null; city: string | null; phone: string | null; rating: number | null; trade_count: number | null;
+  verified: boolean | null; budget: number | null; search_radius_km: number | null; no_top_up: boolean | null;
+  phone_after_match: boolean | null; email_notifications?: boolean | null;
+};
+
 /** Load each account profile once per browser session and share in-flight work. */
 function ensureProfileLoaded(
   activeUser: NonNullable<ReturnType<typeof useAuth>['user']>,
@@ -57,11 +65,11 @@ function ensureProfileLoaded(
 
   const request = (async () => {
     const supabase = getSupabase();
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('name,city,phone,rating,trade_count,verified,budget,search_radius_km,no_top_up,phone_after_match')
-      .eq('id', activeUser.id)
-      .maybeSingle();
+    const columns = 'name,city,phone,rating,trade_count,verified,budget,search_radius_km,no_top_up,phone_after_match';
+    const load = (select: string) => supabase.from('profiles').select(select).eq('id', activeUser.id).maybeSingle<ProfileRow>();
+    let { data, error } = await load(`${columns},email_notifications`);
+    // Until the e-mail notification migration is applied the column does not exist (42703).
+    if (error?.code === '42703') ({ data, error } = await load(columns));
     if (error) throw error;
 
     // The request may finish after sign-out or after another account becomes
@@ -81,6 +89,7 @@ function ensureProfileLoaded(
         searchRadius: Number(data.search_radius_km ?? 50),
         noTopUp: Boolean(data.no_top_up ?? false),
         phoneAfterMatch: data.phone_after_match !== false,
+        emailNotifications: data.email_notifications !== false,
       });
       return;
     }
@@ -280,6 +289,28 @@ export function useUser() {
     }
   }, []);
 
+  /** Turns the e-mail notifications on or off for the signed-in account. */
+  const setEmailNotifications = useCallback(async (enabled: boolean) => {
+    const current = userStore.get();
+    if (!current.id) return { ok: false as const, message: 'Profil još nije učitan. Pokušaj ponovo.' };
+    try {
+      const { data, error } = await getSupabase()
+        .from('profiles')
+        .update({ email_notifications: enabled })
+        .eq('id', current.id)
+        .select('id,email_notifications')
+        .single();
+      if (error || !data || data.email_notifications !== enabled) {
+        return { ok: false as const, message: error?.message || 'Baza nije potvrdila izmenu.' };
+      }
+      const latest = userStore.get();
+      if (latest.id === current.id) userStore.set({ ...latest, emailNotifications: enabled });
+      return { ok: true as const };
+    } catch (error) {
+      return { ok: false as const, message: error instanceof Error ? error.message : 'Izmena nije sačuvana.' };
+    }
+  }, []);
+
   const profileMatchesAccount = !authUser || user.id === authUser.id;
   const scopedUser = authUser
     ? profileMatchesAccount ? user : profileFromAuth(authUser)
@@ -288,6 +319,7 @@ export function useUser() {
     user: scopedUser,
     updateUser,
     updateProfilePreferences,
+    setEmailNotifications,
     mounted: storeReady && authReady,
     profileReady: profileReady && profileMatchesAccount,
     profileError: profileMatchesAccount ? profileError : '',

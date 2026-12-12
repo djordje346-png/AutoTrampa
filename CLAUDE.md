@@ -212,6 +212,24 @@ Triggers cap offers at 20 per sender per 24 h and messages at 60 per 10 min (`RA
 `listing_reports` is insert-only for users (one per user and car); the operator reads it in the
 Supabase dashboard.
 
+**Moderation** (`20261212200000_listing_moderation.sql`): `cars.status` can also be `hidden`. RLS
+hides such a listing from everyone but its owner (Garaža shows a notice), offers to and from it are
+closed, and owners cannot hide or un-hide. Three reports from different users hide a listing
+automatically; the operator hides or restores one by editing `cars.status` in the dashboard.
+
+**E-mail notifications** (`20261212210000_email_notifications.sql` + `app/api/notify/route.ts`):
+triggers on `trade_offers` (new offer, accepted, declined) and `messages` call `/api/notify` through
+`pg_net` with only `{ kind, id }`; the route loads the row with the service-role key, honours
+`profiles.email_notifications` (Profil → Privatnost), throttles message e-mails to one per
+conversation per 30 minutes (`email_notification_log`) and sends through Resend. URL and secret are
+Vault secrets `notify_url` / `notify_secret`; without them the triggers do nothing. Server env:
+`NOTIFY_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `RESEND_API_KEY`, optional `NOTIFY_FROM` — never
+`NEXT_PUBLIC_*`.
+
+**Monitoring**: `@vercel/analytics` and `@vercel/speed-insights` in `app/layout.tsx` (enable both in
+the Vercel project). Browser errors and error boundaries post to `/api/client-error`, which logs them
+as `[client-error]` in the Vercel runtime logs.
+
 `car_swap_preferences` and the `find_smart_swaps` RPC were created in the live project outside this
 folder; `20261208000000_car_swap_preferences_and_smart_swaps.sql` records them verbatim from the live
 schema (idempotent), so a database rebuilt from `supabase/migrations/` has them too. Any later change

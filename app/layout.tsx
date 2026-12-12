@@ -2,6 +2,9 @@ import './globals.css';
 import type { Metadata, Viewport } from 'next';
 import { Barlow, Barlow_Condensed } from 'next/font/google';
 import AppShell from '@/components/AppShell';
+import ErrorReporter from '@/components/ErrorReporter';
+import { Analytics } from '@vercel/analytics/next';
+import { SpeedInsights } from '@vercel/speed-insights/next';
 
 /**
  * Barlow takes its shapes from road signs and licence plates, which suits a
@@ -86,6 +89,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="min-h-screen bg-app font-sans text-app-primary antialiased">
         <AppShell>{children}</AppShell>
+        <ErrorReporter />
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
