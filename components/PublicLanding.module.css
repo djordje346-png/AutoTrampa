@@ -83,7 +83,7 @@
   background-size: 48px 48px;
   -webkit-mask-image: linear-gradient(180deg, #000, transparent 85%); mask-image: linear-gradient(180deg, #000, transparent 85%);
 }
-.heroInner { position: relative; display: grid; gap: 36px; padding-block: 40px 48px; }
+.heroInner { position: relative; display: grid; gap: 32px; padding-block: 40px 28px; }
 .landing .hero h1 { font-size: clamp(48px, 13vw, 92px); font-weight: 800; line-height: .92; letter-spacing: -.01em; color: #fff; }
 .hero h1 span { display: block; color: var(--orange); }
 .landing .heroSub { max-width: 40ch; margin-top: 18px; font-size: 18px; color: var(--on-navy); }
@@ -92,27 +92,42 @@
 .perks { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 28px 0 0; padding: 0; list-style: none; font-size: 15px; font-weight: 600; color: var(--on-navy); }
 .perks li { display: flex; align-items: center; gap: 8px; }
 .perks svg { box-sizing: content-box; padding: 3px; border-radius: 50%; background: rgb(245 138 56 / .16); color: var(--orange); }
-@media (min-width: 960px) { .heroInner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 56px; padding-block: 72px 80px; } }
+@media (min-width: 960px) { .heroInner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 56px; padding-block: 64px 32px; } }
 
-.slab {
-  position: relative; isolation: isolate; overflow: hidden; align-self: center; aspect-ratio: 5 / 4;
-  border-radius: var(--r-block); background: var(--orange-slab);
-  box-shadow: 0 40px 80px -40px rgb(0 0 0 / .7), inset 0 1px 0 rgb(255 255 255 / .35);
+/* Two cars on the lot: painted bay lines, each car with a windshield sign. */
+.lot {
+  position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-self: end;
+  border-top: 3px solid rgb(233 238 245 / .7);
 }
-.slab::before { content: ""; position: absolute; inset: auto -10% -38% -10%; z-index: -1; height: 70%; border-radius: 50%; background: rgb(11 22 40 / .12); }
-.ring { position: absolute; right: -60px; top: -60px; z-index: -1; width: 220px; height: 220px; border: 28px solid rgb(255 255 255 / .16); border-radius: 50%; }
-.ground { position: absolute; left: 6%; right: 6%; bottom: 17%; z-index: -1; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgb(11 22 40 / .35), transparent); }
-.slabCar { position: absolute; bottom: 20%; width: 56%; height: auto; filter: drop-shadow(0 18px 12px rgb(11 22 40 / .38)); }
-.carLeft { left: -4%; transform: scaleX(-1); animation: carInLeft .7s var(--ease) both; }
-.carRight { right: -4%; transform: scaleX(-1); animation: carInRight .7s var(--ease) both; }
-.slabMid { position: absolute; left: 50%; top: 22%; display: grid; justify-items: center; gap: 10px; transform: translateX(-50%); animation: popIn .45s .45s var(--ease) both; }
-.slabPlate { padding: 7px 11px; font-size: 20px; }
-.swapIcon { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: var(--navy); color: var(--orange); box-shadow: 0 8px 20px -6px rgb(11 22 40 / .6); }
-.slabLabels { position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; justify-content: space-between; }
-.slabLabels span { padding: 6px 12px; border-radius: 999px; background: rgb(11 22 40 / .88); color: #fff; font-size: 14px; font-weight: 700; }
-@keyframes carInLeft { from { opacity: 0; translate: -14% 0; } }
-@keyframes carInRight { from { opacity: 0; translate: 14% 0; } }
-@keyframes popIn { from { opacity: 0; scale: .6; } }
+.bay { position: relative; min-height: 140px; border-left: 3px solid rgb(233 238 245 / .7); }
+.bay:last-child { border-right: 3px solid rgb(233 238 245 / .7); }
+.carWrap { position: absolute; left: 3%; right: 3%; bottom: 12px; display: block; }
+.carWrap img { display: block; width: 100%; height: auto; filter: drop-shadow(0 14px 10px rgb(0 0 0 / .45)); }
+.carGolf { animation: carInLeft .9s var(--ease) .1s both; }
+.carVolvo { animation: carInRight .9s var(--ease) .25s both; }
+.sign {
+  position: absolute; display: grid; justify-items: start; gap: 3px; padding: 4px 6px 5px;
+  border-radius: 3px; background: #fff; box-shadow: 0 6px 14px -6px rgb(0 0 0 / .55);
+  transform: rotate(-3deg); transform-origin: 50% 0; animation: swing 1.1s var(--ease) 1s both;
+}
+.signHand { font-family: var(--font-marker), cursive; font-size: 14px; line-height: 1; color: var(--navy); }
+.sign .signPlate { gap: 3px; padding: 3px 5px; font-size: 11px; box-shadow: none; }
+.sign .signPlate svg { width: 11px; height: 11px; }
+.signGolf { left: 24%; top: 2%; width: max-content; max-width: 62%; }
+.signVolvo { left: 14%; top: -6%; }
+@media (min-width: 600px) {
+  .bay { min-height: 190px; }
+  .carWrap { bottom: 16px; }
+  .sign { padding: 8px 11px 9px; gap: 6px; }
+  .signHand { font-size: 21px; }
+  .sign .signPlate { gap: 5px; padding: 5px 8px; font-size: 15px; }
+  .sign .signPlate svg { width: 14px; height: 14px; }
+  .signGolf { left: 30%; top: 4%; max-width: 46%; }
+  .signVolvo { left: 34%; top: 3%; }
+}
+@keyframes carInLeft { from { opacity: 0; translate: -48px 0; } }
+@keyframes carInRight { from { opacity: 0; translate: 48px 0; } }
+@keyframes swing { from { opacity: 0; transform: rotate(-12deg); } 60% { transform: rotate(1deg); } }
 
 /* ---------- Doplata plates ---------- */
 .plates { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px; }
