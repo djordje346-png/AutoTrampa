@@ -93,7 +93,7 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
 
         <section className={styles.hero} aria-labelledby="landing-title">
           <div className={`app-container ${styles.heroInner}`}>
-            <div>
+            <div className={styles.heroCopy}>
               <h1 id="landing-title">Zameni auto.<span>Bez prodaje.</span></h1>
               <p className={styles.heroSub}>Ponudi svoj auto u zamenu, vidi doplatu za svaki oglas i dogovori se direktno sa vlasnikom.</p>
               <div className={styles.heroActions}>
@@ -109,32 +109,23 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
               </ul>
             </div>
 
-            {/* Three cars in a row, each with a sign behind the windshield. */}
-            <div className={styles.lot} role="img" aria-label="Tri auta za zamenu: Volkswagen Golf sa tablom „Menjam za karavan“, SUV sa tablom „Menjam za limuzinu“ i Volvo sa tablom „Menjam, dobijaš 2.500 €“">
-              <div className={`${styles.bay} ${styles.bayGolf}`}>
+            {/* Your car and the one you want, side by side; one sign says what the swap pays. */}
+            <div className={styles.lot} role="img" aria-label="Tvoj auto, Volkswagen Golf, pored Volva sa tablom: menjam, dobijaš 2.500 € doplate">
+              <div className={styles.bay}>
                 <span className={`${styles.carWrap} ${styles.carGolf}`}>
                   <img src="/images/landing/swap-golf.webp" alt="" width={645} height={328} />
-                  <span className={`${styles.sign} ${styles.signGolf}`} aria-hidden="true">
-                    <span className={styles.signHand}>Menjam za karavan</span>
-                  </span>
                 </span>
+                <span className={styles.carLabel} aria-hidden="true">Tvoj auto</span>
               </div>
-              <div className={`${styles.bay} ${styles.baySuv}`}>
-                <span className={`${styles.carWrap} ${styles.carSuv}`}>
-                  <img src="/images/body/suv.webp" alt="" width={560} height={246} />
-                  <span className={`${styles.sign} ${styles.signSuv}`} aria-hidden="true">
-                    <span className={styles.signHand}>Menjam za limuzinu</span>
-                  </span>
-                </span>
-              </div>
-              <div className={`${styles.bay} ${styles.bayVolvo}`}>
+              <div className={styles.bay}>
                 <span className={`${styles.carWrap} ${styles.carVolvo}`}>
                   <img src="/images/landing/swap-volvo.webp" alt="" width={760} height={396} />
-                  <span className={`${styles.sign} ${styles.signVolvo}`} aria-hidden="true">
+                  <span className={styles.sign} aria-hidden="true">
                     <span className={styles.signHand}>Menjam</span>
                     <span className={`${styles.plate} ${styles.receive} ${styles.signPlate}`}><ArrowDownLeft size={14} strokeWidth={3} />Dobijaš 2.500 €</span>
                   </span>
                 </span>
+                <span className={styles.carLabel} aria-hidden="true">Auto koji želiš</span>
               </div>
             </div>
           </div>
