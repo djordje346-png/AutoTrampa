@@ -8,7 +8,7 @@
   --surface-border: 215.29 34.69% 90.39%;
   --surface-card-gradient: none;
   --brand-text: 20.14 76.84% 37.25%;
-  --ring: 25 90% 59%;
+  --ring: 20.14 76.84% 37.25%;
   --text-primary: 217.24 56.86% 10%;
   --text-secondary: 213 19.61% 40%;
   --text-muted: 213 16.95% 46.27%;
@@ -40,7 +40,11 @@
 }
 .landing h1, .landing h2, .landing h3, .landing p { margin: 0; }
 .landing h1, .landing h2, .landing h3 { font-family: var(--font-display), sans-serif; color: var(--ink); text-wrap: balance; }
-.landing :where(a, button):focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+.landing :where(a, button):focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 3px; }
+.landing p { text-wrap: pretty; }
+/* Focus ring per surface: brand orange on navy, navy on the orange band, burnt orange on light. */
+.landing > :first-child, .hero, .tileSwipe, .stickyCta { --ring: 25 90% 59%; }
+.cta, .tileOrange { --ring: 217.24 56.86% 10%; }
 .landing button { -webkit-tap-highlight-color: transparent; }
 
 .btn {
@@ -58,7 +62,8 @@
 .btnGhost:hover { box-shadow: inset 0 0 0 2px #fff; }
 .btnNavy { background: var(--navy); color: #fff; }
 .btnNavy:hover { background: var(--navy-2); }
-.link { font-weight: 700; color: var(--orange-text); text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
+.link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--orange-text); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; white-space: nowrap; }
+.link:hover { text-decoration-thickness: 2.5px; }
 .muted { margin-top: 24px; color: var(--muted); }
 
 .section { padding-block: 56px; scroll-margin-top: 80px; }
@@ -67,7 +72,7 @@
 @media (min-width: 900px) { .section { padding-block: 72px; } .noTop { padding-top: 0; } .noBottom { padding-bottom: 0; } }
 .h2 { font-size: clamp(30px, 6.5vw, 40px); font-weight: 800; line-height: 1.05; letter-spacing: -.005em; }
 .landing .lead { max-width: 54ch; margin-top: 16px; font-size: 18px; line-height: 1.6; color: var(--ink2); }
-.head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 
 /* ---------- Hero ---------- */
 .hero {
@@ -155,7 +160,7 @@
 .bodyTile::after { content: ""; position: absolute; left: 30%; right: 30%; bottom: 2px; height: 3px; border-radius: 3px; background: var(--orange); transform: scaleX(0); transition: transform .2s var(--ease); }
 .bodyTile:hover { color: var(--orange-text); }
 .bodyTile:hover img { transform: translateY(-4px); }
-.bodyTile:hover::after { transform: scaleX(1); }
+.bodyTile:hover::after, .bodyTile:focus-visible::after { transform: scaleX(1); }
 .bodyTile:active img { transform: scale(.97); }
 @media (min-width: 640px) { .bodies { margin-inline: -24px; padding-inline: 24px; } }
 @media (min-width: 900px) {
@@ -337,7 +342,7 @@
   background: var(--navy); box-shadow: 0 -10px 24px -12px rgb(0 0 0 / .5); animation: stickyIn .25s var(--ease) both;
 }
 .stickyCta .btn { width: 100%; min-height: 48px; font-size: 16px; }
-.stickyCta :focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+.stickyCta :focus-visible { outline-color: var(--orange); }
 @keyframes stickyIn { from { transform: translateY(100%); } }
 @media (min-width: 960px) { .stickyCta { display: none; } }
 @media (prefers-reduced-motion: reduce) { .stickyCta { animation: none; } }

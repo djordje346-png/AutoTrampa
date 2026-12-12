@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Search, MapPin, Gauge, Fuel, SlidersHorizontal, X, ArrowRight, HeartHandshake, ArrowLeftRight, TrendingUp } from 'lucide-react';
+import { Search, MapPin, Gauge, Fuel, SlidersHorizontal, X, ArrowRight, HeartHandshake, ArrowLeftRight, TrendingUp, ArrowUp, ArrowDown } from 'lucide-react';
 import { toast } from 'sonner';
 import { carTitle, formatEuro, formatKm } from '@/lib/cars';
 import { getTradeLabel } from '@/lib/trade';
@@ -131,7 +131,8 @@ export default function SearchClient() {
           {isLoggedIn && (
             <button
               onClick={() => setFiltersOpen(true)}
-              className="flex-shrink-0 flex items-center gap-1.5 rounded-full border border-surface bg-elevated px-3 py-1.5 text-xs font-semibold text-app-secondary transition-colors hover:border-brand-500/40 dark:border-surface lg:hidden"
+              type="button"
+              className="flex min-h-[36px] flex-shrink-0 items-center gap-1.5 rounded-full border border-surface bg-elevated px-3 text-[13px] font-semibold text-app-secondary transition-colors hover:border-brand-500/40 dark:border-surface lg:hidden"
             >
               <SlidersHorizontal size={12} />
               Filteri
@@ -146,28 +147,38 @@ export default function SearchClient() {
           <span className="flex-shrink-0 text-[13px] font-semibold text-app-muted">Sortiraj</span>
           {([
             ...(showTrade ? [{ key: 'trade', label: 'Najbolja zamena' }] as const : []),
-            { key: 'price-asc', label: 'Cena ↑' },
-            { key: 'price-desc', label: 'Cena ↓' },
+            { key: 'price-asc', label: 'Cena', dir: 'up' },
+            { key: 'price-desc', label: 'Cena', dir: 'down' },
             { key: 'year-desc', label: 'Najnovije' },
-          ] as const).map(({ key, label }) => (
+          ] as const).map((option) => {
+            const { key, label } = option;
+            const dir = 'dir' in option ? option.dir : null;
+            const active = filters.sortBy === key || (filters.sortBy === 'trade' && !showTrade && key === 'price-asc');
+            return (
             <button
               key={key}
+              type="button"
+              aria-pressed={active}
+              aria-label={dir ? `Cena, ${dir === 'up' ? 'od najniže' : 'od najviše'}` : undefined}
               onClick={() => updateFilters({ sortBy: key })}
-              className={`control-focus flex-shrink-0 whitespace-nowrap text-[11px] font-semibold px-2 py-1 rounded-lg transition-all ${
-                (filters.sortBy === key || (filters.sortBy === 'trade' && !showTrade && key === 'price-asc'))
+              className={`control-focus inline-flex min-h-[36px] flex-shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-3 text-[13px] font-semibold transition-colors ${
+                active
                   ? 'bg-control text-control-foreground hover:bg-control-hover'
-                  : 'text-app-muted hover:text-app-secondary dark:text-app-secondary'
+                  : 'text-app-secondary hover:bg-hover-surface hover:text-app-primary'
               }`}
             >
               {label}
+              {dir === 'up' && <ArrowUp size={14} strokeWidth={2.4} aria-hidden="true" />}
+              {dir === 'down' && <ArrowDown size={14} strokeWidth={2.4} aria-hidden="true" />}
             </button>
-          ))}
+            );
+          })}
         </div>
         </div>
       </header>
 
       <div className="app-container pt-4 pb-2 flex items-center justify-between">
-        <p className="text-xs text-app-muted">
+        <p className="text-[13px] text-app-muted tabular-nums" aria-live="polite">
           {results.length === 0 ? 'Nema rezultata' : `${results.length} rezultata`}
         </p>
         {hasFilters && (
