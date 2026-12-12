@@ -21,7 +21,7 @@ export default function PublicHeader({ onAddCar, onSignIn, onRegister, landing =
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const mobileMenuRef = useRef<HTMLElement>(null);
   const howHref = pathname === '/' ? '#kako-funkcionise' : '/#kako-funkcionise';
-  const whyHref = pathname === '/' ? '#smart-match' : '/#smart-match';
+  const whyHref = pathname === '/' ? '#zasto-autotrampa' : '/#zasto-autotrampa';
   const isSearch = pathname === '/search' || pathname.startsWith('/car/');
 
   useEffect(() => {
@@ -94,14 +94,19 @@ export default function PublicHeader({ onAddCar, onSignIn, onRegister, landing =
       </div>
 
       {menuOpen && (
-        <nav ref={mobileMenuRef} id="public-mobile-menu" aria-label="Mobilni meni" className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-b border-brand-dark bg-brand-dark p-4 lg:hidden">
-          <div className="mx-auto flex max-w-7xl flex-col gap-1">
-            <a href={howHref} aria-current={!isSearch && activeSection === 'how' ? 'location' : undefined} onClick={() => { setActiveSection('how'); closeMenu(); }} className="carbon-nav-link">Kako funkcioniše</a>
-            <Link href="/search" aria-current={isSearch ? 'page' : undefined} onClick={closeMenu} className="carbon-nav-link">Oglasi</Link>
-            {!landing && <a href={whyHref} aria-current={!isSearch && activeSection === 'why' ? 'location' : undefined} onClick={() => { setActiveSection('why'); closeMenu(); }} className="carbon-nav-link">Zašto AutoTrampa</a>}
-            <button type="button" onClick={() => { closeMenu(); (landing ? onAddCar : onRegister)(); }} className="carbon-header-cta mt-3 w-full">{landing ? 'Dodaj svoj auto' : 'Registruj se'}</button>
-          </div>
-        </nav>
+        <>
+          {/* Dims the page behind the open menu; a tap on it closes the menu. */}
+          <div aria-hidden="true" onClick={closeMenu} className="fixed inset-x-0 bottom-0 top-16 -z-10 bg-black/50 lg:hidden" />
+          <nav ref={mobileMenuRef} id="public-mobile-menu" aria-label="Mobilni meni" className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-b border-brand-dark bg-brand-dark px-4 pb-5 pt-2 lg:hidden">
+            <div className="mx-auto flex max-w-7xl flex-col">
+              <a href={howHref} aria-current={!isSearch && activeSection === 'how' ? 'location' : undefined} onClick={() => { setActiveSection('how'); closeMenu(); }} className="carbon-nav-link carbon-menu-link">Kako funkcioniše</a>
+              <Link href="/search" aria-current={isSearch ? 'page' : undefined} onClick={closeMenu} className="carbon-nav-link carbon-menu-link">Oglasi</Link>
+              {!landing && <a href={whyHref} aria-current={!isSearch && activeSection === 'why' ? 'location' : undefined} onClick={() => { setActiveSection('why'); closeMenu(); }} className="carbon-nav-link carbon-menu-link">Zašto AutoTrampa</a>}
+              <Link href="/safety" aria-current={pathname === '/safety' ? 'page' : undefined} onClick={closeMenu} className="carbon-nav-link carbon-menu-link">Bezbedna zamena</Link>
+              <button type="button" onClick={() => { closeMenu(); (landing ? onAddCar : onRegister)(); }} className="carbon-header-cta mt-4 w-full">{landing ? 'Dodaj svoj auto' : 'Registruj se'}</button>
+            </div>
+          </nav>
+        </>
       )}
     </header>
   );

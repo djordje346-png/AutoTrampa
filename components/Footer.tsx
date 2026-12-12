@@ -32,7 +32,7 @@ const MOBILE_NAV_ITEMS = [
 function Badge({ count, desktop = false }: { count: number; desktop?: boolean }) {
   if (count <= 0) return null;
   return (
-    <span aria-hidden="true" className={desktop ? 'ml-0.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-white/10 px-1 text-[10px] font-semibold leading-none text-brand-dark-primary tabular-nums' : 'absolute -right-1 top-0 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand-500 px-1 text-[9px] font-bold leading-none text-on-accent ring-2 ring-[hsl(var(--surface-brand-dark))]'}>
+    <span aria-hidden="true" className={desktop ? 'ml-0.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-white/10 px-1 text-[10px] font-semibold leading-none text-brand-dark-primary tabular-nums' : 'absolute -right-1 top-0 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand-500 px-1 text-[10px] font-bold leading-none text-on-accent ring-2 ring-[hsl(var(--surface-brand-dark))]'}>
       {count > 9 ? '9+' : count}
     </span>
   );
@@ -77,7 +77,7 @@ export default function Footer({ hideDesktopHeader = false }: { hideDesktopHeade
   return (
     <>
       <header className={`carbon-header app-account-header fixed inset-x-0 top-0 z-50 ${isLoggedIn ? '' : 'hidden lg:block'} ${hideDesktopHeader ? 'lg:hidden' : ''}`}>
-        <div className="app-container flex h-16 items-center justify-between gap-2 lg:grid lg:h-[79px] lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-5">
+        <div className="app-container flex h-16 items-center justify-between gap-2 lg:grid lg:h-[71px] lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-5">
           <Link href="/" aria-label="AutoTrampa — početna" className="carbon-brand app-account-brand"><BrandLockup header /></Link>
           <nav aria-label="Glavna navigacija" className="hidden h-full min-w-0 items-center justify-center gap-1 lg:flex xl:gap-2">
             {DESKTOP_NAV_ITEMS.map(({ href, label, icon: Icon }) => {
@@ -91,15 +91,15 @@ export default function Footer({ hideDesktopHeader = false }: { hideDesktopHeade
             })}
           </nav>
           <div className="flex shrink-0 items-center gap-2 lg:gap-3">
-            <Link href="/?intent=add-car" aria-label="Dodaj oglas" className="hidden h-9 w-9 items-center justify-center gap-1.5 rounded-lg bg-brand-500 font-semibold text-on-accent hover:bg-brand-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 lg:inline-flex lg:h-10 lg:w-auto lg:px-3.5 lg:text-xs">
-              <Plus size={19} aria-hidden="true" /><span className="hidden lg:inline">Dodaj oglas</span>
+            <Link href="/?intent=add-car" className="carbon-header-cta !hidden gap-1.5 lg:!inline-flex">
+              <Plus size={18} strokeWidth={2.4} aria-hidden="true" /><span>Dodaj oglas</span>
             </Link>
             {isLoggedIn ? <>
               <HeaderCarSelector cars={cars} selectedCar={selectedCar} ready={garageReady} canAddCar={canAddCar} selectCar={selectCar} onAddCar={addVehicle} onEditCar={editVehicle} />
               <div className="hidden lg:block lg:border-l lg:border-white/10 lg:pl-3">
                 <Link href="/profile" aria-label="Moj profil" aria-current={pathname === '/profile' ? 'page' : undefined} className="app-header-icon !h-11 !w-11 gap-2 lg:!h-9 lg:!w-auto lg:px-1">
                   <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/10 text-[10px] font-bold text-brand-dark-primary">{initials}</span>
-                  <span className="hidden max-w-[110px] truncate text-xs text-brand-dark-primary xl:inline">{name}</span>
+                  <span className="hidden max-w-[110px] truncate text-sm text-brand-dark-primary xl:inline">{name}</span>
                 </Link>
               </div>
             </> : <button className="carbon-nav-link" onClick={() => requireAuth('Prijavi se na AutoTrampu')}>Prijavi se</button>}
@@ -138,7 +138,7 @@ export default function Footer({ hideDesktopHeader = false }: { hideDesktopHeade
                   <Icon size={22} strokeWidth={active ? 2.5 : 1.8} className={`transition-transform duration-200 ${active ? 'scale-110' : ''}`} />
                   <Badge count={count} />
                 </span>
-                <span className={`text-[10px] font-medium tracking-tight ${active ? 'text-brand-500' : ''}`}>
+                <span className={`text-[11px] font-medium tracking-tight ${active ? 'text-brand-500' : ''}`}>
                   {label}
                 </span>
                 {active && <span className="absolute -top-0.5 h-1 w-1 rounded-full bg-brand-500" />}

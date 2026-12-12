@@ -457,7 +457,7 @@
   .app-header-link {
     position: relative; display: inline-flex; height: 100%; align-items: center;
     justify-content: center; gap: 7px; padding: 0 10px; white-space: nowrap;
-    font-size: 13px; font-weight: 500; color: hsl(var(--text-brand-dark-secondary));
+    font-size: 15px; font-weight: 500; color: hsl(var(--text-brand-dark-secondary));
     transition: color 160ms ease;
   }
   .app-header-link:hover { color: hsl(var(--text-brand-dark-primary)); }
@@ -476,7 +476,9 @@
   .app-header-menu { z-index: 60; border-color: hsl(var(--surface-border)); background: hsl(var(--surface-card)); color: hsl(var(--text-primary)); }
   .app-header-menu [role=menuitem]:focus { background: hsl(var(--surface-hover)); color: hsl(var(--text-primary)); }
   .app-navigation-shell .app-page-header { top: 64px; }
-  @media (min-width: 1024px) { .app-navigation-shell .app-page-header { top: 80px; } }
+  /* Signed out, phones have no account header above the page header. */
+  @media (max-width: 1023px) { .app-navigation-signed-out .app-page-header { top: 0; } }
+  @media (min-width: 1024px) { .app-navigation-shell .app-page-header { top: 72px; } }
 
   /* Shared public/application header language using the Navy / Orange tokens. */
   .carbon-header {
@@ -539,6 +541,7 @@
     .carbon-nav-link, .carbon-header-cta { transition: none; }
   }
   .public-search-content .app-page-header { top: 4rem; }
+  @media (min-width: 1024px) { .public-search-content .app-page-header { top: 72px; } }
   .app-container {
     width: 100%;
     max-width: 80rem; /* 1280px = max-w-7xl */
@@ -771,10 +774,19 @@ button, a {
 }
 @media (max-width: 1023px) {
   .carbon-header .carbon-nav-link {
-    height: 40px;
+    height: 44px;
   }
+  .carbon-header .carbon-menu-link {
+    justify-content: flex-start;
+    height: 48px;
+    padding-inline: 12px;
+    font-size: 17px;
+  }
+  .carbon-header .carbon-menu-link + .carbon-menu-link { border-top: 1px solid hsl(var(--text-brand-dark-primary) / 0.06); border-radius: 0; }
+  .carbon-header .carbon-menu-link[aria-current] { border-radius: 12px; }
   .carbon-header #public-mobile-menu .carbon-header-cta {
-    min-height: 44px;
+    min-height: 48px;
+    font-size: 16px;
     width: 100%;
   }
 }
