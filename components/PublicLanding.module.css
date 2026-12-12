@@ -98,6 +98,12 @@
 @media (max-width: 430px) { .heroActions .btn { flex: 1 1 0; gap: 6px; padding: 0 12px; font-size: 16px; } }
 .perks { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 20px 0 0; padding: 0; list-style: none; font-size: 14px; font-weight: 600; color: var(--on-navy); }
 .perks li { display: flex; align-items: center; gap: 8px; }
+/* Phones: the three perks share one row; text and gaps scale with the screen width. */
+@media (max-width: 599px) {
+  .perks { flex-wrap: nowrap; justify-content: space-between; gap: 8px; font-size: clamp(11.5px, 3.45vw, 14px); white-space: nowrap; }
+  .perks li { gap: 5px; }
+  .perks svg { width: 12px; height: 12px; padding: 2.5px; }
+}
 .perks svg { box-sizing: content-box; padding: 3px; border-radius: 50%; background: rgb(245 138 56 / .16); color: var(--orange); }
 @media (min-width: 960px) {
   .heroInner { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; gap: 32px; padding-block: 44px 36px; }
