@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Caveat_Brush } from 'next/font/google';
-import { ArrowDownLeft, ArrowLeftRight, ArrowRight, ArrowUpRight, Check, Flame, Heart, LayoutGrid, MapPin, MessageCircle, X } from 'lucide-react';
+import { ArrowDownLeft, ArrowLeftRight, ArrowRight, ArrowUpRight, Check, Flame, ChevronRight, Heart, LayoutGrid, MapPin, MessageCircle, SlidersHorizontal, X } from 'lucide-react';
 import type { BodyType, Car } from '@/types';
 import { DesktopFooter } from '@/components/DesktopFooter';
 import PublicHeader from '@/components/PublicHeader';
@@ -48,6 +48,43 @@ function DoplataPlates() {
       <span className={`${styles.plate} ${styles.pay}`}><ArrowUpRight size={16} strokeWidth={2.8} aria-hidden="true" />Doplata 1.200 €</span>
       <span className={`${styles.plate} ${styles.even}`}><ArrowLeftRight size={16} strokeWidth={2.6} aria-hidden="true" />Ravna zamena</span>
     </span>
+  );
+}
+
+/** A phone showing the app's real swipe screen, mid-swipe to the right. Illustrative data. */
+function SwipePhone() {
+  return (
+    <div className={styles.phone} role="img" aria-label="Telefon sa otvorenim Svajp režimom: Mazda 6 sa oznakom Doplata tebi 800 €, dugmad Preskoči i Sviđa mi se">
+      <div className={styles.phoneScreen} aria-hidden="true">
+        <div className={styles.phoneStatus}><span>9:41</span><span className={styles.phoneIsland} /><span className={styles.phoneBars}><i /><i /><i /></span></div>
+        <div className={styles.phoneHeader}>
+          <span className={styles.phoneTitle}><Flame size={11} />Svajp</span>
+          <span className={styles.phoneFilters}><SlidersHorizontal size={9} />Filteri</span>
+        </div>
+        <div className={styles.phoneProgress}><i /></div>
+        <div className={styles.phoneDeck}>
+          <div className={styles.phoneNext}><img src="/images/demo/volvo-v60.webp" alt="" loading="lazy" /></div>
+          <div className={styles.phoneCard}>
+            <div className={styles.phonePhoto}>
+              <img src="/images/demo/mazda-6.webp" alt="" loading="lazy" />
+              <span className={styles.phoneBadge}><ArrowDownLeft size={9} strokeWidth={3} />Doplata tebi 800 €</span>
+              <span className={styles.phoneLike}>LIKE</span>
+            </div>
+            <div className={styles.phoneBody}>
+              <b>Mazda 6</b>
+              <span className={styles.phoneSub}>Karavan · Dizel</span>
+              <span className={styles.phoneFacts}><span>2014</span><span>205.500 km</span><span>Manuelni</span><span>Novi Sad</span></span>
+              <span className={styles.phonePrice}><strong>9.700 €</strong><em>Pogledaj oglas<ChevronRight size={8} /></em></span>
+            </div>
+          </div>
+        </div>
+        <div className={styles.phoneActions}>
+          <span className={styles.phoneSkip}><X size={16} strokeWidth={3} /></span>
+          <span className={styles.phoneCount}>3 / 24</span>
+          <span className={styles.phoneHeart}><Heart size={16} strokeWidth={3} /></span>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -154,14 +191,7 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
                 <span className={styles.tileIcon} aria-hidden="true"><Flame size={22} /></span>
                 <h3>Svajp</h3>
                 <p>Automobili jedan po jedan. Desno ako ti se sviđa, levo ako ne. Najbolje kombinacije za tvoj auto dolaze prve.</p>
-                <div className={styles.stack} aria-hidden="true">
-                  <div className={`${styles.stackCard} ${styles.stackBack}`}><img src="/images/demo/volvo-v60.webp" alt="" loading="lazy" /><b>Volvo V60</b></div>
-                  <div className={`${styles.stackCard} ${styles.stackFront}`}><img src="/images/demo/mazda-6.webp" alt="" loading="lazy" /><b>Mazda 6 · 10.000 €</b><span className={styles.stamp}>LIKE</span></div>
-                </div>
-                <div className={styles.swipeControls} aria-hidden="true">
-                  <span className={styles.skip}><X size={22} strokeWidth={3} /></span>
-                  <span className={styles.like}><Heart size={22} strokeWidth={3} /></span>
-                </div>
+                <SwipePhone />
               </article>
               <article className={`${styles.tile} ${styles.tileLight}`}>
                 <span className={styles.tileIcon} aria-hidden="true"><ArrowLeftRight size={22} /></span>
