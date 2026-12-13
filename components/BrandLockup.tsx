@@ -9,16 +9,16 @@ type BrandLockupProps = {
 /** Approved vector logo shared by the headers, footers and sign-in screen. */
 export default function BrandLockup({ header = false, variant = 'dark' }: BrandLockupProps) {
   const size = header
-    ? 'h-[34px] w-[122px] min-[375px]:h-[38px] min-[375px]:w-[138px] sm:h-[44px] sm:w-[159px] lg:h-[48px] lg:w-[173px]'
-    : 'h-[52px] w-[219px]';
+    ? 'h-[28px] w-[137px] min-[375px]:h-[31px] min-[375px]:w-[152px] sm:h-[34px] sm:w-[166px] lg:h-[38px] lg:w-[186px]'
+    : 'h-[45px] w-[220px]';
 
   function logo(surface: 'dark' | 'light', visibility = '') {
     return (
       <Image
         src={`/brand/autotrampa-${surface}.svg`}
         alt="AutoTrampa.rs"
-        width={1425}
-        height={395}
+        width={1316}
+        height={269}
         priority={header}
         unoptimized
         draggable={false}
