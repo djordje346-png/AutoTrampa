@@ -1,5 +1,6 @@
 'use client';
 
+import { LEGAL } from '@/lib/legal';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
@@ -227,6 +228,11 @@ export default function GarageClient() {
                     {images.length} slika
                   </span>
                 )}
+                {car.status === 'hidden' && (
+                  <span className="absolute bottom-3 left-3 rounded-full bg-black/70 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
+                    Sakriven
+                  </span>
+                )}
                 {car.status === 'traded' && (
                   <span className="absolute bottom-3 left-3 rounded-full bg-black/70 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
                     Zamenjen
@@ -298,6 +304,11 @@ export default function GarageClient() {
                     <Settings2 size={15} /> Preferencije za ovaj auto
                   </button>
 
+                  {car.status === 'hidden' ? (
+                    <p className="mt-2 rounded-xl border border-surface bg-elevated px-4 py-3 text-xs leading-relaxed text-app-secondary">
+                      Oglas je privremeno sakriven jer ga je prijavilo više korisnika. Drugi ga ne vide dok ga ne pregledamo. Za pitanja piši na {LEGAL.email}.
+                    </p>
+                  ) : (
                   <button
                     type="button"
                     disabled={statusBusyId === car.id}
@@ -307,6 +318,7 @@ export default function GarageClient() {
                     <Repeat size={15} />
                     {car.status === 'traded' ? 'Vrati oglas među aktivne' : 'Označi kao zamenjen'}
                   </button>
+                  )}
 
                   {!isSelected && (
                     <button
