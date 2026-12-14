@@ -3,7 +3,7 @@
 import { HeartHandshake } from 'lucide-react';
 import { getTradeLabel } from '@/lib/trade';
 import { DesktopFeedSidebar } from '@/components/DesktopFeedSidebar';
-import { MobilePreferences } from '@/components/MobilePreferences';
+import { openPreferences } from '@/components/MobilePreferences';
 import MarketplaceV13Card from '@/components/MarketplaceV13Card';
 import ListingPagination from '@/components/ListingPagination';
 import { LISTINGS_PER_PAGE } from '@/hooks/use-listing-pagination';
@@ -37,29 +37,39 @@ export function FeedGrid({ feed }: { feed: FeedState }) {
             )}
 
             <div className="min-w-0 flex-1">
-              <div className="mb-3 min-w-0">
-                <div className="flex min-w-0 items-start justify-between gap-3">
-                  <div className="min-w-0 flex-1">
-                    <h1 className="text-base font-bold leading-snug text-app-primary dark:text-app-primary sm:text-lg">
-                      {activeCarName ? `Zamene za ${activeCarName}` : 'Istraži automobile'}
-                    </h1>
-                  </div>
-                  {/* Preferences belong to the car named in the title. */}
-                  {selectedCar && <span className="-mr-2 -mt-1 shrink-0 desktop:hidden"><MobilePreferences key={selectedCar.id} hasGarageCar compactTrigger /></span>}
-
-                </div>
-                <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-app-muted">
-                  <span>{marketplaceReady
-                    ? `Pronađeno ${filteredCars.length} ${filteredCars.length === 1 ? 'oglas' : 'oglasa'}${outsidePreferenceCars.length > 0 ? ` · još ${outsidePreferenceCars.length} van preferencija` : ''}`
-                    : 'Oglasi se učitavaju…'}</span>
-                  {selectedCar && (
-                    <>
-                      <span className="hidden text-app-muted/60 sm:inline" aria-hidden="true">·</span>
-                      <span className="basis-full sm:basis-auto">Prikazane doplate su procenjene prema vrednosti tvog vozila.</span>
-                    </>
-                  )}
-                </div>
+              {/* Desktop keeps the title and count; on phones the chip row above
+                  already names the car's terms, so the grid starts right away. */}
+              <div className="mb-3 hidden min-w-0 desktop:block">
+                <h1 className="text-lg font-bold leading-snug text-app-primary">
+                  {activeCarName ? `Zamene za ${activeCarName}` : 'Istraži automobile'}
+                </h1>
+                <p className="mt-1 text-xs text-app-muted">
+                  {[
+                    !marketplaceReady
+                      ? 'Oglasi se učitavaju…'
+                      : filteredCars.length > 0
+                        ? `${filteredCars.length} ${filteredCars.length === 1 ? 'oglas' : 'oglasa'} po tvojim uslovima${outsidePreferenceCars.length > 0 ? ` · još ${outsidePreferenceCars.length} van njih` : ''}`
+                        : null,
+                    selectedCar ? 'Doplate su procenjene prema vrednosti tvog vozila.' : null,
+                  ].filter(Boolean).join(' · ')}
+                </p>
               </div>
+              <h1 className="sr-only desktop:hidden">{activeCarName ? `Zamene za ${activeCarName}` : 'Istraži automobile'}</h1>
+
+              {/* Nothing matches: one plain line with the fix, instead of a count of
+                  zero followed by a list. The in-grid divider is skipped then. */}
+              {marketplaceReady && filteredCars.length === 0 && displayCars.length > 0 && (alternativesStartIndex === 0 || outsideStartIndex === 0) && (
+                <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-surface bg-card-surface px-4 py-3" role="status">
+                  <p className="min-w-0 text-[13px] leading-5 text-app-primary">
+                    {alternativesStartIndex === 0
+                      ? <><strong className="font-semibold">Nema oglasa po izabranim filterima.</strong> <span className="text-app-secondary">Ovo su najsličniji.</span></>
+                      : <><strong className="font-semibold">Nijedan oglas nije u tvojim uslovima zamene.</strong> <span className="text-app-secondary">Ovo su najbliži.</span></>}
+                  </p>
+                  {alternativesStartIndex === 0
+                    ? <button type="button" onClick={() => { resetFilters(); setSwipeIndex(0); }} className="control-focus min-h-10 shrink-0 rounded-lg px-3 text-[13px] font-semibold text-brand-text hover:bg-brand-500/10">Poništi filtere</button>
+                    : <button type="button" onClick={openPreferences} className="control-focus min-h-10 shrink-0 rounded-lg px-3 text-[13px] font-semibold text-brand-text hover:bg-brand-500/10">Promeni uslove</button>}
+                </div>
+              )}
 
               {marketplaceReady && smartSwapCars.length > 0 && (
                 <section aria-label="Predložene obostrane zamene" className="mb-6">
@@ -120,8 +130,8 @@ export function FeedGrid({ feed }: { feed: FeedState }) {
             {pagination.items.map((car, index) => {
               const tl = showTrade ? getTradeLabel(selectedCar, car) : null;
               const globalIndex = (pagination.page - 1) * LISTINGS_PER_PAGE + index;
-              const startsAlternatives = globalIndex === alternativesStartIndex;
-              const startsOutside = globalIndex === outsideStartIndex;
+              const startsAlternatives = globalIndex === alternativesStartIndex && globalIndex > 0;
+              const startsOutside = globalIndex === outsideStartIndex && globalIndex > 0;
               return (
                 <div key={car.id} className="contents">
                   {startsAlternatives && (

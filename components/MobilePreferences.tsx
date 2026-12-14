@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Check, ChevronRight, SlidersHorizontal, X, Settings2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowLeftRight, Check, ChevronDown, ChevronRight, SlidersHorizontal, X, Settings2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { FavoriteModelsEditor } from '@/components/FavoriteModelsEditor';
 import { usePreferences, type Preferences } from '@/hooks/use-preferences';
@@ -17,7 +17,23 @@ const directions: {value: Trade; label: string; detail: string}[] = [
 ];
 const distances = [50, 100, 200, 300, 550];
 
-export function MobilePreferences({ hasGarageCar, autoOpen = false, hideTrigger = false, compactTrigger = false, onDismiss }: { hasGarageCar: boolean; autoOpen?: boolean; hideTrigger?: boolean; compactTrigger?: boolean; onDismiss?: () => void }) {
+/** Event that opens the preferences wizard from anywhere on the feed. */
+export const OPEN_PREFERENCES_EVENT = 'autotrampa:open-preferences';
+export function openPreferences() {
+  window.dispatchEvent(new Event(OPEN_PREFERENCES_EVENT));
+}
+
+/** Short summary of a car's swap terms, for the chip that opens them. */
+export function swapTermsLabel(p: Preferences): string {
+  if (p.tradePreference === 'cheaper') return p.minReceived > 0 ? `Primam ${formatEuro(p.minReceived)}+` : 'Primam doplatu';
+  if (p.noTopUp) return 'Bez moje doplate';
+  if (p.budget) return `Doplata do ${formatEuro(p.budget)}`;
+  if (p.tradePreference === 'similar') return 'Slična vrednost';
+  if (p.tradePreference === 'expensive') return 'Skuplji auto';
+  return 'Uslovi zamene';
+}
+
+export function MobilePreferences({ hasGarageCar, autoOpen = false, hideTrigger = false, compactTrigger = false, chipTrigger = false, listen = false, onDismiss }: { hasGarageCar: boolean; autoOpen?: boolean; hideTrigger?: boolean; compactTrigger?: boolean; chipTrigger?: boolean; listen?: boolean; onDismiss?: () => void }) {
   const { preferences, update, mounted } = usePreferences();
   const autoOpened = useRef(false);
   const [open, setOpen] = useState(false);
@@ -49,6 +65,13 @@ export function MobilePreferences({ hasGarageCar, autoOpen = false, hideTrigger 
       start();
     }
   }, [autoOpen, mounted]);
+
+  useEffect(() => {
+    if (!listen) return;
+    const onOpen = () => { if (mounted) start(); };
+    window.addEventListener(OPEN_PREFERENCES_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_PREFERENCES_EVENT, onOpen);
+  });
 
   function close() {
     setOpen(false);
@@ -94,7 +117,15 @@ export function MobilePreferences({ hasGarageCar, autoOpen = false, hideTrigger 
 
   return (
     <>
-      {!hideTrigger && (compactTrigger ? (
+      {!hideTrigger && (chipTrigger ? (
+        <button type="button" onClick={start} disabled={!mounted || !hasGarageCar}
+          aria-label={`Uslovi zamene za izabrani auto: ${mounted ? swapTermsLabel(preferences) : ''}. Uredi`}
+          className="control-focus inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border border-brand-500/50 bg-brand-500/10 px-3.5 text-[13px] font-semibold text-brand-text transition-colors hover:bg-brand-500/15 disabled:opacity-50">
+          <ArrowLeftRight size={14} aria-hidden="true" />
+          <span className="whitespace-nowrap">{mounted ? swapTermsLabel(preferences) : 'Uslovi zamene'}</span>
+          <ChevronDown size={14} aria-hidden="true" className="-mr-0.5 opacity-70" />
+        </button>
+      ) : compactTrigger ? (
         <button type="button" onClick={start} disabled={!mounted || !hasGarageCar}
           aria-label="Uredi preferencije izabranog automobila"
           className="control-focus inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-brand-text transition-colors hover:bg-brand-500/10 disabled:opacity-50">

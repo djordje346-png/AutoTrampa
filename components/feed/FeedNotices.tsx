@@ -1,6 +1,7 @@
 'use client';
 
-import { SlidersHorizontal } from 'lucide-react';
+import { SlidersHorizontal, X } from 'lucide-react';
+import { MobilePreferences } from '@/components/MobilePreferences';
 import { DesktopFeedOverview } from '@/components/DesktopFeedOverview';
 import type { FeedState } from '@/components/feed/use-feed-state';
 import type { SearchFilters } from '@/hooks/use-search-prefs';
@@ -10,8 +11,8 @@ const NEWER_FROM_YEAR = 2015;
 
 /**
  * Quick filters are shortcuts for the real search filters, so they are
- * counted, saved and cleared like any other filter. "Svi oglasi" clears the
- * filters the chips stand for.
+ * counted, saved and cleared like any other filter. Benzin lives in the full
+ * filter sheet; the row keeps only the shortcuts people reach for most.
  */
 const QUICK_FILTERS: {
   key: string;
@@ -19,16 +20,11 @@ const QUICK_FILTERS: {
   isOn: (filters: SearchFilters) => boolean;
   toggle: (filters: SearchFilters) => Partial<SearchFilters>;
 }[] = [
-  {
-    key: 'all', label: 'Svi oglasi', isOn: () => false,
-    toggle: () => ({ fuelType: null, automaticOnly: false, bodyType: null, yearMin: null }),
-  },
   { key: 'diesel', label: 'Dizel', isOn: (f) => f.fuelType === 'Diesel', toggle: (f) => ({ fuelType: f.fuelType === 'Diesel' ? null : 'Diesel' }) },
-  { key: 'petrol', label: 'Benzin', isOn: (f) => f.fuelType === 'Petrol', toggle: (f) => ({ fuelType: f.fuelType === 'Petrol' ? null : 'Petrol' }) },
   { key: 'automatic', label: 'Automatik', isOn: (f) => f.automaticOnly, toggle: (f) => ({ automaticOnly: !f.automaticOnly }) },
   { key: 'suv', label: 'SUV', isOn: (f) => f.bodyType === 'SUV', toggle: (f) => ({ bodyType: f.bodyType === 'SUV' ? null : 'SUV' }) },
   {
-    key: 'newer', label: 'Noviji', isOn: (f) => f.yearMin != null && f.yearMin >= NEWER_FROM_YEAR,
+    key: 'newer', label: `${NEWER_FROM_YEAR}+`, isOn: (f) => f.yearMin != null && f.yearMin >= NEWER_FROM_YEAR,
     toggle: (f) => ({ yearMin: f.yearMin != null && f.yearMin >= NEWER_FROM_YEAR ? null : NEWER_FROM_YEAR }),
   },
 ];
@@ -54,20 +50,35 @@ export function FeedNotices({ feed }: { feed: FeedState }) {
         )}
 
         {viewMode === 'grid' && authReady && isLoggedIn && (
-          <section className="app-container mt-3 space-y-3" aria-label="Filteri">
-            <div className="min-w-0">
-              <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide" aria-label="Brzi filteri">
-                <button type="button" onClick={() => setFiltersOpen(true)} aria-label={`Svi filteri${activeFilters > 0 ? ` (${activeFilters} aktivnih)` : ''}`} className={`control-focus inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold transition-colors ${activeFilters > 0 ? 'border-control text-app-primary' : 'border-surface bg-elevated text-app-secondary'}`}>
-                  <SlidersHorizontal size={13} aria-hidden="true" />Filteri
-                  {activeFilters > 0 && <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-control px-1 text-[10px] font-bold text-control-foreground">{activeFilters}</span>}
+          <section className="app-container mt-3" aria-label="Filteri">
+            {/* One row: the selected car's swap terms first (they decide what
+                counts as a match), then the search shortcuts. The right edge
+                fades so a cut-off chip reads as "scroll for more". */}
+            <div
+              className="-mx-1 flex items-center gap-2 overflow-x-auto px-1 pb-1 scrollbar-hide [mask-image:linear-gradient(to_right,#000_calc(100%-28px),transparent)] sm:[mask-image:none] sm:flex-wrap"
+              aria-label="Brzi filteri"
+            >
+              {selectedCar && (
+                <span className="flex shrink-0 items-center gap-2 desktop:hidden">
+                  <MobilePreferences key={selectedCar.id} hasGarageCar chipTrigger listen />
+                  <span className="h-6 shrink-0 border-l border-surface" aria-hidden="true" />
+                </span>
+              )}
+              <button type="button" onClick={() => setFiltersOpen(true)} aria-label={`Svi filteri${activeFilters > 0 ? ` (${activeFilters} aktivnih)` : ''}`} className={`control-focus inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-semibold transition-colors ${activeFilters > 0 ? 'border-control text-app-primary' : 'border-surface bg-elevated text-app-secondary hover:bg-hover-surface'}`}>
+                <SlidersHorizontal size={14} aria-hidden="true" />Filteri
+                {activeFilters > 0 && <span className="flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-control px-1 text-[11px] font-bold text-control-foreground">{activeFilters}</span>}
+              </button>
+              {QUICK_FILTERS.map(({ key, label, isOn, toggle }) => {
+                const on = isOn(filters);
+                return (
+                  <button key={key} type="button" aria-pressed={on} onClick={() => { updateFilters(toggle(filters)); setSwipeIndex(0); }} className={`control-focus inline-flex min-h-10 shrink-0 items-center rounded-full border px-3.5 text-[13px] font-semibold transition-colors ${on ? 'border-control bg-control text-control-foreground hover:bg-control-hover' : 'border-surface bg-elevated text-app-secondary hover:bg-hover-surface hover:text-app-primary'}`}>{label}</button>
+                );
+              })}
+              {activeFilters > 0 && (
+                <button type="button" onClick={() => { resetFilters(); setSwipeIndex(0); }} className="control-focus inline-flex min-h-10 shrink-0 items-center gap-1 rounded-full px-3 text-[13px] font-semibold text-brand-text hover:bg-brand-500/10">
+                  <X size={14} aria-hidden="true" />Poništi
                 </button>
-                {QUICK_FILTERS.map(({ key, label, isOn, toggle }) => {
-                  const on = key === 'all' ? !QUICK_FILTERS.some((chip) => chip.key !== 'all' && chip.isOn(filters)) : isOn(filters);
-                  return (
-                    <button key={key} type="button" aria-pressed={on} onClick={() => { updateFilters(toggle(filters)); setSwipeIndex(0); }} className={`control-focus shrink-0 rounded-full border px-3 py-2 text-xs font-semibold transition-colors ${on ? 'border-control bg-control text-control-foreground' : 'border-surface bg-elevated text-app-secondary dark:border-surface'}`}>{label}</button>
-                  );
-                })}
-              </div>
+              )}
             </div>
           </section>
         )}
