@@ -301,7 +301,7 @@ export default function GarageClient() {
 
                   <button type="button" onClick={() => { selectCar(car.id); setPreferencesCarId(car.id); }}
                     className="mt-2 flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-brand-500/35 bg-brand-500/10 px-4 text-xs font-semibold text-brand-text transition-colors hover:bg-brand-500/15">
-                    <Settings2 size={15} /> Preferencije za ovaj auto
+                    <Settings2 size={15} /> Uslovi zamene
                   </button>
 
                   {car.status === 'hidden' ? (

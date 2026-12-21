@@ -50,7 +50,7 @@ export function FeedGrid({ feed }: { feed: FeedState }) {
                 </div>
                 <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-app-muted">
                   <span>{marketplaceReady
-                    ? `Pronađeno ${filteredCars.length} ${filteredCars.length === 1 ? 'oglas' : 'oglasa'}${outsidePreferenceCars.length > 0 ? ` · još ${outsidePreferenceCars.length} van preferencija` : ''}`
+                    ? `Pronađeno ${filteredCars.length} ${filteredCars.length === 1 ? 'oglas' : 'oglasa'}${outsidePreferenceCars.length > 0 ? ` · još ${outsidePreferenceCars.length} van tvojih uslova` : ''}`
                     : 'Oglasi se učitavaju…'}</span>
                   {selectedCar && (
                     <>
@@ -132,17 +132,17 @@ export function FeedGrid({ feed }: { feed: FeedState }) {
                           : `Pronašli smo samo ${filteredCars.length} ${filteredCars.length === 1 ? 'oglas' : 'oglasa'} po tvojim kriterijumima.`}
                       </p>
                       <p className="mt-1 text-xs leading-5 text-app-secondary">
-                        Ispod su druga vozila koja odgovaraju preferencijama za tvoj auto, poređana po istim pravilima.
+                        Ispod su druga vozila koja odgovaraju uslovima zamene za tvoj auto, poređana po istim pravilima.
                       </p>
                     </div>
                   )}
                   {startsOutside && (
                     <div className="col-span-full rounded-xl border border-surface bg-elevated/50 px-4 py-3" role="status">
                       <p className="text-[13px] font-semibold text-app-primary">
-                        Van preferencija{activeCarName ? ` za ${activeCarName}` : ''}
+                        Van tvojih uslova{activeCarName ? ` za ${activeCarName}` : ''}
                       </p>
                       <p className="mt-1 text-xs leading-5 text-app-secondary">
-                        Ovi oglasi odgovaraju pretrazi, ali ne i budžetu ili tipu zamene koji si podesio za ovaj auto.
+                        Ovi oglasi odgovaraju pretrazi, ali ne i doplati koju si podesio za ovaj auto.
                       </p>
                     </div>
                   )}

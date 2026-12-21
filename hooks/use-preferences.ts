@@ -138,8 +138,8 @@ export function usePreferences(explicitCarId?: string | null) {
 
     const fields = serializePatch(patch);
     if (Object.keys(fields).length === 0) return { ok: true as const };
-    if (!carId) return { ok: false as const, message: 'Izaberi automobil za koji podešavaš preferencije.' };
-    if (!loaded) return { ok: false as const, message: 'Preferencije se još učitavaju.' };
+    if (!carId) return { ok: false as const, message: 'Izaberi automobil za koji podešavaš uslove zamene.' };
+    if (!loaded) return { ok: false as const, message: 'Uslovi zamene se još učitavaju.' };
 
     const supabase = getSupabase();
     // Create a default row for legacy cars without overwriting an existing
@@ -148,12 +148,12 @@ export function usePreferences(explicitCarId?: string | null) {
       const { error: insertError } = await supabase.from('car_swap_preferences').upsert({
         car_id: carId, owner_id: userId,
       }, { onConflict: 'car_id', ignoreDuplicates: true });
-      if (insertError) return { ok: false as const, message: 'Ne mogu da pripremim preferencije ovog auta.' };
+      if (insertError) return { ok: false as const, message: 'Ne mogu da pripremim uslove za ovaj auto.' };
     }
     const { data, error } = await supabase.from('car_swap_preferences')
       .update({ ...fields, updated_at: new Date().toISOString() })
       .eq('car_id', carId).eq('owner_id', userId).select('car_id').maybeSingle();
-    if (error || !data) return { ok: false as const, message: 'Preferencije nisu sačuvane. Pokušaj ponovo.' };
+    if (error || !data) return { ok: false as const, message: 'Uslovi zamene nisu sačuvani. Pokušaj ponovo.' };
     setSnapshot(previous => previous.key === key
       ? { key, exists: true, value: { ...previous.value, ...patch } }
       : previous);
