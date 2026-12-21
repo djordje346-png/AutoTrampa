@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Check, LayoutGrid, Loader2, MapPin, Search, ShieldCheck, FileCheck, Handshake } from 'lucide-react';
+import { ArrowLeftRight, ArrowRight, Check, LayoutGrid, Loader2, MapPin, Search, ShieldCheck, FileCheck, Handshake } from 'lucide-react';
 import type { BodyType, Car } from '@/types';
 import { useSearchPrefs, type SearchFilters } from '@/hooks/use-search-prefs';
 import { DesktopFooter } from '@/components/DesktopFooter';
@@ -36,10 +36,16 @@ const BODY_TILES: { type: BodyType; label: string; image: string }[] = [
 const CURRENT_YEAR = new Date().getFullYear();
 const YEARS = Array.from({ length: CURRENT_YEAR - 1989 }, (_, i) => CURRENT_YEAR - i);
 
-const STEPS = [
-  { title: 'Upiši svoj auto', text: 'Marka, model i otprilike koliko vredi. Odmah vidiš šta možeš da dobiješ i kolika je doplata.' },
-  { title: 'Dodaj oglas', text: 'Fotografije i podaci za par minuta, besplatno. Tada i drugi mogu tebi da ponude zamenu.' },
-  { title: 'Dogovori zamenu', text: 'Pošalji ponudu, dopisuj se sa vlasnikom i nađite se uživo.' },
+/** One worked swap: the whole idea of the product in a single calculation. */
+const EXAMPLE = {
+  mine: { name: 'VW Golf 6', year: 2009, price: 6500 },
+  theirs: { name: 'BMW 320d', year: 2008, price: 8900 },
+};
+
+const OUTCOMES = [
+  { dot: 'hsl(var(--tone-info))', title: 'Slična vrednost', text: 'Ravna zamena ili mala razlika.' },
+  { dot: 'hsl(var(--tone-positive))', title: 'Dobijaš doplatu', text: 'Uzimaš jeftiniji auto, razliku dobijaš ti.' },
+  { dot: 'hsl(var(--tone-negative))', title: 'Doplaćuješ', text: 'Uzimaš skuplji auto, razliku dodaješ ti.' },
 ];
 
 /** Short version of /safety, in its own words. */
@@ -174,9 +180,11 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
 
   // Real listings first; demo listings fill the grid until there are enough.
   const showcase = useMemo(() => {
+    // First impressions: real listings with a photo, then the rest.
     const real = cars.filter(car => Boolean(car.ownerId));
+    const withPhoto = real.filter(car => Boolean(car.image));
     const demo = cars.filter(car => !car.ownerId);
-    return [...real, ...demo].slice(0, 8);
+    return [...withPhoto, ...real.filter(car => !car.image), ...demo].slice(0, 8);
   }, [cars]);
 
   /** Body-style tiles land on Pretraga with just that body style selected. */
@@ -245,15 +253,26 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
 
         <section id="kako-funkcionise" className={`${styles.section} ${styles.noTop}`} aria-labelledby="how-title">
           <div className="app-container">
-            <h2 id="how-title" className={styles.h2}>Kako funkcioniše</h2>
-            <ol className={styles.steps}>
-              {STEPS.map(step => (
-                <li key={step.title}>
-                  <h3>{step.title}</h3>
-                  <p>{step.text}</p>
-                </li>
-              ))}
-            </ol>
+            <h2 id="how-title" className={styles.h2}>Kako izgleda jedna zamena</h2>
+            <div className={styles.example}>
+              <div className={styles.exampleMain}>
+                <div className={styles.exampleCars}>
+                  <p className={styles.exampleCar}><span>Tvoj auto</span><strong>{EXAMPLE.mine.name}</strong><em>{EXAMPLE.mine.year} · {formatEuro(EXAMPLE.mine.price)}</em></p>
+                  <ArrowLeftRight size={24} className={styles.exampleSwap} aria-label="menjaš za" />
+                  <p className={styles.exampleCar}><span>Auto iz oglasa</span><strong>{EXAMPLE.theirs.name}</strong><em>{EXAMPLE.theirs.year} · {formatEuro(EXAMPLE.theirs.price)}</em></p>
+                </div>
+                <p className={styles.exampleGap}><span>Doplaćuješ</span><strong>{formatEuro(EXAMPLE.theirs.price - EXAMPLE.mine.price)}</strong></p>
+              </div>
+              <ul className={styles.outcomes} aria-label="Šta znače boje doplate">
+                {OUTCOMES.map((o) => (
+                  <li key={o.title} style={{ '--dot': o.dot } as React.CSSProperties}><b>{o.title}</b><small>{o.text}</small></li>
+                ))}
+              </ul>
+              <div className={styles.exampleFoot}>
+                <p>Ovakvu računicu vidiš na svakom oglasu. Ponudu šalješ sa svojim predlogom doplate, a sa vlasnikom se dopisuješ i dogovaraš uživo.</p>
+                <Link href="/zamena" className={styles.link}>Probaj sa svojim autom</Link>
+              </div>
+            </div>
           </div>
         </section>
 

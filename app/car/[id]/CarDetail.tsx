@@ -158,7 +158,7 @@ export default function CarDetail({ car: listing }: { car: Car }) {
     { label: 'Cilindri', value: car.specs.cylinders > 0 ? String(car.specs.cylinders) : 'Nije navedeno' },
     { label: 'Obrtni moment', value: car.specs.torque },
     { label: 'Maks. brzina', value: car.specs.topSpeed },
-    { label: '0–100 km/h', value: car.specs.acceleration },
+    { label: '0–100 km/h', value: car.specs.acceleration?.replace(/\s*\(0-100\)/i, '').replace(/(\d)\.(\d)\s*s/, '$1,$2 s') },
   ].filter(({ value }) => knownValue(value));
 
   function handleOfferClick() {

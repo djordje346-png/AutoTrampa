@@ -6,6 +6,7 @@ import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, ChevronDown, Pencil, Searc
 import { BRAND_NAMES, CAR_BRANDS, brandLabel, modelFamily, modelLabel, sameBrand } from '@/lib/car-brands';
 import { formatEuro } from '@/lib/cars';
 import { getTradeLabel } from '@/lib/trade';
+import { realFirst } from '@/lib/listing-ranking';
 import { guestCarStore, type GuestCar } from '@/lib/guest-car';
 import { usePersistentStore } from '@/lib/persistent-store';
 import { useMarketplace } from '@/hooks/use-marketplace';
@@ -166,7 +167,7 @@ export default function SwapFinderClient() {
   const payList = payLimit != null && myCar ? results.pay.filter((c) => c.price - myCar.price <= payLimit) : results.pay;
   // Tab counts are what the tab will actually show, the pay cap included.
   const shownIn: Record<Group, Car[]> = { similar: results.similar, receive: results.receive, pay: payList };
-  const list = shownIn[group];
+  const list = realFirst(shownIn[group]);
 
   return (
     <div className="flex flex-col pb-28">

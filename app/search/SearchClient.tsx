@@ -18,7 +18,7 @@ import { useActiveOfferIds } from '@/hooks/use-offers';
 import { useAuth } from '@/hooks/use-auth';
 import { countActiveFilters, useSearchPrefs } from '@/hooks/use-search-prefs';
 import { filterCars, getAlternativeCars } from '@/hooks/use-filtered-cars';
-import { matchesCarPreferences, partitionByPreferences } from '@/lib/listing-ranking';
+import { matchesCarPreferences, partitionByPreferences, realFirst } from '@/lib/listing-ranking';
 import { usePreferences } from '@/hooks/use-preferences';
 import { useMarketplace } from '@/hooks/use-marketplace';
 import { displayValue } from '@/lib/car-row';
@@ -69,7 +69,7 @@ export default function SearchClient() {
   const searchResults = useMemo(() => {
     const list = filterCars(marketplaceCars, { ...filters, sortBy: effectiveSort }, selectedCar, preferences, selectedCar?.city ?? '');
     if (!guestTradeSort || !badgeCar) return list;
-    return [...list].sort((a, b) => Math.abs(a.price - badgeCar.price) - Math.abs(b.price - badgeCar.price));
+    return realFirst([...list].sort((a, b) => Math.abs(a.price - badgeCar.price) - Math.abs(b.price - badgeCar.price)));
   }, [marketplaceCars, filters, effectiveSort, selectedCar, preferences, guestTradeSort, badgeCar]);
   const { matching: results, outside: outsideCars } = useMemo(
     () => partitionByPreferences(searchResults, myCarForTrade, preferences),

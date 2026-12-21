@@ -127,6 +127,25 @@ export function rankListings<T extends Listing & { year?: number | null }>(
   prefs: CarPreferences,
   originCity = '',
 ): T[] {
+  return realFirst(rankAll(cars, sortBy, myCar, prefs, originCity));
+}
+
+/**
+ * Demo listings (no owner) cannot take offers, so they always follow the real
+ * ones, keeping whatever order they had among themselves.
+ */
+export function realFirst<T>(cars: T[]): T[] {
+  const isDemo = (car: T) => !(car as { ownerId?: string | null }).ownerId;
+  return [...cars.filter((car) => !isDemo(car)), ...cars.filter(isDemo)];
+}
+
+function rankAll<T extends Listing & { year?: number | null }>(
+  cars: T[],
+  sortBy: ListingSort,
+  myCar: MyCar | null,
+  prefs: CarPreferences,
+  originCity: string,
+): T[] {
   const indexed = cars.map((car, index) => ({ car, index }));
   const byIndex = (a: { index: number }, b: { index: number }) => a.index - b.index;
 
