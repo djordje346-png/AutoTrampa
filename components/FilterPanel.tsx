@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { CalendarDays, CarFront, ChevronDown, Fuel, Gauge, RotateCcw, SlidersHorizontal, Tag } from 'lucide-react';
-import { BRAND_NAMES, CAR_BRANDS } from '@/lib/car-brands';
+import { BRAND_NAMES, CAR_BRANDS, brandLabel } from '@/lib/car-brands';
 import { bodyLabel, fuelLabel } from '@/lib/labels';
 import { type BodyType, type FuelType } from '@/types';
 import { BODY_TYPES } from '@/lib/body-types';
@@ -44,7 +44,7 @@ export function DesktopCompactFilterGroups({
   const rows = [
     {
       id: 'brand', label: 'Marka', value: filters.brand ?? 'Sve marke', icon: CarFront,
-      options: [{ value: null, label: 'Sve marke' }, ...BRAND_NAMES.map((value) => ({ value, label: value }))],
+      options: [{ value: null, label: 'Sve marke' }, ...BRAND_NAMES.map((value) => ({ value, label: brandLabel(value) }))],
       select: (value: string | null) => update({ brand: value, model: null }),
     },
     {
@@ -137,7 +137,7 @@ export function FilterGroups({ filters, update, className = 'space-y-5' }: Filte
               className="h-10 w-full appearance-none rounded-lg border border-surface bg-elevated px-3 pr-9 text-[13px] font-medium text-app-primary outline-none transition-colors focus:border-control focus:ring-2 focus:ring-control/15"
             >
               <option value="">Sve marke</option>
-              {BRAND_NAMES.map((brand) => <option key={brand} value={brand}>{brand}</option>)}
+              {BRAND_NAMES.map((brand) => <option key={brand} value={brand}>{brandLabel(brand)}</option>)}
             </select>
             <ChevronDown size={16} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-app-muted" />
           </div>

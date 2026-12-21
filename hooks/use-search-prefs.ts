@@ -4,7 +4,7 @@ import { useCallback, useState } from 'react';
 import { createPersistentStore, usePersistentStore } from '@/lib/persistent-store';
 import type { BodyType, FuelType } from '@/types';
 
-export type SortKey = 'trade' | 'price-asc' | 'price-desc' | 'year-desc';
+export type SortKey = 'trade' | 'newest' | 'price-asc' | 'price-desc' | 'year-desc';
 export type TradeFilter = 'all' | 'similar' | 'cheaper' | 'expensive';
 
 export interface SearchFilters {

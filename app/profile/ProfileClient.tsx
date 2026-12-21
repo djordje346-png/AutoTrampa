@@ -201,7 +201,7 @@ export default function ProfileClient() {
           <button type="button" onClick={openSwapTerms} className={rowClass} disabled={!preferencesReady}>
             <RowBody
               icon={<ArrowLeftRight size={18} />}
-              title="Šta prihvatam u zamenu"
+              title="Uslovi zamene"
               detail={preferencesReady ? `${cars.length > 1 ? `${activeCar.brand} ${activeCar.model}: ` : ''}${swapTerms(preferences)}` : 'Učitavanje…'}
             />
           </button>

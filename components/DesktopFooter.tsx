@@ -13,8 +13,7 @@ const VISITOR_GROUPS: FooterGroup[] = [
     heading: 'AutoTrampa',
     links: [
       { href: '/#kako-funkcionise', label: 'Kako funkcioniše' },
-      { href: '/#zasto-autotrampa', label: 'Zašto AutoTrampa' },
-      { href: '/#zasto-autotrampa', label: 'O platformi' },
+      { href: '/help', label: 'O platformi' },
     ],
   },
   {
@@ -23,7 +22,6 @@ const VISITOR_GROUPS: FooterGroup[] = [
       { href: '/search', label: 'Svi oglasi' },
       { href: '/zamena', label: 'Šta mogu da dobijem' },
       { href: '/zamena-auta', label: 'Zamena po gradu i marki' },
-      { href: '/#zasto-autotrampa', label: 'Swipe i Match' },
       { href: '/?intent=add-car', label: 'Dodaj svoj auto' },
     ],
   },
@@ -85,7 +83,7 @@ const MEMBER_GROUPS: FooterGroup[] = [
 ];
 
 const LINK_CLASS =
-  'block w-fit rounded text-xs leading-[21px] lg:text-[13px] lg:leading-6 text-brand-dark-secondary transition-colors hover:text-brand-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-500';
+  'flex min-h-[40px] w-fit items-center rounded text-[13px] leading-5 lg:min-h-0 lg:leading-6 text-brand-dark-secondary transition-colors hover:text-brand-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-500';
 
 export function DesktopFooter({ showOnMobile = false }: { showOnMobile?: boolean }) {
   const { isLoggedIn, mounted } = useAuth();
@@ -108,7 +106,7 @@ export function DesktopFooter({ showOnMobile = false }: { showOnMobile?: boolean
             {groups.map(({ heading, links }) => (
               <nav key={heading} aria-label={heading} className="min-w-0">
                 <h3 className="mb-2 font-[var(--font-display)] text-[13px] font-extrabold tracking-normal text-white lg:mb-4 lg:text-sm">{heading}</h3>
-                <ul className="space-y-1 lg:space-y-2.5">
+                <ul className="lg:space-y-2.5">
                   {links.map(({ href, label }) => (
                     <li key={href + label}>
                       {href.startsWith('mailto:') ? (
@@ -123,7 +121,7 @@ export function DesktopFooter({ showOnMobile = false }: { showOnMobile?: boolean
             ))}
           </div>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t border-brand-dark py-3 text-[11px] text-brand-dark-secondary lg:py-5 lg:text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t border-brand-dark py-3 text-xs text-brand-dark-secondary lg:py-5">
           <span>© {new Date().getFullYear()} AutoTrampa.rs</span>
           <span>Platforma za zamenu automobila</span>
         </div>

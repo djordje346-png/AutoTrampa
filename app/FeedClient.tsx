@@ -40,7 +40,7 @@ export function LandingFallback({ initialCars }: { initialCars: Car[] }) {
       cars={[...initialCars, ...PUBLIC_DEMO_CARS]}
       listingsReady
       onAddCar={() => { requireAuth('Prijavi se i dodaj svoj oglas', undefined, '/?intent=add-car'); }}
-      onSignIn={() => requireAuth('Prijavi se na AutoTrampu')}
+      onSignIn={() => requireAuth('Prijavi se na AutoTrampu', undefined, undefined, 'login')}
       onRegister={() => requireAuth('Napravi AutoTrampa nalog', undefined, undefined, 'register')}
     />
   );
@@ -87,7 +87,7 @@ export default function FeedClient({ initialCars }: { initialCars: Car[] }) {
         cars={landingCars}
         listingsReady
         onAddCar={handlePublicAddCar}
-        onSignIn={() => requireAuth('Prijavi se na AutoTrampu')}
+        onSignIn={() => requireAuth('Prijavi se na AutoTrampu', undefined, undefined, 'login')}
         onRegister={() => requireAuth('Napravi AutoTrampa nalog', undefined, undefined, 'register')}
       />
     );
@@ -107,7 +107,7 @@ export default function FeedClient({ initialCars }: { initialCars: Car[] }) {
         cars={landingCars}
         listingsReady={marketplaceReady || initialCars.length > 0}
         onAddCar={handlePublicAddCar}
-        onSignIn={() => requireAuth('Prijavi se na AutoTrampu')}
+        onSignIn={() => requireAuth('Prijavi se na AutoTrampu', undefined, undefined, 'login')}
         onRegister={() => requireAuth('Napravi AutoTrampa nalog', undefined, undefined, 'register')}
       />
     );

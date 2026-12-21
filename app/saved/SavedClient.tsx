@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Heart, X, BookmarkX, ArrowRight, TriangleAlert } from 'lucide-react';
+import { Heart, X, ArrowRight, TriangleAlert } from 'lucide-react';
 import { toast } from 'sonner';
 import { getTradeLabel } from '@/lib/trade';
 import { useSaved } from '@/hooks/use-saved';
@@ -114,7 +114,7 @@ export default function SavedClient() {
         {savedCars.length === 0 ? (
           <div className="col-span-full flex flex-col items-center justify-center py-24 text-center">
             <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-elevated/60">
-              <BookmarkX size={36} className="text-app-muted" />
+              <Heart size={36} className="text-app-muted" />
             </div>
             <p className="text-base font-semibold text-app-secondary dark:text-app-secondary">Nema sačuvanih oglasa</p>
             <p className="mt-2 max-w-xs text-sm leading-relaxed text-app-muted">

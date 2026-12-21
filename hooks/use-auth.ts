@@ -28,13 +28,20 @@ const authStore = createMemoryStore<AuthState>({ user: null, ready: false, error
 const promptStore = createMemoryStore<AuthPrompt | null>(null);
 let authSubscriptionStarted = false;
 
+const RETURNING_KEY = 'autotrampa_returning';
+
+/** Someone who has signed in on this browser before sees "Prijavi se" first; a newcomer sees "Registruj se". */
+function defaultTab(): 'login' | 'register' {
+  try { return localStorage.getItem(RETURNING_KEY) ? 'login' : 'register'; } catch { return 'login'; }
+}
+
 export function openAuthPrompt(
   reason?: string,
   resume?: () => void,
   next?: string,
-  initialTab: 'login' | 'register' = 'login',
+  initialTab?: 'login' | 'register',
 ) {
-  promptStore.set({ reason: reason ?? '', resume, next, initialTab });
+  promptStore.set({ reason: reason ?? '', resume, next, initialTab: initialTab ?? defaultTab() });
 }
 
 export function closeAuthPrompt() {
@@ -50,6 +57,7 @@ function initializeAuth() {
     supabase.auth.onAuthStateChange((_event, session) => {
       authStore.set({ user: session?.user ?? null, ready: true, error: null });
       if (!session) return;
+      try { localStorage.setItem(RETURNING_KEY, '1'); } catch { /* private mode */ }
       const pending = promptStore.get();
       promptStore.set(null);
       pending?.resume?.();
@@ -162,7 +170,7 @@ export function useAuth() {
   }, []);
 
   const requireAuth = useCallback(
-    (reason?: string, resume?: () => void, next?: string, initialTab: 'login' | 'register' = 'login') => {
+    (reason?: string, resume?: () => void, next?: string, initialTab?: 'login' | 'register') => {
       if (auth.user) return true;
       openAuthPrompt(reason, resume, next, initialTab);
       return false;

@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowLeftRight, CheckCircle, CarFront } from "lucide-react";
+import { ArrowLeftRight, CheckCircle, CarFront, MapPin } from "lucide-react";
+import TradeBadge from "@/components/TradeBadge";
+import { formatEuro } from "@/lib/cars";
 import { BottomSheet } from "@/components/BottomSheet";
 import { useGarage } from "@/hooks/use-garage";
 import { sendTradeOffer } from "@/lib/trade-offers";
@@ -20,6 +22,9 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
   const { cars } = useGarage();
   const [chosenId, setChosenId] = useState("");
   const [message, setMessage] = useState("");
+  // The cash gap is what a trampa is negotiated over: start from the listed
+  // difference and let the sender propose their own figure.
+  const [amount, setAmount] = useState("");
   const [result, setResult] = useState<{
     id: string;
     alreadyExists: boolean;
@@ -31,18 +36,29 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
   useEffect(() => {
     setChosenId(myCar?.id ?? "");
     setMessage("");
+    setAmount("");
     setResult(null);
     setPending(false);
   }, [car?.id, myCar?.id]);
   const offered = cars.find((item) => item.id === chosenId) ?? myCar;
   if (!car || !offered) return null;
+  const trade = getTradeLabel(offered, car);
+  const listedGap = Math.round(Math.abs(car.price - offered.price) / 100) * 100;
+  const iPay = car.price > offered.price;
+  const proposed = amount === "" ? listedGap : Number(amount);
 
   async function send() {
     if (!car || !offered || busy.current) return;
     const targetId = car.id;
     busy.current = true;
     setPending(true);
-    const response = await sendTradeOffer(targetId, offered.id, message);
+    // No separate column for the figure yet: it travels as the first line of
+    // the note, which is what the owner reads first.
+    const gapLine = trade.tone === "even" && proposed === 0
+      ? "Predlažem ravnu zamenu, bez doplate."
+      : `Predlažem doplatu ${formatEuro(proposed)} (${iPay ? "doplaćujem ja" : "doplaćuješ ti"}).`;
+    const note = [gapLine, message.trim()].filter(Boolean).join("\n\n").slice(0, 500);
+    const response = await sendTradeOffer(targetId, offered.id, note);
     busy.current = false;
     if (listing.current !== targetId) return;
     setPending(false);
@@ -68,7 +84,7 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
           <p className="mt-3 text-sm leading-relaxed text-app-secondary">
             {result.alreadyExists
               ? "Za ova dva automobila već postoji aktivna ponuda. Možeš je pogledati i nastaviti dogovor."
-              : `${car.owner.name || "Vlasnik"} će tvoju ponudu videti u pregledu ponuda. Doplatu dogovarate u porukama.`}
+              : `${car.owner.name || "Vlasnik"} dobija obaveštenje i tvoju predloženu doplatu. Odgovor stiže u Poruke, a mi ti javljamo i mejlom.`}
           </p>
           <Link
             href={`/messages?tab=offers&offer=${result.id}`}
@@ -86,9 +102,9 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
         </div>
       ) : (
         <>
-          <p className="mb-5 text-sm leading-relaxed text-app-secondary">
-            Izaberi svoj automobil. Doplatu i ostale uslove dogovarate u
-            porukama.
+          <p className="mb-4 flex items-center gap-2 text-sm text-app-secondary">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-elevated font-semibold text-app-primary" aria-hidden="true">{car.owner.name?.trim().charAt(0) || "V"}</span>
+            <span className="min-w-0">Vlasnik: <strong className="font-semibold text-app-primary">{car.owner.name || "Vlasnik vozila"}</strong>{car.owner.city && <span className="ml-1 inline-flex items-center gap-0.5 text-app-muted"><MapPin size={12} aria-hidden="true" />{car.owner.city}</span>}</span>
           </p>
           <label
             htmlFor="offer-car"
@@ -145,13 +161,27 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
               aria-hidden="true"
             />
           </div>
-          <div className="mb-5 rounded-xl bg-brand-500/10 px-4 py-3">
-            <p className="text-sm font-semibold text-app-primary">
-              {getTradeLabel(offered, car).label}
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-app-secondary">
-              Orijentaciona razlika oglašenih vrednosti. Konačnu doplatu
-              dogovarate direktno sa vlasnikom.
+          <div className="mb-5 rounded-xl border border-surface p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-sm text-app-secondary">Po oglasima</span>
+              <TradeBadge trade={trade} className="text-[13px]" />
+            </div>
+            <label htmlFor="offer-amount" className="mt-4 block text-sm font-semibold text-app-primary">
+              {trade.tone === "even" ? "Predložena doplata" : iPay ? "Koliko nudiš da doplatiš" : "Koliko tražiš da ti doplate"}
+            </label>
+            <span className="relative mt-2 block">
+              <input
+                id="offer-amount"
+                inputMode="numeric"
+                value={amount === "" ? String(listedGap) : amount}
+                onChange={(e) => setAmount(e.target.value.replace(/[^\d]/g, "").slice(0, 6))}
+                disabled={pending}
+                className="h-12 w-full rounded-xl border border-surface bg-elevated pl-4 pr-10 text-base tabular-nums text-app-primary focus:outline-none focus:ring-2 focus:ring-brand-500"
+              />
+              <span aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-app-muted">€</span>
+            </span>
+            <p className="mt-2 text-xs leading-relaxed text-app-muted">
+              Razlika iz oglasa je orijentaciona. Vlasnik vidi tvoj predlog i može da odgovori drugim iznosom.
             </p>
           </div>
           <label
@@ -168,21 +198,26 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
             maxLength={500}
             disabled={pending}
             placeholder="Na primer: Zainteresovan sam za zamenu. Kada možemo da pogledamo automobile?"
-            className="h-24 w-full resize-none rounded-xl border border-surface bg-elevated px-4 py-3 text-sm text-app-primary placeholder:text-app-muted focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="h-20 w-full resize-none rounded-xl border border-surface bg-elevated px-4 py-3 text-sm text-app-primary placeholder:text-app-muted focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
           <p className="mt-1 text-right text-xs text-app-muted">
             {message.length}/500
           </p>
-          <button
-            onClick={() => void send()}
-            disabled={pending}
-            className="btn-primary mt-4 w-full text-sm disabled:opacity-60"
-          >
-            {pending ? "Šaljem…" : "Ponudi zamenu"}
-          </button>
-          <p className="mt-3 text-center text-xs leading-relaxed text-app-muted">
-            Ponudu možeš da povučeš iz pregleda poslatih ponuda.
-          </p>
+          <ul className="mt-3 space-y-1 text-xs leading-relaxed text-app-muted">
+            <li>Vlasnik dobija obaveštenje i odgovara u Porukama.</li>
+            <li>Slanje ponude ne otkriva tvoj broj telefona.</li>
+            <li>Ponudu možeš da povučeš u svakom trenutku. <Link href="/safety" onClick={onClose} className="font-semibold text-brand-text underline-offset-2 hover:underline">Saveti za bezbednu zamenu</Link></li>
+          </ul>
+          {/* Stays in reach at the bottom of the sheet while the form scrolls. */}
+          <div className="sticky -bottom-px -mx-1 mt-4 bg-card-surface px-1 pb-1 pt-3">
+            <button
+              onClick={() => void send()}
+              disabled={pending}
+              className="btn-primary min-h-[48px] w-full text-[15px] disabled:opacity-60"
+            >
+              {pending ? "Šaljem…" : "Pošalji ponudu"}
+            </button>
+          </div>
         </>
       )}
     </BottomSheet>

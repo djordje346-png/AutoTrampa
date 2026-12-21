@@ -102,7 +102,7 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
     return `${inputBase} ${extra} ${errors[field] ? inputBad : inputOk}`;
   }
 
-  const title = tab === 'login' ? 'Dobrodošao nazad' : 'Pronađi svoju sledeću zamenu';
+  const title = tab === 'login' ? 'Prijavi se' : 'Napravi nalog za 30 sekundi';
   const subtitle = tab === 'login'
     ? 'Prijavi se i nastavi sa pretragom zamene.'
     : 'Napravi nalog i poveži se sa vlasnicima koji traže zamenu.';
@@ -244,7 +244,7 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
                 disabled={submitting}
                 className="min-h-[40px] rounded-md px-2 text-sm font-medium text-brand-text transition-colors hover:underline disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Zaboravili ste lozinku?
+                Zaboravio/la si lozinku?
               </button>
             </div>
           )}

@@ -46,7 +46,7 @@ export interface CarPreferences {
   prioritizeFavoriteModels: boolean;
 }
 
-export type ListingSort = 'trade' | 'price-asc' | 'price-desc' | 'year-desc';
+export type ListingSort = 'trade' | 'newest' | 'price-asc' | 'price-desc' | 'year-desc';
 
 const modelKey = (brand: string, model: string) => `${brand}::${model}`.toLocaleLowerCase('sr').trim();
 
@@ -131,6 +131,9 @@ export function rankListings<T extends Listing & { year?: number | null }>(
   const byIndex = (a: { index: number }, b: { index: number }) => a.index - b.index;
 
   switch (sortBy) {
+    case 'newest':
+      // The incoming list is newest first already.
+      return cars.slice();
     case 'price-asc':
       return indexed.sort((a, b) => a.car.price - b.car.price || byIndex(a, b)).map(({ car }) => car);
     case 'price-desc':

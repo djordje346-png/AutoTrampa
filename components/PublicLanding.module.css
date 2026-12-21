@@ -11,7 +11,7 @@
   --ring: 20.14 76.84% 37.25%;
   --text-primary: 217.24 56.86% 10%;
   --text-secondary: 213 19.61% 40%;
-  --text-muted: 213 16.95% 46.27%;
+  --text-muted: 213 17% 43.5%;
 
   --navy: #0b1628;
   --navy-2: #13223a;
@@ -414,3 +414,6 @@
   .afterHero { padding-top: 24px; }
   .afterHero .grid { margin-top: 14px; }
 }
+
+.landing .optional { font-style: normal; font-weight: 500; color: var(--muted); }
+.landing .unknown { grid-column: 1 / -1; justify-self: end; margin-top: -4px; min-height: 36px; padding: 0 2px; border: 0; background: none; font: 600 13px var(--font-body), sans-serif; color: var(--orange-text); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }

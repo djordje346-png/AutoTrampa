@@ -7,6 +7,8 @@ import { Search, MapPin, Gauge, Fuel, SlidersHorizontal, X, ArrowRight, HeartHan
 import { toast } from 'sonner';
 import { carTitle, formatEuro, formatKm } from '@/lib/cars';
 import { getTradeLabel } from '@/lib/trade';
+import { guestCarStore } from '@/lib/guest-car';
+import { usePersistentStore } from '@/lib/persistent-store';
 import { fuelLabel, bodyLabel } from '@/lib/labels';
 import { useGarage } from '@/hooks/use-garage';
 import { useSaved } from '@/hooks/use-saved';
@@ -43,6 +45,10 @@ export default function SearchClient() {
   // Trade sorting and labelling need the user's own car; without one there is
   // no difference to compute.
   const showTrade = authReady && isLoggedIn && selectedCar !== null;
+  // Without a garage car, the car typed on "Šta mogu da dobijem" still gives
+  // every result its gap (labels only; trade sorting stays with real cars).
+  const [guestCar] = usePersistentStore(guestCarStore);
+  const badgeCar = showTrade ? selectedCar : (authReady && !selectedCar && guestCar ? guestCar : null);
   const { filters, update: updateFilters, reset: resetFilters, filtersOpen, setFiltersOpen, mounted: filtersMounted } = useSearchPrefs();
   const { preferences, mounted: preferencesMounted } = usePreferences();
   const [offerCar, setOfferCar] = useState<Car | null>(null);
@@ -52,7 +58,7 @@ export default function SearchClient() {
    * A stored "best trade" ordering must not survive signing out or emptying the
    * garage, so it falls back to price when there is nothing to compare against.
    */
-  const effectiveSort = filters.sortBy === 'trade' && selectedCar === null ? 'price-asc' : filters.sortBy;
+  const effectiveSort = filters.sortBy === 'trade' && selectedCar === null ? 'newest' : filters.sortBy;
 
   // Same split as the feed: search filters first, then whether each result
   // suits the selected car's preferences. Misfits are listed last, labelled.
@@ -128,7 +134,7 @@ export default function SearchClient() {
         </div>
 
         <div className="mt-3 flex items-center gap-2 overflow-x-auto scrollbar-hide pb-0.5">
-          {isLoggedIn && (
+          {(
             <button
               onClick={() => setFiltersOpen(true)}
               type="button"
@@ -144,35 +150,20 @@ export default function SearchClient() {
             </button>
           )}
 
-          <span className="flex-shrink-0 text-[13px] font-semibold text-app-muted">Sortiraj</span>
-          {([
-            ...(showTrade ? [{ key: 'trade', label: 'Najbolja zamena' }] as const : []),
-            { key: 'price-asc', label: 'Cena', dir: 'up' },
-            { key: 'price-desc', label: 'Cena', dir: 'down' },
-            { key: 'year-desc', label: 'Najnovije' },
-          ] as const).map((option) => {
-            const { key, label } = option;
-            const dir = 'dir' in option ? option.dir : null;
-            const active = filters.sortBy === key || (filters.sortBy === 'trade' && !showTrade && key === 'price-asc');
-            return (
-            <button
-              key={key}
-              type="button"
-              aria-pressed={active}
-              aria-label={dir ? `Cena, ${dir === 'up' ? 'od najniže' : 'od najviše'}` : undefined}
-              onClick={() => updateFilters({ sortBy: key })}
-              className={`control-focus inline-flex min-h-[36px] flex-shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-3 text-[13px] font-semibold transition-colors ${
-                active
-                  ? 'bg-control text-control-foreground hover:bg-control-hover'
-                  : 'text-app-secondary hover:bg-hover-surface hover:text-app-primary'
-              }`}
+          <label className="ml-auto flex flex-shrink-0 items-center gap-2 text-[13px] font-semibold text-app-secondary">
+            Sortiraj
+            <select
+              value={filters.sortBy === 'trade' && !showTrade ? 'newest' : filters.sortBy}
+              onChange={(e) => updateFilters({ sortBy: e.target.value as typeof filters.sortBy })}
+              className="control-focus min-h-[40px] rounded-lg border border-surface bg-elevated px-2.5 text-[14px] font-semibold text-app-primary"
             >
-              {label}
-              {dir === 'up' && <ArrowUp size={14} strokeWidth={2.4} aria-hidden="true" />}
-              {dir === 'down' && <ArrowDown size={14} strokeWidth={2.4} aria-hidden="true" />}
-            </button>
-            );
-          })}
+              {showTrade && <option value="trade">Najbolja zamena</option>}
+              <option value="newest">Najnoviji oglasi</option>
+              <option value="price-asc">Cena: od najniže</option>
+              <option value="price-desc">Cena: od najviše</option>
+              <option value="year-desc">Godište: najnovije</option>
+            </select>
+          </label>
         </div>
         </div>
       </header>
@@ -193,8 +184,8 @@ export default function SearchClient() {
       </div>
 
       <div className="app-container flex flex-col gap-5 pt-3 lg:flex-row lg:items-start">
-        {/* Filters are for signed-in users; browsing stays open to everyone. */}
-        {isLoggedIn && (
+        {/* Filters are open to everyone; trade-only filters need a car of your own. */}
+        {(
           <FilterSidebar
             filters={filters}
             update={updateFilters}
@@ -215,7 +206,7 @@ export default function SearchClient() {
           </div>
         ) : (
           pagination.items.map((car, index) => {
-            const tl = showTrade ? getTradeLabel(selectedCar!, car) : null;
+            const tl = badgeCar ? getTradeLabel(badgeCar, car) : null;
             const globalIndex = (pagination.page - 1) * LISTINGS_PER_PAGE + index;
             const startsAlternatives = globalIndex === alternativesStart;
             const startsOutside = globalIndex === outsideStart;
@@ -225,11 +216,11 @@ export default function SearchClient() {
                   <div className="col-span-full rounded-xl border border-surface bg-elevated/50 px-4 py-3" role="status">
                     <p className="text-[13px] font-semibold text-app-primary">
                       {results.length === 0
-                        ? 'Trenutno nema vozila koja ispunjavaju sve tvoje kriterijume.'
+                        ? (filters.query ? `Nema rezultata za „${filters.query}“.` : 'Trenutno nema vozila koja ispunjavaju sve tvoje kriterijume.')
                         : `Pronašli smo samo ${results.length} ${results.length === 1 ? 'oglas' : 'oglasa'} po tvojim kriterijumima.`}
                     </p>
                     <p className="mt-1 text-xs leading-5 text-app-secondary">
-                      Ispod su druga vozila koja odgovaraju uslovima zamene za tvoj auto, poređana po istim pravilima.
+                      {selectedCar ? 'Ispod su druga vozila koja odgovaraju uslovima zamene za tvoj auto, poređana po istim pravilima.' : 'Ispod su najnoviji oglasi.'}
                     </p>
                   </div>
                 )}

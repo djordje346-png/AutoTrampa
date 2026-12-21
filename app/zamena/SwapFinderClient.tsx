@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Pencil, Search } from 'lucide-react';
-import { BRAND_NAMES, CAR_BRANDS } from '@/lib/car-brands';
+import { BRAND_NAMES, CAR_BRANDS, brandLabel } from '@/lib/car-brands';
 import { formatEuro } from '@/lib/cars';
 import { getTradeLabel } from '@/lib/trade';
 import { guestCarStore, type GuestCar } from '@/lib/guest-car';
@@ -61,6 +61,22 @@ export default function SwapFinderClient() {
   const [payLimit, setPayLimit] = useState<number | null>(5000);
   const [shown, setShown] = useState(PAGE);
   const [wanted, setWanted] = useState<BodyType | null>(null);
+  const [unknownValue, setUnknownValue] = useState(false);
+
+  // Arriving from the landing form with "Ne znam koliko vredi": open the form
+  // with brand, model and year filled in and the value help already showing.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const b = q.get('marka');
+    if (!b) return;
+    setBrand(b);
+    setModel(q.get('model') ?? '');
+    setYear(q.get('god') ?? '');
+    setPrice('');
+    setUnknownValue(q.get('nepoznata') === '1');
+    setEditing(true);
+    window.history.replaceState(null, '', '/zamena');
+  }, []);
 
   // The car being compared: what the visitor typed, otherwise their own garage car.
   const myCar: GuestCar | null = useMemo(
@@ -71,7 +87,7 @@ export default function SwapFinderClient() {
 
   // Fill the form from whatever we are comparing against when it opens.
   useEffect(() => {
-    if (!showForm || !myCar) return;
+    if (!showForm || !myCar || brand) return;
     setBrand(myCar.brand);
     setModel(myCar.model);
     setYear(myCar.year ? String(myCar.year) : '');
@@ -130,13 +146,14 @@ export default function SwapFinderClient() {
     return empty;
   }, [cars, myCar, userId, wanted]);
 
-  const list = group === 'pay' && payLimit != null && myCar
-    ? results.pay.filter((c) => c.price - myCar.price <= payLimit)
-    : results[group];
+  const payList = payLimit != null && myCar ? results.pay.filter((c) => c.price - myCar.price <= payLimit) : results.pay;
+  // Tab counts are what the tab will actually show, the pay cap included.
+  const shownIn: Record<Group, Car[]> = { similar: results.similar, receive: results.receive, pay: payList };
+  const list = shownIn[group];
 
   return (
     <div className="flex flex-col pb-28">
-      <header className="app-page-header safe-top">
+      <header className="app-page-header safe-top !static">
         <div className="app-container py-5">
           <h1 className="app-page-title text-app-primary">Šta mogu da dobijem za svoj auto?</h1>
           <p className="mt-1 max-w-[60ch] text-sm text-app-secondary">Unesi svoj auto i odmah vidi sve automobile koje možeš da dobiješ u zamenu, i kolika je doplata. Bez registracije.</p>
@@ -154,7 +171,7 @@ export default function SwapFinderClient() {
                 Marka
                 <select value={brand} onChange={(e) => { setBrand(e.target.value); setModel(''); }} className="control-focus min-h-[48px] rounded-xl border border-surface bg-elevated px-3 text-[15px] font-normal text-app-primary">
                   <option value="">Izaberi marku</option>
-                  {BRAND_NAMES.map((b) => <option key={b} value={b}>{b}</option>)}
+                  {BRAND_NAMES.map((b) => <option key={b} value={b}>{brandLabel(b)}</option>)}
                 </select>
               </label>
               <label className="flex flex-col gap-1.5 text-sm font-semibold text-app-primary">
@@ -165,9 +182,9 @@ export default function SwapFinderClient() {
                 </select>
               </label>
               <label className="flex flex-col gap-1.5 text-sm font-semibold text-app-primary">
-                Godište <span className="sr-only">(nije obavezno)</span>
+                <span>Godište <span className="font-normal text-app-muted">(opciono)</span></span>
                 <select value={year} onChange={(e) => setYear(e.target.value)} className="control-focus min-h-[48px] rounded-xl border border-surface bg-elevated px-3 text-[15px] font-normal text-app-primary">
-                  <option value="">Nije bitno</option>
+                  <option value="">Izaberi</option>
                   {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
                 </select>
               </label>
@@ -180,14 +197,24 @@ export default function SwapFinderClient() {
                     onChange={(e) => setPrice(e.target.value.replace(/[^\d]/g, ''))}
                     placeholder="npr. 7500"
                     aria-describedby="price-hint"
-                    className="control-focus min-h-[48px] w-full rounded-xl border border-surface bg-elevated pl-3 pr-9 text-[15px] font-normal text-app-primary"
+                    className="control-focus min-h-[48px] w-full rounded-xl border border-surface bg-elevated pl-3 pr-9 text-[15px] font-normal text-app-primary placeholder:text-app-muted"
                   />
                   <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-app-muted" aria-hidden="true">€</span>
                 </span>
               </label>
             </div>
 
-            <div id="price-hint" className="mt-3 min-h-[20px] text-[13px] text-app-secondary">
+            <div className="mt-2 flex justify-end lg:justify-start">
+              <button type="button" onClick={() => { setUnknownValue(true); if (hint) setPrice(String(hint.mid)); }} className="control-focus min-h-[40px] rounded-lg px-1 text-[13px] font-semibold text-brand-text underline-offset-2 hover:underline">Ne znam koliko vredi</button>
+            </div>
+            {unknownValue && (
+              <div className="mt-2 rounded-xl border border-surface bg-elevated px-4 py-3 text-[13px] leading-5 text-app-secondary" role="status">
+                {hint
+                  ? <>Uzeli smo srednju cenu {hint.count} sličnih oglasa na sajtu: <strong className="text-app-primary">{formatEuro(hint.mid)}</strong> (raspon {formatEuro(hint.min)} – {formatEuro(hint.max)}). Promeni ako je tvoj u boljem ili lošijem stanju.</>
+                  : <>Za ovaj model još nemamo dovoljno oglasa za procenu. Pogledaj cene istog modela i godišta na <a href="https://www.polovniautomobili.com" target="_blank" rel="noreferrer" className="font-semibold text-brand-text underline">Polovnim automobilima</a> i upiši otprilike. Vrednost kasnije lako promeniš.</>}
+              </div>
+            )}
+            {!unknownValue && <div id="price-hint" className="mt-3 min-h-[20px] text-[13px] text-app-secondary">
               {hint && overpriced(typedValue, hint) ? (
                 <span className="text-tone-warn">
                   Slični oglasi su {formatEuro(hint.min)} – {formatEuro(hint.max)}. Sa realnom vrednošću dobićeš više odgovora.{' '}
@@ -201,7 +228,7 @@ export default function SwapFinderClient() {
               ) : (
                 'Vrednost je samo za poređenje i ne objavljuje se. Kasnije je lako promeniš.'
               )}
-            </div>
+            </div>}
 
             {error && <p role="alert" className="mt-2 text-[13px] font-semibold text-tone-negative">{error}</p>}
 
@@ -237,7 +264,7 @@ export default function SwapFinderClient() {
             {/* One optional question: what kind of car they are after. */}
             <div className="mt-5" role="group" aria-label="Šta tražiš">
               <p className="mb-2 text-sm font-semibold text-app-primary">Šta tražiš?</p>
-              <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-hide [mask-image:linear-gradient(to_right,#000_calc(100%-28px),transparent)] sm:flex-wrap sm:[mask-image:none]">
+              <div className="flex flex-wrap gap-2">
                 {[null, ...WANTED].map((body) => {
                   const on = wanted === body;
                   return (
@@ -266,7 +293,7 @@ export default function SwapFinderClient() {
                     <span className="flex items-center gap-1.5 text-[13px] font-bold leading-tight sm:text-sm">
                       <Icon size={15} aria-hidden="true" className="hidden min-[400px]:block" />{label}
                     </span>
-                    <span className={`text-xs font-semibold ${active ? 'opacity-80' : 'text-app-muted'}`}>{carsReady ? results[key].length : '…'} {carsReady && results[key].length === 1 ? 'oglas' : 'oglasa'}</span>
+                    <span className={`text-xs font-semibold ${active ? 'opacity-80' : 'text-app-muted'}`}>{carsReady ? shownIn[key].length : '…'} {carsReady && shownIn[key].length === 1 ? 'oglas' : 'oglasa'}</span>
                   </button>
                 );
               })}
@@ -302,7 +329,7 @@ export default function SwapFinderClient() {
                 <>
                   <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
                     {list.slice(0, shown).map((car) => (
-                      <li key={car.id}><MarketplaceV13Card car={car} trade={getTradeLabel(myCar, car)} /></li>
+                      <li key={car.id} onClickCapture={() => { try { sessionStorage.setItem('autotrampa_back', '/zamena'); } catch { /* private mode */ } }}><MarketplaceV13Card car={car} trade={getTradeLabel(myCar, car)} /></li>
                     ))}
                   </ul>
                   {list.length > shown && (

@@ -102,7 +102,7 @@ export default function Footer({ hideDesktopHeader = false }: { hideDesktopHeade
                   <span className="hidden max-w-[110px] truncate text-sm text-brand-dark-primary xl:inline">{name}</span>
                 </Link>
               </div>
-            </> : <button className="carbon-nav-link" onClick={() => requireAuth('Prijavi se na AutoTrampu')}>Prijavi se</button>}
+            </> : <button className="carbon-nav-link" onClick={() => requireAuth('Prijavi se na AutoTrampu', undefined, undefined, 'login')}>Prijavi se</button>}
           </div>
         </div>
       </header>

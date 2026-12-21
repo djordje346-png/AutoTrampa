@@ -10,7 +10,7 @@ import { DesktopFooter } from '@/components/DesktopFooter';
 import PublicHeader from '@/components/PublicHeader';
 import { cardCity } from '@/components/MarketplaceV13Card';
 import { formatEuro } from '@/lib/cars';
-import { BRAND_NAMES, CAR_BRANDS } from '@/lib/car-brands';
+import { BRAND_NAMES, CAR_BRANDS, brandLabel } from '@/lib/car-brands';
 import { guestCarStore } from '@/lib/guest-car';
 import styles from './PublicLanding.module.css';
 
@@ -22,7 +22,6 @@ interface PublicLandingProps {
   onRegister: () => void;
 }
 
-const brandLabel = (brand: string) => (brand === 'Skoda' ? 'Škoda' : brand === 'Citroen' ? 'Citroën' : brand);
 
 /** Cut-out photos (Unsplash and Pexels licences), all light cars from the front three-quarter. */
 const BODY_TILES: { type: BodyType; label: string; image: string }[] = [
@@ -106,9 +105,9 @@ function QuickFinder() {
           </select>
         </label>
         <label className={styles.field}>
-          <span>Godište</span>
+          <span>Godište <i className={styles.optional}>(opciono)</i></span>
           <select value={year} onChange={e => setYear(e.target.value)}>
-            <option value="">Nije bitno</option>
+            <option value="">Izaberi</option>
             {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
           </select>
         </label>
@@ -119,6 +118,12 @@ function QuickFinder() {
             <i aria-hidden="true">€</i>
           </span>
         </label>
+        <button type="button" className={styles.unknown} onClick={() => {
+          if (!brand) { setError({ field: 'brand', text: 'Izaberi marku svog auta.' }); return brandRef.current?.focus(); }
+          if (!model) { setError({ field: 'model', text: 'Izaberi model.' }); return modelRef.current?.focus(); }
+          const q = new URLSearchParams({ marka: brand, model, god: year, nepoznata: '1' });
+          router.push(`/zamena?${q.toString()}`);
+        }}>Ne znam koliko vredi</button>
         <button type="submit" className={`${styles.btn} ${styles.btnOrange} ${styles.finderBtn}`} disabled={busy} aria-busy={busy}>
           {busy ? <Loader2 size={18} strokeWidth={2.4} className={styles.spin} aria-hidden="true" /> : <Search size={18} strokeWidth={2.4} aria-hidden="true" />}
           {busy ? 'Tražim zamene…' : 'Pokaži zamene'}
