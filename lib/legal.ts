@@ -2,7 +2,7 @@
 export const LEGAL = {
   operator: 'Đorđe Radovanović',
   country: 'Srbija',
-  email: 'djordje346@gmail.com',
+  email: 'kontakt@autotrampa.rs',
   updated: '4. novembar 2026.',
   termsPath: '/terms',
   privacyPath: '/privacy',
