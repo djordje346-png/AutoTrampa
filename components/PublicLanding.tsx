@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Check, MapPin, Search, ShieldCheck, FileCheck, Handshake } from 'lucide-react';
-import type { Car } from '@/types';
+import { ArrowRight, Check, LayoutGrid, Loader2, MapPin, Search, ShieldCheck, FileCheck, Handshake } from 'lucide-react';
+import type { BodyType, Car } from '@/types';
+import { useSearchPrefs, type SearchFilters } from '@/hooks/use-search-prefs';
 import { DesktopFooter } from '@/components/DesktopFooter';
 import PublicHeader from '@/components/PublicHeader';
 import { cardCity } from '@/components/MarketplaceV13Card';
@@ -22,6 +23,16 @@ interface PublicLandingProps {
 }
 
 const brandLabel = (brand: string) => (brand === 'Skoda' ? 'Škoda' : brand === 'Citroen' ? 'Citroën' : brand);
+
+/** Cut-out photos (Unsplash and Pexels licences), all light cars from the front three-quarter. */
+const BODY_TILES: { type: BodyType; label: string; image: string }[] = [
+  { type: 'SUV', label: 'SUV', image: '/images/body/suv.webp' },
+  { type: 'Sedan', label: 'Limuzina', image: '/images/body/sedan.webp' },
+  { type: 'Caravan', label: 'Karavan', image: '/images/body/caravan.webp' },
+  { type: 'Hatchback', label: 'Hečbek', image: '/images/body/hatchback.webp' },
+  { type: 'Coupe', label: 'Kupe', image: '/images/body/coupe.webp' },
+  { type: 'MPV', label: 'Monovolumen', image: '/images/body/mpv.webp' },
+];
 
 const CURRENT_YEAR = new Date().getFullYear();
 const YEARS = Array.from({ length: CURRENT_YEAR - 1989 }, (_, i) => CURRENT_YEAR - i);
@@ -46,8 +57,12 @@ function QuickFinder() {
   const [model, setModel] = useState('');
   const [year, setYear] = useState('');
   const [price, setPrice] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ field: 'brand' | 'model' | 'price'; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
   const models = brand ? CAR_BRANDS[brand] ?? [] : [];
+  const brandRef = useRef<HTMLSelectElement>(null);
+  const modelRef = useRef<HTMLSelectElement>(null);
+  const priceRef = useRef<HTMLInputElement>(null);
 
   // A car they described before is still there when they come back.
   useEffect(() => {
@@ -63,26 +78,30 @@ function QuickFinder() {
   function submit(e: React.FormEvent) {
     e.preventDefault();
     const value = Number(price);
-    if (!brand || !model) return setError('Izaberi marku i model.');
-    if (!value || value < 300) return setError('Upiši koliko otprilike vredi, u evrima.');
+    // Point at the first thing missing, and move focus there.
+    if (!brand) { setError({ field: 'brand', text: 'Izaberi marku svog auta.' }); return brandRef.current?.focus(); }
+    if (!model) { setError({ field: 'model', text: 'Izaberi model.' }); return modelRef.current?.focus(); }
+    if (!value || value < 300) { setError({ field: 'price', text: 'Upiši koliko otprilike vredi, u evrima.' }); return priceRef.current?.focus(); }
+    setBusy(true);
     guestCarStore.set({ brand, model, year: Number(year) || null, price: value });
     router.push('/zamena');
   }
 
   return (
-    <form className={styles.finder} onSubmit={submit} noValidate aria-label="Šta mogu da dobijem za svoj auto">
+    <form className={styles.finder} onSubmit={submit} noValidate aria-labelledby="finder-title">
+      <p id="finder-title" className={styles.finderTitle}>Tvoj auto</p>
       <div className={styles.finderGrid}>
         <label className={styles.field}>
           <span>Marka</span>
-          <select value={brand} onChange={e => { setBrand(e.target.value); setModel(''); setError(null); }}>
-            <option value="">Izaberi</option>
+          <select ref={brandRef} value={brand} aria-invalid={error?.field === 'brand'} aria-describedby={error?.field === 'brand' ? 'finder-error' : undefined} onChange={e => { setBrand(e.target.value); setModel(''); setError(null); }}>
+            <option value="">Izaberi marku</option>
             {BRAND_NAMES.map(b => <option key={b} value={b}>{brandLabel(b)}</option>)}
           </select>
         </label>
         <label className={styles.field}>
           <span>Model</span>
-          <select value={model} onChange={e => { setModel(e.target.value); setError(null); }} disabled={!brand}>
-            <option value="">{brand ? 'Izaberi' : 'Prvo marka'}</option>
+          <select ref={modelRef} value={model} aria-invalid={error?.field === 'model'} aria-describedby={error?.field === 'model' ? 'finder-error' : undefined} onChange={e => { setModel(e.target.value); setError(null); }} disabled={!brand}>
+            <option value="">{brand ? 'Izaberi model' : 'Prvo marka'}</option>
             {models.map(m => <option key={m} value={m}>{m}</option>)}
           </select>
         </label>
@@ -96,15 +115,18 @@ function QuickFinder() {
         <label className={styles.field}>
           <span>Vrednost, otprilike</span>
           <span className={styles.euro}>
-            <input inputMode="numeric" value={price} placeholder="npr. 7500" onChange={e => { setPrice(e.target.value.replace(/[^\d]/g, '')); setError(null); }} />
+            <input ref={priceRef} inputMode="numeric" autoComplete="off" value={price} placeholder="npr. 7500" aria-invalid={error?.field === 'price'} aria-describedby={error?.field === 'price' ? 'finder-error' : 'finder-note'} onChange={e => { setPrice(e.target.value.replace(/[^\d]/g, '')); setError(null); }} />
             <i aria-hidden="true">€</i>
           </span>
         </label>
-        <button type="submit" className={`${styles.btn} ${styles.btnOrange} ${styles.finderBtn}`}>
-          <Search size={18} strokeWidth={2.4} aria-hidden="true" />Pokaži zamene
+        <button type="submit" className={`${styles.btn} ${styles.btnOrange} ${styles.finderBtn}`} disabled={busy} aria-busy={busy}>
+          {busy ? <Loader2 size={18} strokeWidth={2.4} className={styles.spin} aria-hidden="true" /> : <Search size={18} strokeWidth={2.4} aria-hidden="true" />}
+          {busy ? 'Tražim zamene…' : 'Pokaži zamene'}
         </button>
       </div>
-      {error && <p role="alert" className={styles.finderError}>{error}</p>}
+      {error
+        ? <p id="finder-error" role="alert" className={styles.finderError}>{error.text}</p>
+        : <p id="finder-note" className={styles.finderNote}>Vrednost služi samo za poređenje i nigde se ne objavljuje.</p>}
     </form>
   );
 }
@@ -126,6 +148,8 @@ function LandingCard({ car }: { car: Car }) {
 }
 
 export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn, onRegister }: PublicLandingProps) {
+  const router = useRouter();
+  const { update, reset } = useSearchPrefs();
   const heroRef = useRef<HTMLElement>(null);
   const ctaRef = useRef<HTMLElement>(null);
   const [showStickyCta, setShowStickyCta] = useState(false);
@@ -150,6 +174,13 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
     return [...real, ...demo].slice(0, 8);
   }, [cars]);
 
+  /** Body-style tiles land on Pretraga with just that body style selected. */
+  function openSearch(patch: Partial<SearchFilters>) {
+    reset();
+    update(patch);
+    router.push('/search');
+  }
+
   return (
     <>
       <div className={styles.landing}>
@@ -157,14 +188,16 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
 
         <section ref={heroRef} className={styles.hero} aria-labelledby="landing-title">
           <div className={`app-container ${styles.heroInner}`}>
-            <h1 id="landing-title">Zameni svoj auto, <span>uz doplatu ili bez.</span></h1>
-            <p className={styles.heroSub}>Upiši svoj auto i odmah vidi koje automobile možeš da dobiješ u zamenu.</p>
+            <div className={styles.heroText}>
+              <h1 id="landing-title">Zameni svoj auto, <span>uz doplatu ili bez.</span></h1>
+              <p className={styles.heroSub}>Upiši svoj auto i odmah vidi koje automobile možeš da dobiješ u zamenu.</p>
+              <ul className={styles.perks}>
+                {['Besplatno', 'Bez provizije', 'Bez registracije'].map(perk => (
+                  <li key={perk}><Check size={14} strokeWidth={3} aria-hidden="true" />{perk}</li>
+                ))}
+              </ul>
+            </div>
             <QuickFinder />
-            <ul className={styles.perks}>
-              {['Besplatno', 'Bez provizije', 'Bez registracije'].map(perk => (
-                <li key={perk}><Check size={14} strokeWidth={3} aria-hidden="true" />{perk}</li>
-              ))}
-            </ul>
           </div>
         </section>
 
@@ -183,6 +216,25 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
             ) : (
               <p className={styles.muted}>Još nema oglasa. Budi prvi i dodaj svoj auto.</p>
             )}
+          </div>
+        </section>
+
+        {/* For people who would rather browse than type: one glance, one tap. */}
+        <section className={`${styles.section} ${styles.noTop}`} aria-labelledby="bodies-title">
+          <div className="app-container">
+            <h2 id="bodies-title" className={styles.h3}>Pretraži po tipu vozila</h2>
+            <div className={styles.bodies}>
+              {BODY_TILES.map(({ type, label, image }) => (
+                <button key={type} type="button" className={styles.bodyTile} onClick={() => openSearch({ bodyType: type })}>
+                  <img src={image} alt="" width={560} height={250} loading="lazy" />
+                  {label}
+                </button>
+              ))}
+              <Link href="/search" className={`${styles.bodyTile} ${styles.bodyAll}`}>
+                <span className={styles.bodyAllIcon} aria-hidden="true"><LayoutGrid size={22} strokeWidth={2} /></span>
+                Svi oglasi
+              </Link>
+            </div>
           </div>
         </section>
 
