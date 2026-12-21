@@ -199,13 +199,14 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
             <div className={styles.heroText}>
               <h1 id="landing-title">Zameni svoj auto, <span>uz doplatu ili bez.</span></h1>
               <p className={styles.heroSub}>Upiši svoj auto i odmah vidi koje automobile možeš da dobiješ u zamenu.</p>
-              <ul className={styles.perks}>
-                {['Besplatno', 'Bez provizije', 'Bez registracije'].map(perk => (
-                  <li key={perk}><Check size={14} strokeWidth={3} aria-hidden="true" />{perk}</li>
-                ))}
-              </ul>
             </div>
             <QuickFinder />
+            {/* Only claims that hold: searching needs no account, offers do. */}
+            <ul className={styles.perks}>
+              {['Besplatno', 'Pretraga bez naloga', 'Direktno sa vlasnikom'].map(perk => (
+                <li key={perk}><Check size={14} strokeWidth={3} aria-hidden="true" />{perk}</li>
+              ))}
+            </ul>
           </div>
         </section>
 
