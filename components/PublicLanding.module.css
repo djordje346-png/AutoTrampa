@@ -362,7 +362,7 @@
 .landing .heroInner { display: grid; gap: 20px; padding-block: 26px 28px; }
 .landing .hero h1 { font-size: clamp(36px, 9.4vw, 64px); line-height: .98; }
 .landing .heroSub { max-width: 40ch; margin-top: 12px; font-size: 16.5px; line-height: 1.5; }
-.landing .hero .perks { margin-top: 16px; }
+.landing .hero .perks { margin-top: 0; justify-content: center; }
 
 .finder { padding: 16px; border-radius: 20px; background: #fff; color: var(--ink); box-shadow: 0 2px 4px rgb(0 0 0 / .12), 0 24px 48px -20px rgb(0 0 0 / .6); }
 .landing .finderTitle { margin-bottom: 12px; font: 800 20px/1.1 var(--font-display), sans-serif; color: var(--ink); }
@@ -395,6 +395,7 @@
 /* Desktop: words on the left, the form on the right, so the hero has no empty half. */
 @media (min-width: 1024px) {
   .landing .heroInner { grid-template-columns: minmax(0, 1fr) minmax(400px, 460px); align-items: center; gap: 56px; padding-block: 56px 60px; }
+
   .landing .hero h1 { font-size: clamp(56px, 5.6vw, 76px); }
   .landing .heroSub { max-width: 34ch; font-size: 19px; }
   .finder { padding: 22px; }
@@ -414,7 +415,6 @@
   .landing .finderTitle { display: none; }
   .landing .heroInner { gap: 16px; padding-block: 22px 20px; }
   .landing .heroSub { margin-top: 10px; }
-  .landing .hero .perks { margin-top: 12px; }
   .finder { padding: 14px; }
   .afterHero { padding-top: 24px; }
   .afterHero .grid { margin-top: 14px; }
