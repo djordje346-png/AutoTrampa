@@ -403,3 +403,14 @@
 .landing .bodyAllIcon { height: 56px; }
 @media (min-width: 900px) { .landing .bodies { grid-template-columns: repeat(7, minmax(0, 1fr)); } .landing .bodyTile img, .landing .bodyAllIcon { height: 68px; } }
 @media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+
+/* Phones: the hero ends and the first listings start on the same screen. */
+@media (max-width: 1023px) {
+  .landing .finderTitle { display: none; }
+  .landing .heroInner { gap: 16px; padding-block: 22px 20px; }
+  .landing .heroSub { margin-top: 10px; }
+  .landing .hero .perks { margin-top: 12px; }
+  .finder { padding: 14px; }
+  .afterHero { padding-top: 24px; }
+  .afterHero .grid { margin-top: 14px; }
+}

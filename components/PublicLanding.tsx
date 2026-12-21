@@ -201,7 +201,7 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
           </div>
         </section>
 
-        <section id="popularne-zamene" className={styles.section} aria-labelledby="listings-title">
+        <section id="popularne-zamene" className={`${styles.section} ${styles.afterHero}`} aria-labelledby="listings-title">
           <div className="app-container">
             <div className={styles.head}>
               <h2 id="listings-title" className={styles.h2}>Najnoviji oglasi</h2>
