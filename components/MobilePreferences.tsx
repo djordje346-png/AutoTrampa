@@ -115,7 +115,7 @@ export function MobilePreferences({ hasGarageCar, autoOpen = false, hideTrigger 
       <button type="button" onClick={start} className="flex w-full items-center gap-3 rounded-2xl border border-brand-500/40 bg-brand-500/[.055] px-3.5 py-3.5 text-left shadow-[0_3px_12px_rgba(245,138,56,.06)] dark:bg-brand-500/[.07]">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-500/15 text-brand-text"><ArrowLeftRight size={20}/></span>
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-bold text-app-primary dark:text-app-primary">Šta prihvatam u zamenu</span>
+          <span className="block text-sm font-bold text-app-primary dark:text-app-primary">Uslovi zamene</span>
           <span className="mt-0.5 block truncate text-[11px] text-app-secondary dark:text-app-secondary">
             {mounted ? `${preferences.noTopUp ? 'Bez doplate' : preferences.budget ? `Do ${formatEuro(preferences.budget)}` : 'Budžet nije zadat'} · ${preferences.radius >= 550 ? '500+ km' : `${preferences.radius} km`}${preferences.favoriteModels.length ? ` · ${preferences.favoriteModels.length} omiljenih modela` : ''}` : 'Podesi uslove za svoj auto'}
           </span>
@@ -128,8 +128,8 @@ export function MobilePreferences({ hasGarageCar, autoOpen = false, hideTrigger 
         <section role="dialog" aria-modal="true" aria-labelledby="swap-terms-title" className="flex w-full max-w-lg flex-col overflow-hidden rounded-t-[24px] border border-surface bg-card-surface shadow-2xl sm:rounded-2xl" style={{ maxHeight: 'min(92dvh,800px)' }}>
           <div className="flex items-start justify-between gap-3 border-b border-surface px-5 py-4">
             <div className="min-w-0">
-              <h2 id="swap-terms-title" className="text-lg font-extrabold leading-tight text-app-primary">Šta prihvatam u zamenu</h2>
-              {carName && <p className="mt-0.5 truncate text-[13px] text-app-muted">Za tvoj {carName}</p>}
+              <h2 id="swap-terms-title" className="text-lg font-extrabold leading-tight text-app-primary">Uslovi zamene</h2>
+              {carName && <p className="mt-0.5 truncate text-[13px] text-app-muted">Šta prihvataš za svoj {carName}</p>}
             </div>
             <button type="button" onClick={close} className="control-focus -mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-app-secondary hover:bg-elevated" aria-label="Zatvori"><X size={20} /></button>
           </div>

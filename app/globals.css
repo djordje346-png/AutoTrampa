@@ -46,7 +46,7 @@
     --surface-border: 215.29 34.69% 90.39%;
     --text-primary: 219.13 41.82% 10.78%;
     --text-secondary: 213 19.61% 40%;
-    --text-muted: 213 16.95% 46.27%;
+    --text-muted: 213 17% 43.5%;
     --on-accent: 219.13 41.82% 10.78%;
     --secondary-accent: 214.28571 20.38835% 40.39216%;
     --surface-brand-dark: 220.91 57.89% 7.45%;
@@ -207,16 +207,13 @@
   background-color: hsl(var(--surface-base));
   background-image:
     radial-gradient(ellipse 100% 62% at 12% 0%, rgb(255 255 255 / 0.76), transparent 76%),
-    radial-gradient(ellipse 85% 75% at 100% 100%, rgb(11 22 40 / 0.045), transparent 82%),
-    repeating-linear-gradient(115deg, rgb(11 22 40 / 0.007) 0 1px, transparent 1px 8px);
+    radial-gradient(ellipse 85% 75% at 100% 100%, rgb(11 22 40 / 0.045), transparent 82%);
 }
 
 .dark .theme-atmosphere {
   background-image:
     radial-gradient(ellipse 95% 64% at 12% 0%, rgb(42 59 83 / 0.10), transparent 76%),
-    radial-gradient(ellipse 85% 70% at 100% 100%, rgb(0 0 0 / 0.17), transparent 82%),
-    repeating-linear-gradient(45deg, rgb(226 227 229 / 0.012) 0 1px, transparent 1px 9px),
-    repeating-linear-gradient(135deg, rgb(226 227 229 / 0.008) 0 1px, transparent 1px 9px);
+    radial-gradient(ellipse 85% 70% at 100% 100%, rgb(0 0 0 / 0.17), transparent 82%);
 }
 
 
@@ -227,9 +224,7 @@
   background-color: hsl(var(--surface-base));
   background-image:
     radial-gradient(ellipse 76% 55% at 17% 0%, rgb(255 255 255 / 0.03), transparent 77%),
-    radial-gradient(ellipse 70% 65% at 100% 100%, rgb(0 0 0 / 0.13), transparent 83%),
-    repeating-linear-gradient(135deg, rgb(226 229 231 / 0.022) 0 1px, transparent 1px 8px),
-    repeating-linear-gradient(45deg, rgb(226 229 231 / 0.008) 0 1px, transparent 1px 8px);
+    radial-gradient(ellipse 70% 65% at 100% 100%, rgb(0 0 0 / 0.13), transparent 83%);
 }
 
 /* The hero's opaque Tailwind gradient otherwise hides the woven background.
@@ -401,6 +396,7 @@
   .listing-overlay-button:hover { background: rgb(15 23 42 / .5); }
   .listing-overlay-button.is-active { background: hsl(var(--primary)); border-color: hsl(var(--primary)); color: hsl(var(--control-foreground)); }
   .listing-overlay-button:disabled { opacity: .5; }
+  .listing-overlay-button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 4px hsl(var(--primary)); }
   .listing-photo-control {
     display: inline-flex;
     height: 2.75rem;

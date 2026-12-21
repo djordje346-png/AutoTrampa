@@ -22,7 +22,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const isPublicSearch = pathname === '/search' && !isLoggedIn;
   const isListing = pathname.startsWith('/car/');
   const isPublicListing = isListing && !isLoggedIn;
-  const isLegalPage = pathname === '/terms' || pathname === '/privacy' || pathname === '/help' || pathname === '/safety' || pathname === '/zamena' || pathname.startsWith('/zamena-auta');
+  // Account screens use the app navigation; everything else (help, safety,
+  // /zamena, SEO pages and any unknown address, so the 404 too) is public.
+  const isAppRoute = pathname === '/' || ['/garage', '/messages', '/profile', '/saved', '/search', '/car/', '/auth'].some((prefix) => pathname.startsWith(prefix));
+  const isLegalPage = !isAppRoute;
   const isPublicLegalPage = isLegalPage && !isLoggedIn;
   const hasPublicHeader = authReady && (isPublicSearch || isPublicListing || isPublicLegalPage);
   const hasDesktopAppNavigation = authReady && !isPublicLanding && !hasPublicHeader;
@@ -41,7 +44,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       {hasPublicHeader && (
           <PublicHeader
             onAddCar={() => requireAuth('Prijavi se i dodaj svoj oglas', undefined, '/?intent=add-car')}
-            onSignIn={() => requireAuth('Prijavi se na AutoTrampu')}
+            onSignIn={() => requireAuth('Prijavi se na AutoTrampu', undefined, undefined, 'login')}
             onRegister={() => requireAuth('Napravi AutoTrampa nalog', undefined, undefined, 'register')}
           />
       )}

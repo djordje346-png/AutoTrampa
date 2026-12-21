@@ -34,9 +34,15 @@ The home page carries WebSite/Organization JSON-LD; real listings carry `Car` JS
 a visitor types brand, model, year and a rough value, and sees every listing split into *Slična
 vrednost* (within 1.000 € or 10 %), *Dobijaš doplatu* and *Doplaćuješ* (with a "mogu da doplatim"
 cap). No account needed; the described car is kept in `lib/guest-car.ts` (localStorage
-`autotrampa_guest_car`) and is never published. Signed-in users without a guest car compare
+`autotrampa_guest_car`) and is never published. Without a garage car, the listing page and
+Pretraga also compare against it, so the gap never disappears; offers still need a real car.
+Brand keys in `lib/car-brands.ts` are stored identifiers (`Alfa`, `Land`): show them through
+`brandLabel()`. Signed-in users without a guest car compare
 against their selected garage car. The landing hero's primary button and the public header link
 here.
+
+`LegalPage` has two kinds: `legal` (terms, privacy: update date and operator line) and `guide`
+(help, safety: no legal furniture). `/safety/ugovor` is a printable sample swap contract.
 
 Sign-in is asked for at the moment an action needs an identity, never as a wall. `useAuth()`
 exposes `requireAuth(reason)`: it returns true when the caller may proceed, otherwise it opens

@@ -70,12 +70,11 @@ export default function PublicHeader({ onAddCar, onSignIn, onRegister, landing =
           <a href={howHref} onClick={() => setActiveSection('how')} aria-current={!isSearch && activeSection === 'how' ? 'location' : undefined} className="carbon-nav-link">Kako funkcioniše</a>
           <Link href="/zamena" aria-current={pathname === '/zamena' ? 'page' : undefined} className="carbon-nav-link">Šta mogu da dobijem</Link>
           <Link href="/search" aria-current={isSearch ? 'page' : undefined} className="carbon-nav-link">Oglasi</Link>
-          {!landing && <a href={whyHref} onClick={() => setActiveSection('why')} aria-current={!isSearch && activeSection === 'why' ? 'location' : undefined} className="carbon-nav-link">Zašto AutoTrampa</a>}
         </nav>
 
         <div className="hidden items-center justify-self-end gap-2 lg:flex xl:gap-3">
           <button type="button" onClick={onSignIn} className="carbon-nav-link">Prijavi se</button>
-          <button type="button" onClick={landing ? onAddCar : onRegister} className="carbon-header-cta">{landing ? 'Dodaj svoj auto' : 'Registruj se'}</button>
+          <button type="button" onClick={onAddCar ?? onRegister} className="carbon-header-cta">Dodaj svoj auto</button>
         </div>
 
         <div className="flex items-center gap-2 lg:hidden">
@@ -103,7 +102,6 @@ export default function PublicHeader({ onAddCar, onSignIn, onRegister, landing =
               <a href={howHref} aria-current={!isSearch && activeSection === 'how' ? 'location' : undefined} onClick={() => { setActiveSection('how'); closeMenu(); }} className="carbon-nav-link carbon-menu-link">Kako funkcioniše</a>
               <Link href="/zamena" aria-current={pathname === '/zamena' ? 'page' : undefined} onClick={closeMenu} className="carbon-nav-link carbon-menu-link">Šta mogu da dobijem</Link>
               <Link href="/search" aria-current={isSearch ? 'page' : undefined} onClick={closeMenu} className="carbon-nav-link carbon-menu-link">Oglasi</Link>
-              {!landing && <a href={whyHref} aria-current={!isSearch && activeSection === 'why' ? 'location' : undefined} onClick={() => { setActiveSection('why'); closeMenu(); }} className="carbon-nav-link carbon-menu-link">Zašto AutoTrampa</a>}
               <Link href="/safety" aria-current={pathname === '/safety' ? 'page' : undefined} onClick={closeMenu} className="carbon-nav-link carbon-menu-link">Bezbedna zamena</Link>
               <button type="button" onClick={() => { closeMenu(); (landing ? onAddCar : onRegister)(); }} className="carbon-header-cta mt-4 w-full">{landing ? 'Dodaj svoj auto' : 'Registruj se'}</button>
             </div>

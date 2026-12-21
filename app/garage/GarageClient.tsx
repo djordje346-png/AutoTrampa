@@ -4,7 +4,7 @@ import { LEGAL } from '@/lib/legal';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { TrendingUp, Repeat, Settings2, Gauge, MapPin, Plus, Pencil as Edit3, Trash2, Check, TriangleAlert } from 'lucide-react';
+import { Repeat, Settings2, Gauge, MapPin, Plus, Pencil as Edit3, Trash2, Check, TriangleAlert } from 'lucide-react';
 import { toast } from 'sonner';
 import { carTitle, formatEuro, formatKm } from '@/lib/cars';
 import { transmissionLabel } from '@/lib/labels';
@@ -274,10 +274,6 @@ export default function GarageClient() {
                 <div className="mt-4 border-t border-surface pt-3.5 sm:mt-auto sm:pt-4">
                   <div className="flex items-center justify-between gap-2">
                     <p className="shrink-0 whitespace-nowrap font-sans text-[22px] font-bold leading-none tracking-tight tabular-nums text-app-primary sm:text-[24px]">{formatEuro(car.price)}</p>
-                    <span className="inline-flex min-w-0 items-center gap-1 truncate text-[11px] font-semibold text-app-muted">
-                      <TrendingUp size={12} className="shrink-0 text-brand-text" />
-                      <span className="truncate">{formatEuro(car.estimatedValue)}</span>
-                    </span>
                   </div>
 
                   <div className="mt-3 grid grid-cols-2 gap-2">

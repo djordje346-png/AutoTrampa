@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Star, X } from 'lucide-react';
-import { BRAND_NAMES, CAR_BRANDS } from '@/lib/car-brands';
+import { BRAND_NAMES, CAR_BRANDS, brandLabel } from '@/lib/car-brands';
 import { usePreferences } from '@/hooks/use-preferences';
 import { toast } from 'sonner';
 
@@ -80,7 +80,7 @@ export function FavoriteModelsEditor({ compact = false }: { compact?: boolean })
         <div className={compact ? 'grid grid-cols-1 gap-2' : 'grid grid-cols-1 gap-2 sm:grid-cols-2'}>
           <select aria-label="Marka omiljenog automobila" disabled={!mounted || saving} value={brand} onChange={event => { setBrand(event.target.value); setModel(''); }} className={`min-w-0 rounded-xl border border-surface bg-elevated px-3 text-app-primary dark:border-surface dark:bg-app dark:text-app-primary ${compact ? 'py-2 text-xs' : 'h-12 text-base'}`}>
             <option value="">Izaberi marku</option>
-            {BRAND_NAMES.map(name => <option key={name} value={name}>{name}</option>)}
+            {BRAND_NAMES.map(name => <option key={name} value={name}>{brandLabel(name)}</option>)}
           </select>
           <select aria-label="Omiljeni model" disabled={!mounted || !brand || saving} value={model} onChange={event => void handleModelChange(event.target.value)} className={`min-w-0 rounded-xl border border-surface bg-elevated px-3 text-app-primary dark:border-surface dark:bg-app dark:text-app-primary ${compact ? 'py-2 text-xs' : 'h-12 text-base'}`}>
             <option value="">Izaberi model</option>
