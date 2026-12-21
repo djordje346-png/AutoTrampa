@@ -204,3 +204,18 @@ export function formToMyGarageCar(
   };
 }
 
+
+/**
+ * A soft check, never a blocker: mileage that does not fit the car's age is
+ * usually a typo (a zero too many or too few) and makes the listing look fake.
+ */
+export function mileageHint(form: CarFormType): string | null {
+  if (form.mileageUnknown || !form.mileage.trim()) return null;
+  const km = parseInt(form.mileage, 10);
+  const year = parseInt(String(form.year), 10);
+  if (!Number.isFinite(km) || !Number.isFinite(year)) return null;
+  const age = Math.max(0, CURRENT_YEAR - year);
+  if (age >= 3 && km < age * 2_000) return `Za auto iz ${year}. ovo je vrlo malo kilometara. Proveri da li fali nula.`;
+  if (km > Math.max(age, 1) * 60_000) return 'Ovo je mnogo kilometara za te godine. Proveri da nije nula viška.';
+  return null;
+}

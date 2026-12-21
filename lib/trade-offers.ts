@@ -48,7 +48,7 @@ export function offerError(error: { message?: string } | null | undefined) {
   if (/AUTHENTICATION_REQUIRED/.test(message))
     return "Prijavi se da pošalješ ponudu.";
   if (/RATE_LIMITED/.test(message))
-    return "Poslao si previše ponuda u poslednja 24 sata. Pokušaj ponovo kasnije.";
+    return "Previše ponuda u poslednja 24 sata. Pokušaj ponovo sutra.";
   if (/CAR_NOT_ACTIVE/.test(message))
     return "Ovaj auto je već zamenjen i ne prima ponude.";
   if (/CAR_NOT_FOUND|OFFER_NOT_ACTIVE/.test(message))

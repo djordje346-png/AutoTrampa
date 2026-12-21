@@ -27,6 +27,7 @@ function swapTerms(p: Preferences): string {
   else if (p.budget) parts.push(`doplata do ${formatEuro(p.budget)}`);
   else if (p.tradePreference === 'similar') parts.push('slična vrednost');
   else if (p.tradePreference === 'expensive') parts.push('skuplji auto');
+  else parts.push('bilo koja doplata');
   if (p.radius && p.radius < 550) parts.push(`do ${p.radius} km`);
   return parts.length ? parts.join(' · ') : 'Nisu podešeni';
 }

@@ -126,7 +126,7 @@ export function FilterGroups({ filters, update, className = 'space-y-5' }: Filte
   return (
     <div className={className}>
 
-      <section className="grid min-w-0 gap-2.5 sm:grid-cols-2 sm:gap-3">
+      <section className="grid min-w-0 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-1">
         <div className="min-w-0">
           <label htmlFor="car-filter-brand" className="block text-[11px] font-bold uppercase tracking-[0.08em] text-app-muted">Marka</label>
           <div className="relative mt-1.5">
@@ -165,7 +165,7 @@ export function FilterGroups({ filters, update, className = 'space-y-5' }: Filte
       <section className="min-w-0 w-full max-w-full">
         <div className="flex items-center justify-between gap-2">
           <p className={GROUP_TITLE}>Karoserija</p>
-          <span className="text-[10px] text-app-muted">Prevuci za još</span>
+          <span className="text-xs text-app-muted lg:hidden">Prevuci za još</span>
         </div>
         <div className="mt-1.5 min-w-0 w-full max-w-full overflow-hidden">
           <BodyTypePicker

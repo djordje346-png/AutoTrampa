@@ -92,7 +92,7 @@ export default function Footer({ hideDesktopHeader = false }: { hideDesktopHeade
           </nav>
           <div className="flex shrink-0 items-center gap-2 lg:gap-3">
             <Link href="/?intent=add-car" className="carbon-header-cta !hidden gap-1.5 lg:!inline-flex">
-              <Plus size={18} strokeWidth={2.4} aria-hidden="true" /><span>Dodaj oglas</span>
+              <Plus size={18} strokeWidth={2.4} aria-hidden="true" /><span>Dodaj auto</span>
             </Link>
             {isLoggedIn ? <>
               <HeaderCarSelector cars={cars} selectedCar={selectedCar} ready={garageReady} canAddCar={canAddCar} selectCar={selectCar} onAddCar={addVehicle} onEditCar={editVehicle} />

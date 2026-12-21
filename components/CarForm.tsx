@@ -152,7 +152,7 @@ export default function CarFormComponent({
             <div className="flex items-center justify-between gap-4">
               <div className="min-w-0">
                 <h1 id="car-form-title" className="truncate text-base font-bold text-app-primary dark:text-app-primary sm:text-lg">
-                  {editingCar ? 'Izmeni automobil' : 'Dodaj oglas'}
+                  {editingCar ? 'Izmeni automobil' : 'Dodaj svoj auto'}
                 </h1>
                 <p className="mt-0.5 text-xs text-app-muted">Korak {step} od 3</p>
               </div>

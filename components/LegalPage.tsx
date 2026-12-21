@@ -14,8 +14,9 @@ export default function LegalPage({ title, intro, children, kind = 'legal' }: { 
         <nav aria-label={guide ? 'Pomoć' : 'Pravila i privatnost'} className="mb-6 flex flex-wrap gap-x-5 gap-y-1 text-sm">
           <Link href="/" className="inline-flex min-h-[40px] items-center rounded text-app-secondary underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500">Početna</Link>
           {guide ? <>
-            <Link href="/help" aria-current={title === 'Česta pitanja' ? 'page' : undefined} className="inline-flex min-h-[40px] items-center rounded text-brand-text underline underline-offset-4">Česta pitanja</Link>
-            <Link href="/safety" aria-current={title === 'Bezbedna zamena' ? 'page' : undefined} className="inline-flex min-h-[40px] items-center rounded text-brand-text underline underline-offset-4">Bezbedna zamena</Link>
+            {[['/help', 'Česta pitanja'], ['/safety', 'Bezbedna zamena']].map(([href, label]) => title === label
+              ? <span key={href} aria-current="page" className="inline-flex min-h-[40px] items-center font-semibold text-app-primary">{label}</span>
+              : <Link key={href} href={href} className="inline-flex min-h-[40px] items-center rounded text-brand-text underline underline-offset-4">{label}</Link>)}
           </> : <>
           <Link href={LEGAL.termsPath} aria-current={title === 'Uslovi korišćenja' ? 'page' : undefined} className="inline-flex min-h-[40px] items-center rounded text-brand-text underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500">Uslovi korišćenja</Link>
           <Link href={LEGAL.privacyPath} aria-current={title === 'Politika privatnosti' ? 'page' : undefined} className="inline-flex min-h-[40px] items-center rounded text-brand-text underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500">Politika privatnosti</Link>
@@ -26,7 +27,7 @@ export default function LegalPage({ title, intro, children, kind = 'legal' }: { 
           <h1 className="text-3xl font-bold tracking-tight text-app-primary sm:text-4xl">{title}</h1>
           <p className="mt-4 text-base leading-7 text-app-secondary">{intro}</p>
         </header>
-        <div className="space-y-7 rounded-2xl border border-surface bg-card-surface p-5 text-sm leading-7 text-app-secondary sm:p-8 [&_h2]:mb-2 [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-app-primary [&_p+p]:mt-3 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5 [&_a]:break-words [&_a]:text-brand-text [&_a]:underline [&_a]:underline-offset-4 [&_a]:rounded [&_a:focus-visible]:outline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-brand-500">
+        <div className="space-y-7 rounded-2xl border border-surface bg-card-surface p-5 text-sm leading-7 [&_p]:max-w-[68ch] [&_ul]:max-w-[68ch] text-app-secondary sm:p-8 [&_h2]:mb-2 [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-app-primary [&_p+p]:mt-3 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5 [&_a]:break-words [&_a]:text-brand-text [&_a]:underline [&_a]:underline-offset-4 [&_a]:rounded [&_a:focus-visible]:outline [&_a:focus-visible]:outline-2 [&_a:focus-visible]:outline-brand-500">
           {children}
         </div>
         <aside className="mt-6 rounded-2xl border border-surface bg-elevated p-5 text-sm leading-7 text-app-secondary">

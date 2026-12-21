@@ -53,7 +53,7 @@ export function FavoriteModelsEditor({ compact = false }: { compact?: boolean })
               <Star size={14} className="text-brand-text" /> Omiljeni modeli
             </p>
             <p className="mt-1 text-[11px] leading-relaxed text-app-muted">
-              Izaberi do 5 modela. Oni će imati prednost u pretrazi i Swipe režimu, ali ostala vozila ostaju dostupna.
+              Izaberi do 5 modela. Oni će imati prednost u pretrazi i Svajpu, ali ostala vozila ostaju dostupna.
             </p>
           </div>
           <span className="shrink-0 rounded-full bg-brand-500/10 px-2 py-1 text-[10px] font-bold text-brand-text">{selected.length}/5</span>
