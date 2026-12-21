@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Check, LayoutGrid, Loader2, MapPin, Search, ShieldCheck, FileCheck, Handshake } from 'lucide-react';
+import { ArrowRight, LayoutGrid, Loader2, MapPin, Search, ShieldCheck, FileCheck, Handshake } from 'lucide-react';
 import type { BodyType, Car } from '@/types';
 import { useSearchPrefs, type SearchFilters } from '@/hooks/use-search-prefs';
 import { DesktopFooter } from '@/components/DesktopFooter';
@@ -201,12 +201,6 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
               <p className={styles.heroSub}>Upiši svoj auto i odmah vidi koje automobile možeš da dobiješ u zamenu.</p>
             </div>
             <QuickFinder />
-            {/* Only claims that hold: searching needs no account, offers do. */}
-            <ul className={styles.perks}>
-              {['Besplatno', 'Pretraga bez naloga', 'Direktno sa vlasnikom'].map(perk => (
-                <li key={perk}><Check size={14} strokeWidth={3} aria-hidden="true" />{perk}</li>
-              ))}
-            </ul>
           </div>
         </section>
 

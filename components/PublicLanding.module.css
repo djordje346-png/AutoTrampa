@@ -394,9 +394,8 @@
 
 /* Desktop: words on the left, the form on the right, so the hero has no empty half. */
 @media (min-width: 1024px) {
-  .landing .heroInner { grid-template-columns: minmax(0, 1fr) minmax(400px, 460px); align-items: center; gap: 16px 56px; padding-block: 56px 48px; }
-  .landing .hero .perks { grid-column: 2; }
-  .landing .heroText { grid-row: span 2; }
+  .landing .heroInner { grid-template-columns: minmax(0, 1fr) minmax(400px, 460px); align-items: center; gap: 56px; padding-block: 56px 60px; }
+
   .landing .hero h1 { font-size: clamp(56px, 5.6vw, 76px); }
   .landing .heroSub { max-width: 34ch; font-size: 19px; }
   .finder { padding: 22px; }
