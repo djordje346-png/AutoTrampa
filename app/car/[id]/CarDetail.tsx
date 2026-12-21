@@ -4,12 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ReportListingSheet } from '@/components/ReportListingSheet';
-import { Flag, HeartHandshake, MessageCircle, ArrowLeftRight, Phone, MapPin, Gauge, Fuel, Settings2, Calendar, Zap, Share2, Check, Plus, Pencil, CarFront, ChevronLeft, ChevronRight, Maximize2, ImageOff, Palette } from 'lucide-react';
+import { Flag, HeartHandshake, MessageCircle, ArrowLeftRight, Phone, MapPin, Gauge, Fuel, Settings2, Calendar, Zap, Share2, Check, Plus, Pencil, CarFront, ChevronLeft, ChevronRight, Maximize2, ImageOff, Info, Palette } from 'lucide-react';
 import { carTitle, formatEuro, formatKm, formatYear } from '@/lib/cars';
 import { getTradeLabel } from '@/lib/trade';
 import { guestCarStore } from '@/lib/guest-car';
 import { usePersistentStore } from '@/lib/persistent-store';
-import TradeBadge from '@/components/TradeBadge';
 import { bodyLabel, fuelLabel, transmissionLabel, vehicleConditionLabel } from '@/lib/labels';
 import { carSubtitle, displayValue } from '@/lib/car-row';
 import { getCarImages, type Car, type MyGarageCar } from '@/types';
@@ -45,6 +44,8 @@ function knownValue(value: string | null | undefined) {
  * `page.tsx`), so this component always receives a car and never has to show a
  * client-side "loading" or "not found" state.
  */
+const TONE_TEXT = { even: 'text-tone-info', 'they-add': 'text-tone-positive', 'you-add': 'text-tone-negative' } as const;
+
 export default function CarDetail({ car: listing }: { car: Car }) {
   const router = useRouter();
   const [editedListing, setEditedListing] = useState<MyGarageCar | null>(null);
@@ -312,8 +313,8 @@ export default function CarDetail({ car: listing }: { car: Car }) {
                   <ArrowLeftRight size={16} className="text-app-muted" aria-hidden="true" />
                   <div className="min-w-0 text-right"><p className="text-[12px] text-app-muted">Ovaj auto</p><p className="mt-1 break-words text-sm font-semibold">{brandLabel(car.brand)} {car.model}</p><p className="mt-1 text-xs tabular-nums text-app-secondary">{formatEuro(car.price)}</p></div>
                 </div>
-                <TradeBadge trade={tl} className="mt-3 w-full justify-center whitespace-normal rounded-lg px-3 py-2 text-xs" />
-                <p className="mt-2 text-[12px] leading-relaxed text-app-muted">Orijentaciona razlika oglašenih vrednosti. Konačnu doplatu dogovarate direktno.{comparingGuest && ' Da bi poslao ponudu, dodaj svoj auto besplatno.'}</p>
+                <p className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-surface px-3 py-2 text-sm"><span className="text-app-secondary">Razlika</span><strong className={`text-right font-bold tabular-nums ${TONE_TEXT[tl.tone]}`}>{tl.label}</strong></p>
+                <p className="mt-2 text-[12px] leading-relaxed text-app-muted">Orijentaciona razlika oglašenih vrednosti. Konačnu doplatu dogovarate direktno.{comparingGuest && <> Za slanje ponude <Link href="/garage" className="font-semibold text-brand-text hover:underline">dodaj svoj auto besplatno</Link>.</>}</p>
               </> : <>
                 <p className="mt-2 text-xs leading-relaxed text-app-secondary">Upiši svoj auto da vidiš kolika je doplata za ovaj.</p>
                 {!isLoggedIn && <Link href="/zamena" className="mt-3 inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-brand-text"><ArrowLeftRight size={16} aria-hidden="true" />Šta mogu da dobijem za svoj auto</Link>}
@@ -323,7 +324,7 @@ export default function CarDetail({ car: listing }: { car: Car }) {
             {isOwner ? <div className="hidden lg:block"><button onClick={handleOwnListingEdit} disabled={!garageMounted} className="btn-primary min-h-[48px] w-full text-sm disabled:opacity-60"><Pencil size={17} aria-hidden="true" />{ownerActionLabel}</button></div> : authReady && <>
               <div className="hidden lg:block">
               {isDemo
-                ? <p className="rounded-xl border border-surface bg-elevated px-4 py-3 text-sm text-app-secondary">Demo oglas – ne prima ponude. <Link href="/search" className="font-semibold text-brand-text hover:underline">Pogledaj prave oglase</Link></p>
+                ? <p className="flex items-start gap-2 text-sm leading-relaxed text-app-secondary"><Info size={17} className="mt-0.5 shrink-0 text-tone-info" aria-hidden="true" /><span>Ovo je demo oglas i ne prima ponude. <Link href="/search" className="font-semibold text-brand-text hover:underline">Pogledaj prave oglase</Link></span></p>
                 : <button type="button" onClick={handleOfferClick} className="btn-primary min-h-[48px] w-full text-[15px]"><ArrowLeftRight size={19} aria-hidden="true" />Ponudi zamenu</button>}
               {!isDemo && <button onClick={() => void handleMessage()} disabled={openingChat} className={`${CHIP} mt-2 w-full disabled:opacity-60`}><MessageCircle size={17} aria-hidden="true" />{openingChat ? 'Otvaram razgovor…' : 'Pošalji poruku'}</button>}
               </div>
@@ -361,8 +362,8 @@ export default function CarDetail({ car: listing }: { car: Car }) {
       </section>
       {authReady && !lightboxOpen && !offerOpen && !ownEditOpen && <div style={isLoggedIn && bottomNavHeight !== null ? { bottom: bottomNavHeight } : undefined} className={`fixed inset-x-0 z-40 border-t border-surface bg-card-surface px-4 py-3 shadow-[0_-10px_24px_-14px_rgb(11_22_40/0.4)] lg:hidden ${isLoggedIn ? 'bottom-[calc(72px+env(safe-area-inset-bottom))]' : 'bottom-0 pb-[calc(12px+env(safe-area-inset-bottom))]'}`}>
         <div className="mx-auto flex max-w-2xl items-center gap-3">
-          {showTrade && tl ? <TradeBadge trade={tl} variant="card" className="shrink-0" /> : <p className="min-w-0 shrink-0 font-heading text-lg font-bold tabular-nums text-app-primary">{formatEuro(car.price)}</p>}
-          {isOwner ? <button onClick={handleOwnListingEdit} disabled={!garageMounted} className="btn-primary min-h-[48px] min-w-0 flex-1 px-3 text-sm disabled:opacity-60"><Pencil size={17} aria-hidden="true" /><span className="truncate">{ownerActionLabel}</span></button> : <button onClick={handleOfferClick} className={`btn-primary min-h-[48px] min-w-0 flex-1 px-3 text-sm ${isDemo ? 'opacity-60' : ''}`}><ArrowLeftRight size={18} className="shrink-0" aria-hidden="true" /><span className="truncate">{isDemo ? 'Demo oglas' : 'Ponudi zamenu'}</span></button>}
+          {isDemo && !isOwner ? null : showTrade && tl ? <div className="shrink-0 leading-tight"><p className="text-[12px] text-app-muted">{tl.tone === 'you-add' ? 'Doplaćuješ' : tl.tone === 'they-add' ? 'Dobijaš' : 'Razlika'}</p><p className={`font-heading text-lg font-bold tabular-nums ${TONE_TEXT[tl.tone]}`}>{tl.tone === 'even' ? 'Ravna' : formatEuro(Math.abs(tl.diff))}</p></div> : <p className="min-w-0 shrink-0 font-heading text-lg font-bold tabular-nums text-app-primary">{formatEuro(car.price)}</p>}
+          {isOwner ? <button onClick={handleOwnListingEdit} disabled={!garageMounted} className="btn-primary min-h-[48px] min-w-0 flex-1 px-3 text-sm disabled:opacity-60"><Pencil size={17} aria-hidden="true" /><span className="truncate">{ownerActionLabel}</span></button> : isDemo ? <><p className="min-w-0 flex-1 text-[13px] leading-snug text-app-secondary">Demo oglas, ne prima ponude.</p><Link href="/search" className={`${CHIP} shrink-0 px-4`}>Pravi oglasi</Link></> : <button onClick={handleOfferClick} className="btn-primary min-h-[48px] min-w-0 flex-1 px-3 text-sm"><ArrowLeftRight size={18} className="shrink-0" aria-hidden="true" /><span className="truncate">Ponudi zamenu</span></button>}
           {!isOwner && !isDemo && <button onClick={() => void handleMessage()} disabled={openingChat} aria-label="Pošalji poruku vlasniku" className={`${CHIP} h-12 w-12 shrink-0 disabled:opacity-60`}><MessageCircle size={20} aria-hidden="true" /></button>}
         </div>
       </div>}

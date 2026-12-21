@@ -60,14 +60,17 @@ export default function SearchClient() {
    * garage, so it falls back to price when there is nothing to compare against.
    */
   const effectiveSort = filters.sortBy === 'trade' && selectedCar === null ? 'newest' : filters.sortBy;
+  // A visitor with only a described car can still ask for the closest swaps first.
+  const guestTradeSort = filters.sortBy === 'trade' && selectedCar === null && badgeCar !== null;
 
   // Same split as the feed: search filters first, then whether each result
   // suits the selected car's preferences. Misfits are listed last, labelled.
   const myCarForTrade = showTrade ? selectedCar : null;
-  const searchResults = useMemo(
-    () => filterCars(marketplaceCars, { ...filters, sortBy: effectiveSort }, selectedCar, preferences, selectedCar?.city ?? ''),
-    [marketplaceCars, filters, effectiveSort, selectedCar, preferences],
-  );
+  const searchResults = useMemo(() => {
+    const list = filterCars(marketplaceCars, { ...filters, sortBy: effectiveSort }, selectedCar, preferences, selectedCar?.city ?? '');
+    if (!guestTradeSort || !badgeCar) return list;
+    return [...list].sort((a, b) => Math.abs(a.price - badgeCar.price) - Math.abs(b.price - badgeCar.price));
+  }, [marketplaceCars, filters, effectiveSort, selectedCar, preferences, guestTradeSort, badgeCar]);
   const { matching: results, outside: outsideCars } = useMemo(
     () => partitionByPreferences(searchResults, myCarForTrade, preferences),
     [searchResults, myCarForTrade, preferences],
@@ -154,11 +157,11 @@ export default function SearchClient() {
           <label className="ml-auto flex flex-shrink-0 items-center gap-2 text-[13px] font-semibold text-app-secondary">
             Sortiraj
             <select
-              value={filters.sortBy === 'trade' && !showTrade ? 'newest' : filters.sortBy}
+              value={filters.sortBy === 'trade' && !badgeCar ? 'newest' : filters.sortBy}
               onChange={(e) => updateFilters({ sortBy: e.target.value as typeof filters.sortBy })}
               className="control-focus min-h-[40px] rounded-lg border border-surface bg-elevated px-2.5 text-[14px] font-semibold text-app-primary"
             >
-              {showTrade && <option value="trade">Najbolja zamena</option>}
+              {badgeCar && <option value="trade">Najbolja zamena</option>}
               <option value="newest">Najnoviji oglasi</option>
               <option value="price-asc">Cena: od najniže</option>
               <option value="price-desc">Cena: od najviše</option>
@@ -168,6 +171,27 @@ export default function SearchClient() {
         </div>
         </div>
       </header>
+
+      {/* The gap is the product: without a car to compare against, ask for one. */}
+      {authReady && !showTrade && (
+        <div className="app-container pt-4">
+          {badgeCar ? (
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-app-secondary">
+              <ArrowLeftRight size={15} className="text-brand-text" aria-hidden="true" />
+              Doplata je računata za <strong className="font-semibold text-app-primary">{brandLabel(badgeCar.brand)} {badgeCar.model} · {formatEuro(badgeCar.price)}</strong>
+              <Link href="/zamena" className="font-semibold text-brand-text hover:underline">Izmeni</Link>
+            </p>
+          ) : (
+            <Link href="/zamena" className="control-focus flex items-center justify-between gap-3 rounded-2xl border border-surface bg-card-surface px-4 py-3 hover:bg-hover-surface">
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold text-app-primary">Vidi doplatu za svaki oglas</span>
+                <span className="block text-[13px] text-app-secondary">Upiši svoj auto i otprilike koliko vredi. Bez naloga.</span>
+              </span>
+              <span className="btn-primary inline-flex min-h-[40px] shrink-0 items-center px-4 text-sm">Upiši auto</span>
+            </Link>
+          )}
+        </div>
+      )}
 
       <div className="app-container pt-4 pb-2 flex items-center justify-between">
         <p className="text-[13px] text-app-muted tabular-nums" aria-live="polite">
