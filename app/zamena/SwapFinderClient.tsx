@@ -63,7 +63,10 @@ export default function SwapFinderClient() {
   const [wanted, setWanted] = useState<BodyType | null>(null);
 
   // The car being compared: what the visitor typed, otherwise their own garage car.
-  const myCar: GuestCar | null = guest ?? (selectedCar ? { brand: selectedCar.brand, model: selectedCar.model, year: selectedCar.year, price: selectedCar.price } : null);
+  const myCar: GuestCar | null = useMemo(
+    () => guest ?? (selectedCar ? { brand: selectedCar.brand, model: selectedCar.model, year: selectedCar.year, price: selectedCar.price } : null),
+    [guest, selectedCar],
+  );
   const showForm = guestReady && garageReady && (editing || !myCar);
 
   // Fill the form from whatever we are comparing against when it opens.
