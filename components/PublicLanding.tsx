@@ -158,9 +158,9 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
               <h1 id="landing-title">Zameni auto.<span>Bez prodaje.</span></h1>
               <p className={styles.heroSub}>Ponudi svoj auto u zamenu, vidi doplatu za svaki oglas i dogovori se direktno sa vlasnikom.</p>
               <div className={styles.heroActions}>
-                <button type="button" className={`${styles.btn} ${styles.btnOrange}`} onClick={onAddCar}>
-                  Dodaj svoj auto<ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
-                </button>
+                <Link href="/zamena" className={`${styles.btn} ${styles.btnOrange}`}>
+                  Šta mogu da dobijem?<ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
+                </Link>
                 <Link href="/search" className={`${styles.btn} ${styles.btnGhost}`}>Pogledaj oglase</Link>
               </div>
               <ul className={styles.perks}>

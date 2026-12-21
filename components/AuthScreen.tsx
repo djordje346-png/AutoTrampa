@@ -144,7 +144,7 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
               type="button"
               aria-pressed={tab === key}
               onClick={() => switchTab(key)}
-              className={`min-h-11 flex-1 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:focus-visible:ring-offset-card ${
+              className={`min-h-[44px] flex-1 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:focus-visible:ring-offset-card ${
                 tab === key
                   ? 'bg-brand-500 text-on-accent shadow-sm'
                   : 'text-app-secondary hover:bg-card-surface hover:text-app-primary dark:text-app-secondary dark:hover:bg-elevated dark:hover:text-white'
@@ -242,7 +242,7 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
                 type="button"
                 onClick={handlePasswordReset}
                 disabled={submitting}
-                className="min-h-10 rounded-md px-2 text-sm font-medium text-brand-text transition-colors hover:underline disabled:cursor-not-allowed disabled:opacity-60"
+                className="min-h-[40px] rounded-md px-2 text-sm font-medium text-brand-text transition-colors hover:underline disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Zaboravili ste lozinku?
               </button>
@@ -252,7 +252,7 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
           <button
             type="submit"
             disabled={submitting}
-            className="btn-primary min-h-12 w-full text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:focus-visible:ring-offset-card"
+            className="btn-primary min-h-[48px] w-full text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:focus-visible:ring-offset-card"
           >
             {submitting ? 'Obrađujem…' : tab === 'login' ? 'Prijavi se' : 'Napravi nalog'}
             {!submitting && <ArrowRight size={17} strokeWidth={2.5} aria-hidden="true" />}
@@ -277,7 +277,7 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
           <button
             type="button"
             onClick={() => switchTab(tab === 'login' ? 'register' : 'login')}
-            className="min-h-10 rounded-md px-1 font-semibold text-brand-text transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="min-h-[40px] rounded-md px-1 font-semibold text-brand-text transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {tab === 'login' ? 'Registruj se' : 'Prijavi se'}
           </button>

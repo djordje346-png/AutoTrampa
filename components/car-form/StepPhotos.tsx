@@ -51,7 +51,7 @@ export function StepPhotos({ form, images, setImages, openEquipmentGroups, toggl
                       type="button"
                       aria-expanded={isOpen}
                       onClick={() => toggleEquipmentGroup(category.id)}
-                      className="flex min-h-12 w-full items-center gap-2.5 px-3 text-left transition-colors hover:bg-elevated"
+                      className="flex min-h-[48px] w-full items-center gap-2.5 px-3 text-left transition-colors hover:bg-elevated"
                     >
                       <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-brand-500/20 bg-brand-500/10 text-brand-text">
                         <CatIcon size={14} />

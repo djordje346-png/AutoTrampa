@@ -300,7 +300,7 @@ export default function GarageClient() {
                   </div>
 
                   <button type="button" onClick={() => { selectCar(car.id); setPreferencesCarId(car.id); }}
-                    className="mt-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-brand-500/35 bg-brand-500/10 px-4 text-xs font-semibold text-brand-text transition-colors hover:bg-brand-500/15">
+                    className="mt-2 flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-brand-500/35 bg-brand-500/10 px-4 text-xs font-semibold text-brand-text transition-colors hover:bg-brand-500/15">
                     <Settings2 size={15} /> Preferencije za ovaj auto
                   </button>
 
@@ -313,7 +313,7 @@ export default function GarageClient() {
                     type="button"
                     disabled={statusBusyId === car.id}
                     onClick={() => void toggleTraded(car)}
-                    className="mt-2 flex min-h-10 w-full items-center justify-center gap-2 rounded-xl border border-surface bg-elevated px-4 text-xs font-semibold text-app-secondary transition-colors hover:bg-hover-surface disabled:opacity-60"
+                    className="mt-2 flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-surface bg-elevated px-4 text-xs font-semibold text-app-secondary transition-colors hover:bg-hover-surface disabled:opacity-60"
                   >
                     <Repeat size={15} />
                     {car.status === 'traded' ? 'Vrati oglas među aktivne' : 'Označi kao zamenjen'}
@@ -323,7 +323,7 @@ export default function GarageClient() {
                   {!isSelected && (
                     <button
                       onClick={() => selectCar(car.id)}
-                      className="mt-2 flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-brand-500/35 bg-brand-500/10 px-4 text-sm font-semibold text-brand-text transition-colors hover:bg-brand-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/60 focus-visible:ring-offset-2"
+                      className="mt-2 flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-brand-500/35 bg-brand-500/10 px-4 text-sm font-semibold text-brand-text transition-colors hover:bg-brand-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/60 focus-visible:ring-offset-2"
                     >
                       <Check size={15} className="shrink-0" />
                       Postavi kao aktivno

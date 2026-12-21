@@ -68,6 +68,7 @@ export default function PublicHeader({ onAddCar, onSignIn, onRegister, landing =
 
         <nav aria-label="Glavni meni" className="hidden items-center justify-center gap-1 lg:flex xl:gap-2">
           <a href={howHref} onClick={() => setActiveSection('how')} aria-current={!isSearch && activeSection === 'how' ? 'location' : undefined} className="carbon-nav-link">Kako funkcioniše</a>
+          <Link href="/zamena" aria-current={pathname === '/zamena' ? 'page' : undefined} className="carbon-nav-link">Šta mogu da dobijem</Link>
           <Link href="/search" aria-current={isSearch ? 'page' : undefined} className="carbon-nav-link">Oglasi</Link>
           {!landing && <a href={whyHref} onClick={() => setActiveSection('why')} aria-current={!isSearch && activeSection === 'why' ? 'location' : undefined} className="carbon-nav-link">Zašto AutoTrampa</a>}
         </nav>
@@ -100,6 +101,7 @@ export default function PublicHeader({ onAddCar, onSignIn, onRegister, landing =
           <nav ref={mobileMenuRef} id="public-mobile-menu" aria-label="Mobilni meni" className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-b border-brand-dark bg-brand-dark px-4 pb-5 pt-2 lg:hidden">
             <div className="mx-auto flex max-w-7xl flex-col">
               <a href={howHref} aria-current={!isSearch && activeSection === 'how' ? 'location' : undefined} onClick={() => { setActiveSection('how'); closeMenu(); }} className="carbon-nav-link carbon-menu-link">Kako funkcioniše</a>
+              <Link href="/zamena" aria-current={pathname === '/zamena' ? 'page' : undefined} onClick={closeMenu} className="carbon-nav-link carbon-menu-link">Šta mogu da dobijem</Link>
               <Link href="/search" aria-current={isSearch ? 'page' : undefined} onClick={closeMenu} className="carbon-nav-link carbon-menu-link">Oglasi</Link>
               {!landing && <a href={whyHref} aria-current={!isSearch && activeSection === 'why' ? 'location' : undefined} onClick={() => { setActiveSection('why'); closeMenu(); }} className="carbon-nav-link carbon-menu-link">Zašto AutoTrampa</a>}
               <Link href="/safety" aria-current={pathname === '/safety' ? 'page' : undefined} onClick={closeMenu} className="carbon-nav-link carbon-menu-link">Bezbedna zamena</Link>

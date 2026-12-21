@@ -24,6 +24,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     { url: siteUrl, lastModified: now, changeFrequency: 'daily', priority: 1 },
+    { url: `${siteUrl}/zamena`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
     { url: `${siteUrl}/search`, lastModified: now, changeFrequency: 'daily', priority: 0.8 },
     { url: `${siteUrl}/zamena-auta`, lastModified: now, changeFrequency: 'weekly', priority: 0.8 },
     ...SEO_PAGES.map((page) => ({ url: `${siteUrl}/zamena-auta/${page.slug}`, lastModified: now, changeFrequency: 'daily' as const, priority: 0.8 })),
