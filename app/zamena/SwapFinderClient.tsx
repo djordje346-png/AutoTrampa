@@ -12,7 +12,8 @@ import { useMarketplace } from '@/hooks/use-marketplace';
 import { useGarage } from '@/hooks/use-garage';
 import { useAuth } from '@/hooks/use-auth';
 import MarketplaceV13Card from '@/components/MarketplaceV13Card';
-import type { Car } from '@/types';
+import type { BodyType, Car } from '@/types';
+import { BODY_LABELS } from '@/lib/labels';
 
 type Group = 'similar' | 'receive' | 'pay';
 
@@ -20,6 +21,13 @@ const CURRENT_YEAR = new Date().getFullYear();
 const YEARS = Array.from({ length: CURRENT_YEAR - 1989 }, (_, i) => CURRENT_YEAR - i);
 const PAY_LIMITS = [2000, 5000, 10000, null] as const;
 const PAGE = 12;
+/** The body styles people actually ask for in a swap; the rest stay under "Bilo šta". */
+const WANTED: BodyType[] = ['SUV', 'Caravan', 'Sedan', 'Hatchback', 'MPV'];
+
+/** More than 15 % above the most expensive similar listing reads as wishful. */
+function overpriced(value: number, hint: { max: number } | null) {
+  return !!hint && value > hint.max * 1.15;
+}
 
 /** "Similar value" is a band, not exact money: within 1.000 € or 10 %, whichever is wider. */
 function similarBand(price: number) {
@@ -52,6 +60,7 @@ export default function SwapFinderClient() {
   const [group, setGroup] = useState<Group>('similar');
   const [payLimit, setPayLimit] = useState<number | null>(5000);
   const [shown, setShown] = useState(PAGE);
+  const [wanted, setWanted] = useState<BodyType | null>(null);
 
   // The car being compared: what the visitor typed, otherwise their own garage car.
   const myCar: GuestCar | null = guest ?? (selectedCar ? { brand: selectedCar.brand, model: selectedCar.model, year: selectedCar.year, price: selectedCar.price } : null);
@@ -71,17 +80,23 @@ export default function SwapFinderClient() {
   const models = brand ? CAR_BRANDS[brand] ?? [] : [];
 
   // A price hint from listings of the same model, so "how much is it worth" is not a blind guess.
-  const hint = useMemo(() => {
-    if (!brand || !model) return null;
-    const y = Number(year) || null;
+  const hintFor = (b: string, m: string, y: number | null) => {
+    if (!b || !m) return null;
     const same = cars
-      .filter((c) => c.brand === brand && c.model === model && c.price > 0 && (!y || !c.year || Math.abs(c.year - y) <= 3))
+      .filter((c) => c.brand === b && c.model === m && c.price > 0 && (!y || !c.year || Math.abs(c.year - y) <= 3))
       .map((c) => c.price)
-      .sort((a, b) => a - b);
+      .sort((a, z) => a - z);
     if (same.length < 2) return null;
     const mid = same[Math.floor(same.length / 2)];
     return { min: same[0], max: same[same.length - 1], mid: Math.round(mid / 100) * 100, count: same.length };
-  }, [cars, brand, model, year]);
+  };
+  const hint = useMemo(() => hintFor(brand, model, Number(year) || null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [cars, brand, model, year]);
+  const savedHint = useMemo(() => (myCar ? hintFor(myCar.brand, myCar.model, myCar.year) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [cars, myCar?.brand, myCar?.model, myCar?.year]);
+  const typedValue = Number(price) || 0;
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -102,6 +117,7 @@ export default function SwapFinderClient() {
     for (const car of cars) {
       if (userId && car.ownerId === userId) continue;
       if (car.status && car.status !== 'active') continue;
+      if (wanted && car.bodyType !== wanted) continue;
       empty[groupOf(car.price - myCar.price, band)].push(car);
     }
     const byGap = (a: Car, b: Car) => Math.abs(a.price - myCar.price) - Math.abs(b.price - myCar.price);
@@ -109,7 +125,7 @@ export default function SwapFinderClient() {
     empty.receive.sort(byGap);
     empty.pay.sort(byGap);
     return empty;
-  }, [cars, myCar, userId]);
+  }, [cars, myCar, userId, wanted]);
 
   const list = group === 'pay' && payLimit != null && myCar
     ? results.pay.filter((c) => c.price - myCar.price <= payLimit)
@@ -169,7 +185,12 @@ export default function SwapFinderClient() {
             </div>
 
             <div id="price-hint" className="mt-3 min-h-[20px] text-[13px] text-app-secondary">
-              {hint ? (
+              {hint && overpriced(typedValue, hint) ? (
+                <span className="text-tone-warn">
+                  Slični oglasi su {formatEuro(hint.min)} – {formatEuro(hint.max)}. Sa realnom vrednošću dobićeš više odgovora.{' '}
+                  <button type="button" onClick={() => setPrice(String(hint.mid))} className="control-focus rounded font-semibold text-brand-text underline underline-offset-2">Uzmi {formatEuro(hint.mid)}</button>
+                </span>
+              ) : hint ? (
                 <>
                   Slični oglasi na sajtu: {formatEuro(hint.min)} – {formatEuro(hint.max)}.{' '}
                   <button type="button" onClick={() => setPrice(String(hint.mid))} className="control-focus rounded font-semibold text-brand-text underline underline-offset-2">Uzmi {formatEuro(hint.mid)}</button>
@@ -203,8 +224,31 @@ export default function SwapFinderClient() {
               </button>
             </div>
 
+            {overpriced(myCar.price, savedHint) && savedHint && (
+              <p className="mt-3 rounded-xl border border-surface bg-card-surface px-4 py-3 text-[13px] leading-5 text-app-secondary">
+                <strong className="font-semibold text-tone-warn">Vrednost je iznad sličnih oglasa</strong> ({formatEuro(savedHint.min)} – {formatEuro(savedHint.max)}). Doplate ispod su računate od {formatEuro(myCar.price)}, pa će u dogovoru verovatno biti veće.{' '}
+                <button type="button" onClick={() => { guestCarStore.set({ ...myCar, price: savedHint.mid }); setShown(PAGE); }} className="control-focus rounded font-semibold text-brand-text underline underline-offset-2">Računaj sa {formatEuro(savedHint.mid)}</button>
+              </p>
+            )}
+
+            {/* One optional question: what kind of car they are after. */}
+            <div className="mt-5" role="group" aria-label="Šta tražiš">
+              <p className="mb-2 text-sm font-semibold text-app-primary">Šta tražiš?</p>
+              <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-hide [mask-image:linear-gradient(to_right,#000_calc(100%-28px),transparent)] sm:flex-wrap sm:[mask-image:none]">
+                {[null, ...WANTED].map((body) => {
+                  const on = wanted === body;
+                  return (
+                    <button key={body ?? 'any'} type="button" aria-pressed={on} onClick={() => { setWanted(body); setShown(PAGE); }}
+                      className={`control-focus min-h-[40px] shrink-0 rounded-full border px-4 text-[13px] font-semibold transition-colors ${on ? 'border-control bg-control text-control-foreground' : 'border-surface bg-elevated text-app-secondary hover:bg-hover-surface hover:text-app-primary'}`}>
+                      {body === 'MPV' ? 'Monovolumen' : body ? BODY_LABELS[body] : 'Bilo šta'}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             {/* Three answers to "what can I get": same money, cash back, or I add cash. */}
-            <div role="tablist" aria-label="Vrsta zamene" className="mt-5 grid grid-cols-3 gap-2">
+            <div role="tablist" aria-label="Vrsta zamene" className="mt-4 grid grid-cols-3 gap-2">
               {GROUPS.map(({ key, label, icon: Icon }) => {
                 const active = group === key;
                 return (
