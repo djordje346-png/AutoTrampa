@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Star, X } from 'lucide-react';
-import { BRAND_NAMES, CAR_BRANDS, brandLabel } from '@/lib/car-brands';
+import { BRAND_NAMES, CAR_BRANDS, brandLabel, modelLabel } from '@/lib/car-brands';
 import { usePreferences } from '@/hooks/use-preferences';
 import { toast } from 'sonner';
 
@@ -84,7 +84,7 @@ export function FavoriteModelsEditor({ compact = false }: { compact?: boolean })
           </select>
           <select aria-label="Omiljeni model" disabled={!mounted || !brand || saving} value={model} onChange={event => void handleModelChange(event.target.value)} className={`min-w-0 rounded-xl border border-surface bg-elevated px-3 text-app-primary dark:border-surface dark:bg-app dark:text-app-primary ${compact ? 'py-2 text-xs' : 'h-12 text-base'}`}>
             <option value="">Izaberi model</option>
-            {options.map(name => <option key={name} value={name}>{name}</option>)}
+            {options.map(name => <option key={name} value={name}>{modelLabel(name)}</option>)}
           </select>
         </div>
       )}

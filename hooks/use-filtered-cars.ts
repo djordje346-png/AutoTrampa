@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import type { Car } from '@/types';
+import { modelFamily, sameBrand } from '@/lib/car-brands';
 import { rankListings, type CarPreferences } from '@/lib/listing-ranking';
 import { DEFAULT_FILTERS, type SearchFilters } from '@/hooks/use-search-prefs';
 
@@ -51,8 +52,10 @@ export function filterCars(
   const q = filters.query.trim().toLowerCase();
 
   const matched = cars.filter((car) => {
-    if (filters.brand && car.brand !== filters.brand) return false;
-    if (filters.model && car.model.toLocaleLowerCase().trim() !== filters.model.toLocaleLowerCase().trim()) return false;
+    if (filters.brand && !sameBrand(car.brand, filters.brand)) return false;
+    // A family pick ("3 Series") also finds listings typed as "320d Touring".
+    if (filters.model && car.model.toLocaleLowerCase().trim() !== filters.model.toLocaleLowerCase().trim()
+      && modelFamily(car.brand, car.model) !== modelFamily(filters.brand ?? car.brand, filters.model)) return false;
     if (filters.bodyType && car.bodyType !== filters.bodyType) return false;
     if (filters.fuelType && car.specs.fuelType !== filters.fuelType) return false;
     if (filters.automaticOnly && !AUTOMATIC_RE.test(car.specs.transmission ?? '')) return false;

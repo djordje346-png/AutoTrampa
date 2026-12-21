@@ -52,3 +52,38 @@ const BRAND_LABELS: Record<string, string> = {
 export function brandLabel(brand: string): string {
   return BRAND_LABELS[brand] ?? brand;
 }
+
+const norm = (value: string) => value.toLocaleLowerCase('sr').replace(/[\s-]+/g, ' ').trim();
+
+/** True when two brand strings name the same make ("Alfa" and "Alfa Romeo"). */
+export function sameBrand(a: string, b: string): boolean {
+  return norm(brandLabel(a)) === norm(brandLabel(b));
+}
+
+/**
+ * The model family a listing belongs to, so a "3 Series" picked from the list
+ * matches listings typed as "320d Touring" and a "C Class" matches "C 220 CDI".
+ * Everything else compares on its first word ("Golf 6 1.6 TDI" → "golf").
+ */
+export function modelFamily(brand: string, model: string): string {
+  const m = norm(model);
+  const make = norm(brandLabel(brand));
+  if (make === 'bmw') {
+    const series = m.match(/^(\d) series/) ?? m.match(/^serija (\d)/) ?? m.match(/^(\d)\d\d[a-z]*\b/);
+    if (series) return `${series[1]} series`;
+  }
+  if (make === 'mercedes benz') {
+    const cls = m.match(/^([a-z]{1,3}) (?:class|klasa|klasse)\b/) ?? m.match(/^([a-z]{1,3}) ?\d{3}\b/);
+    if (cls) return `${cls[1]} class`;
+  }
+  return m.split(' ')[0] ?? m;
+}
+
+/** How a stored model key is shown: "3 Series" → "Serija 3", "C Class" → "C klasa". */
+export function modelLabel(model: string): string {
+  const series = model.match(/^(\d) Series$/);
+  if (series) return `Serija ${series[1]}`;
+  const cls = model.match(/^([A-Z]{1,3}) Class(.*)$/);
+  if (cls) return `${cls[1]} klasa${cls[2]}`;
+  return model;
+}

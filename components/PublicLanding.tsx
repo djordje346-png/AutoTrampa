@@ -10,7 +10,7 @@ import { DesktopFooter } from '@/components/DesktopFooter';
 import PublicHeader from '@/components/PublicHeader';
 import { cardCity } from '@/components/MarketplaceV13Card';
 import { formatEuro } from '@/lib/cars';
-import { BRAND_NAMES, CAR_BRANDS, brandLabel } from '@/lib/car-brands';
+import { BRAND_NAMES, CAR_BRANDS, brandLabel, modelLabel } from '@/lib/car-brands';
 import { guestCarStore } from '@/lib/guest-car';
 import styles from './PublicLanding.module.css';
 
@@ -100,8 +100,8 @@ function QuickFinder() {
         <label className={styles.field}>
           <span>Model</span>
           <select ref={modelRef} value={model} aria-invalid={error?.field === 'model'} aria-describedby={error?.field === 'model' ? 'finder-error' : undefined} onChange={e => { setModel(e.target.value); setError(null); }} disabled={!brand}>
-            <option value="">{brand ? 'Izaberi model' : 'Prvo marka'}</option>
-            {models.map(m => <option key={m} value={m}>{m}</option>)}
+            <option value="">{brand ? 'Izaberi model' : 'Prvo izaberi marku'}</option>
+            {models.map(m => <option key={m} value={m}>{modelLabel(m)}</option>)}
           </select>
         </label>
         <label className={styles.field}>

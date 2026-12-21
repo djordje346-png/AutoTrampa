@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { CalendarDays, CarFront, ChevronDown, Fuel, Gauge, RotateCcw, SlidersHorizontal, Tag } from 'lucide-react';
-import { BRAND_NAMES, CAR_BRANDS, brandLabel } from '@/lib/car-brands';
+import { BRAND_NAMES, CAR_BRANDS, brandLabel, modelLabel } from '@/lib/car-brands';
 import { bodyLabel, fuelLabel } from '@/lib/labels';
 import { type BodyType, type FuelType } from '@/types';
 import { BODY_TYPES } from '@/lib/body-types';
@@ -154,7 +154,7 @@ export function FilterGroups({ filters, update, className = 'space-y-5' }: Filte
             >
               <option value="">{filters.brand ? 'Svi modeli' : 'Prvo izaberi marku'}</option>
               {(filters.brand ? CAR_BRANDS[filters.brand] ?? [] : []).map((model) => (
-                <option key={model} value={model}>{model}</option>
+                <option key={model} value={model}>{modelLabel(model)}</option>
               ))}
             </select>
             <ChevronDown size={16} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-app-muted" />
