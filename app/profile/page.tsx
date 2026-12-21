@@ -3,7 +3,7 @@ import ProfileClient from './ProfileClient';
 
 export const metadata: Metadata = {
   title: 'Profil',
-  description: 'Podešavanja naloga i preferencije zamene.',
+  description: 'Podešavanja naloga i uslovi zamene.',
   robots: { index: false, follow: false },
 };
 
