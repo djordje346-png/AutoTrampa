@@ -385,7 +385,7 @@
 .euro { position: relative; display: block; }
 .euro input { padding-right: 30px; font-variant-numeric: tabular-nums; }
 .euro i { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-style: normal; font-weight: 600; color: var(--muted); pointer-events: none; }
-.finderBtn { grid-column: 1 / -1; min-height: 52px; margin-top: 2px; gap: 8px; font-size: 17px; }
+.finderBtn { grid-column: 1 / -1; min-height: 52px; margin-top: 6px; gap: 8px; font-size: 17px; }
 .finderBtn:hover svg { transform: none; }
 .finderBtn:disabled { cursor: progress; opacity: .85; }
 .spin { animation: finderSpin .8s linear infinite; }

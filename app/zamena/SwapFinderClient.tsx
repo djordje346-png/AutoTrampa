@@ -223,9 +223,9 @@ export default function SwapFinderClient() {
               </label>
             </div>
 
-            <div className="mt-2 flex justify-end lg:justify-start">
+            {!unknownValue && <div className="mt-2 flex justify-end lg:justify-start">
               <button type="button" onClick={() => { setUnknownValue(true); if (hint) setPrice(String(hint.mid)); }} className="control-focus min-h-[40px] rounded-lg px-1 text-[13px] font-semibold text-brand-text underline-offset-2 hover:underline">Ne znam koliko vredi</button>
-            </div>
+            </div>}
             {unknownValue && (
               <div className="mt-2 rounded-xl border border-surface bg-elevated px-4 py-3 text-[13px] leading-5 text-app-secondary" role="status">
                 {hint

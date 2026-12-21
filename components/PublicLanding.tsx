@@ -80,8 +80,14 @@ function QuickFinder() {
     // Point at the first thing missing, and move focus there.
     if (!brand) { setError({ field: 'brand', text: 'Izaberi marku svog auta.' }); return brandRef.current?.focus(); }
     if (!model) { setError({ field: 'model', text: 'Izaberi model.' }); return modelRef.current?.focus(); }
-    if (!value || value < 300) { setError({ field: 'price', text: 'Upiši koliko otprilike vredi, u evrima.' }); return priceRef.current?.focus(); }
     setBusy(true);
+    // No value typed: /zamena suggests one from similar listings.
+    if (!price) {
+      const q = new URLSearchParams({ marka: brand, model, god: year, nepoznata: '1' });
+      router.push(`/zamena?${q.toString()}`);
+      return;
+    }
+    if (!value || value < 300) { setBusy(false); setError({ field: 'price', text: 'Upiši koliko otprilike vredi, u evrima, ili ostavi prazno.' }); return priceRef.current?.focus(); }
     guestCarStore.set({ brand, model, year: Number(year) || null, price: value });
     router.push('/zamena');
   }
@@ -112,18 +118,12 @@ function QuickFinder() {
           </select>
         </label>
         <label className={styles.field}>
-          <span>Vrednost, otprilike</span>
+          <span>Vrednost <i className={styles.optional}>(otprilike)</i></span>
           <span className={styles.euro}>
             <input ref={priceRef} inputMode="numeric" autoComplete="off" value={price} placeholder="npr. 7500" aria-invalid={error?.field === 'price'} aria-describedby={error?.field === 'price' ? 'finder-error' : 'finder-note'} onChange={e => { setPrice(e.target.value.replace(/[^\d]/g, '')); setError(null); }} />
             <i aria-hidden="true">€</i>
           </span>
         </label>
-        <button type="button" className={styles.unknown} onClick={() => {
-          if (!brand) { setError({ field: 'brand', text: 'Izaberi marku svog auta.' }); return brandRef.current?.focus(); }
-          if (!model) { setError({ field: 'model', text: 'Izaberi model.' }); return modelRef.current?.focus(); }
-          const q = new URLSearchParams({ marka: brand, model, god: year, nepoznata: '1' });
-          router.push(`/zamena?${q.toString()}`);
-        }}>Ne znam koliko vredi</button>
         <button type="submit" className={`${styles.btn} ${styles.btnOrange} ${styles.finderBtn}`} disabled={busy} aria-busy={busy}>
           {busy ? <Loader2 size={18} strokeWidth={2.4} className={styles.spin} aria-hidden="true" /> : <Search size={18} strokeWidth={2.4} aria-hidden="true" />}
           {busy ? 'Tražim zamene…' : 'Pokaži zamene'}
@@ -131,7 +131,7 @@ function QuickFinder() {
       </div>
       {error
         ? <p id="finder-error" role="alert" className={styles.finderError}>{error.text}</p>
-        : <p id="finder-note" className={styles.finderNote}>Vrednost služi samo za poređenje i nigde se ne objavljuje.</p>}
+        : <p id="finder-note" className={styles.finderNote}>Vrednost služi samo za poređenje i ne objavljuje se. Ako je ne znaš, ostavi prazno i predložićemo je.</p>}
     </form>
   );
 }
