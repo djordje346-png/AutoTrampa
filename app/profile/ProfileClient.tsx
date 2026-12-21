@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { MapPin, Shield, Plus, LogOut, Car, ChevronRight, ChevronDown, Lock, TriangleAlert as AlertTriangle, SlidersHorizontal, CircleHelp as HelpCircle, FileText, ShieldAlert, Sun, Moon, Database, Pencil, Wallet } from 'lucide-react';
+import { ArrowLeftRight, Bell, Car, ChevronRight, CircleHelp, FileText, Inbox, LogOut, MapPin, Moon, Pencil, Phone, Plus, Shield, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/use-auth';
 import { SignedOutPage } from '@/components/SignedOut';
@@ -11,22 +11,56 @@ import { garageErrorMessage, useGarage } from '@/hooks/use-garage';
 import { useTheme } from '@/hooks/use-theme';
 import { useUser, initials } from '@/hooks/use-user';
 import { requestPhoneAction } from '@/hooks/use-phone-gate';
-import { usePreferences } from '@/hooks/use-preferences';
-import { formatEuro, formatKm, formatYear } from '@/lib/cars';
-import { estimateUsageBytes } from '@/lib/storage';
+import { usePreferences, type Preferences } from '@/hooks/use-preferences';
+import { formatEuro } from '@/lib/cars';
 import { MyGarageCar } from '@/types';
-import { bodyLabel } from '@/lib/labels';
-import { BODY_TYPES } from '@/lib/body-types';
 import CarForm from '@/components/CarForm';
-import { BottomSheet } from '@/components/BottomSheet';
 import { ProfileEditSheet } from '@/components/ProfileEditSheet';
-import { FavoriteModelsEditor } from '@/components/FavoriteModelsEditor';
 import { MobilePreferences } from '@/components/MobilePreferences';
 
-const BODY_TYPE_PREFS = BODY_TYPES.map(({ value }) => value);
+/** One line that says what the car would be swapped for, so the row can be read without opening it. */
+function swapTerms(p: Preferences): string {
+  const parts: string[] = [];
+  if (p.tradePreference === 'cheaper') parts.push(p.minReceived > 0 ? `primam bar ${formatEuro(p.minReceived)}` : 'primam doplatu');
+  else if (p.noTopUp) parts.push('bez moje doplate');
+  else if (p.budget) parts.push(`doplata do ${formatEuro(p.budget)}`);
+  else if (p.tradePreference === 'similar') parts.push('slična vrednost');
+  else if (p.tradePreference === 'expensive') parts.push('skuplji auto');
+  if (p.radius && p.radius < 550) parts.push(`do ${p.radius} km`);
+  return parts.length ? parts.join(' · ') : 'Nisu podešeni';
+}
 
-/** Browsers give roughly 5 MB per origin to localStorage. */
-const STORAGE_BUDGET_BYTES = 5 * 1024 * 1024;
+function Group({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section aria-label={title}>
+      <h2 className="mb-2 px-1 text-[13px] font-semibold text-app-muted">{title}</h2>
+      <div className="divide-y divide-[hsl(var(--surface-border))] overflow-hidden rounded-2xl border border-surface bg-card-surface">{children}</div>
+    </section>
+  );
+}
+
+const rowClass = 'control-focus flex min-h-[60px] w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-hover-surface';
+
+function RowBody({ icon, title, detail, right }: { icon: ReactNode; title: string; detail?: ReactNode; right?: ReactNode }) {
+  return (
+    <>
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-elevated text-app-secondary" aria-hidden="true">{icon}</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] font-semibold text-app-primary">{title}</span>
+        {detail && <span className="mt-0.5 block text-[13px] leading-snug text-app-muted">{detail}</span>}
+      </span>
+      {right ?? <ChevronRight size={18} className="shrink-0 text-app-muted" aria-hidden="true" />}
+    </>
+  );
+}
+
+function Toggle({ on }: { on: boolean }) {
+  return (
+    <span aria-hidden="true" className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200 ${on ? 'bg-control' : 'border border-surface bg-elevated'}`}>
+      <span className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-control-thumb shadow-sm transition-transform duration-200 ${on ? 'translate-x-5' : ''}`} />
+    </span>
+  );
+}
 
 export default function ProfileClient() {
   const router = useRouter();
@@ -34,50 +68,27 @@ export default function ProfileClient() {
   const { cars, selectedCar, addCar, selectCar, canAddCar, limit: garageLimit, mounted } = useGarage();
   const { theme, toggleTheme } = useTheme();
   const { user, profileReady, setEmailNotifications } = useUser();
-  const [emailSaving, setEmailSaving] = useState(false);
-  const { preferences, update: updatePreferences, toggleBodyPref, mounted: preferencesReady } = usePreferences();
-  const [activeModal, setActiveModal] = useState<'faq' | null>(null);
+  const { preferences, update: updatePreferences, mounted: preferencesReady } = usePreferences();
   const [showAddForm, setShowAddForm] = useState(false);
   const [preferencesCarId, setPreferencesCarId] = useState<string | null>(null);
   const [showEditProfile, setShowEditProfile] = useState(false);
-  const [phonePrivacySaving, setPhonePrivacySaving] = useState(false);
-
-  const { radius, bodyPrefs, phoneAfterMatch, budget, noTopUp } = preferences;
-  const [radiusDraft, setRadiusDraft] = useState(radius);
-  const [budgetDraft, setBudgetDraft] = useState(budget == null ? '' : String(budget));
-  const noTopUpButtonRef = useRef<HTMLButtonElement>(null);
-  const garageFull = !canAddCar;
+  const [saving, setSaving] = useState<'phone' | 'email' | null>(null);
   const activeCar = cars.length > 0 ? selectedCar : null;
-  const usedBytes = mounted ? estimateUsageBytes() : 0;
-  const usedPercent = Math.min(100, Math.round((usedBytes / STORAGE_BUDGET_BYTES) * 100));
 
-  useEffect(() => setRadiusDraft(Math.min(550, Math.max(50, Math.round(radius / 50) * 50))), [radius]);
-  useEffect(() => setBudgetDraft(budget == null ? '' : String(budget)), [budget]);
-
-  async function savePreference(patch: Parameters<typeof updatePreferences>[0]) {
-    const result = await updatePreferences(patch);
-    if (!result.ok) toast.error(result.message || 'Preference nisu sačuvane. Pokušaj ponovo.');
+  async function togglePhonePrivacy() {
+    if (!preferencesReady || saving) return;
+    setSaving('phone');
+    const result = await updatePreferences({ phoneAfterMatch: !preferences.phoneAfterMatch });
+    setSaving(null);
+    if (!result.ok) toast.error(result.message || 'Podešavanje nije sačuvano. Pokušaj ponovo.');
   }
 
-  async function savePhonePrivacy() {
-    if (!preferencesReady || phonePrivacySaving) return;
-    setPhonePrivacySaving(true);
-    try {
-      await savePreference({ phoneAfterMatch: !phoneAfterMatch });
-    } finally {
-      setPhonePrivacySaving(false);
-    }
-  }
-
-  async function toggleEmailNotifications() {
-    if (!profileReady || emailSaving) return;
-    setEmailSaving(true);
-    try {
-      const result = await setEmailNotifications(!user.emailNotifications);
-      if (!result.ok) toast.error(result.message || 'Podešavanje nije sačuvano. Pokušaj ponovo.');
-    } finally {
-      setEmailSaving(false);
-    }
+  async function toggleEmail() {
+    if (!profileReady || saving) return;
+    setSaving('email');
+    const result = await setEmailNotifications(!user.emailNotifications);
+    setSaving(null);
+    if (!result.ok) toast.error(result.message || 'Podešavanje nije sačuvano. Pokušaj ponovo.');
   }
 
   async function handleLogout() {
@@ -87,13 +98,6 @@ export default function ProfileClient() {
       return;
     }
     router.replace('/');
-  }
-
-  function commitBudgetDraft() {
-    if (noTopUp) return;
-    const value = budgetDraft.trim();
-    const next = value === '' ? null : Math.max(0, Number(value));
-    if (next == null || (Number.isFinite(next) && next <= 100000)) void savePreference({ budget: next });
   }
 
   async function handleAddCar(car: MyGarageCar) {
@@ -106,11 +110,16 @@ export default function ProfileClient() {
     selectCar(createdId);
     setShowAddForm(false);
     setPreferencesCarId(createdId);
-    toast.success('Vozilo dodato. Podesi željenu zamenu.');
+    toast.success('Auto je dodat. Podesi šta bi prihvatio u zamenu.');
   }
 
   function openAddCarForm() {
     requestPhoneAction(() => setShowAddForm(true), profileReady && user.id === userId ? user.phone : null);
+  }
+
+  function openSwapTerms() {
+    if (!activeCar) return openAddCarForm();
+    setPreferencesCarId(activeCar.id);
   }
 
   if (authReady && !isLoggedIn) {
@@ -118,504 +127,125 @@ export default function ProfileClient() {
       <SignedOutPage
         heading="Profil"
         title="Nemaš aktivan nalog"
-        description="Prijavi se da podesiš profil, preferencije zamene i privatnost."
+        description="Prijavi se da podesiš profil, uslove zamene i obaveštenja."
         reason="Prijavi se da otvoriš profil"
       />
     );
   }
 
+  const header = (
+    <header className="app-page-header safe-top">
+      <div className="app-container py-4">
+        <h1 className="app-page-title text-app-primary">Profil</h1>
+      </div>
+    </header>
+  );
+
   if (!mounted || !authReady) {
     return (
       <div className="flex flex-col">
-        <header className="app-page-header safe-top">
-          <div className="app-container py-4">
-            <h1 className="app-page-title text-app-primary">Profil</h1>
-            <p className="mt-1 text-xs text-app-muted">Nalog, vozila i podešavanja zamene</p>
-          </div>
-        </header>
-        <div className="app-container pt-6 space-y-3">
-          <div className="h-32 bg-card-surface dark:bg-card-surface rounded-2xl animate-pulse" />
-          <div className="h-24 bg-card-surface dark:bg-card-surface rounded-2xl animate-pulse" />
+        {header}
+        <div className="app-container space-y-3 pt-5">
+          <div className="h-28 animate-pulse rounded-2xl bg-card-surface" />
+          <div className="h-44 animate-pulse rounded-2xl bg-card-surface" />
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col pb-6">
-      <header className="app-page-header safe-top">
-        <div className="app-container py-4">
-          <h1 className="app-page-title text-app-primary">Profil</h1>
-          <p className="mt-1 text-xs text-app-muted">Nalog, vozila i podešavanja zamene</p>
-        </div>
-      </header>
+    <div className="flex flex-col pb-8">
+      {header}
 
-      <div className="app-container pt-5 pb-4">
-        <Link href="/messages?tab=offers" className="mb-4 flex min-h-[60px] items-center justify-between gap-3 rounded-2xl border border-surface bg-card-surface p-4 text-app-primary hover:bg-hover-surface"><span><span className="block text-sm font-semibold">Moje ponude za zamenu</span><span className="mt-1 block text-xs text-app-muted">Pogledaj primljene i poslate ponude</span></span><ChevronRight size={18} aria-hidden="true" /></Link>
-        <div className="bg-card-surface dark:bg-card-surface rounded-2xl border border-surface dark:border-surface p-5">
-          <div className="flex items-start gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-600 flex items-center justify-center flex-shrink-0 shadow-lg shadow-brand-500/20">
-              <span className="text-2xl font-black text-on-accent">{initials(user.name)}</span>
-            </div>
-            <div className="flex-1 min-w-0">
-              <h2 className="text-base font-bold text-app-primary dark:text-app-primary truncate">{user.name}</h2>
-              <p className="text-xs text-app-muted truncate">{user.email || user.phone}</p>
-              <div className="flex items-center gap-1 mt-0.5">
-                <MapPin size={11} className="text-app-muted" />
-                <span className="text-xs text-app-muted">{user.city}</span>
-              </div>
-              <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
-                <span className="text-[11px] text-app-muted">
-                  {user.phone ? 'Broj dodat' : 'Broj nije dodat'}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setShowEditProfile(true)}
-                  className="text-[11px] font-semibold text-brand-text hover:underline"
-                >
-                  {user.phone ? 'Promeni broj' : 'Dodaj broj'}
-                </button>
-              </div>
-              {user.verified && (
-                <div className="inline-flex items-center gap-1.5 mt-2 bg-tone-positive-surface border border-tone-positive-surface rounded-full px-2.5 py-1">
-                  <Shield size={11} className="text-tone-positive" />
-                  <span className="text-[10px] font-bold text-tone-positive uppercase tracking-wider">Verifikovan vozač</span>
-                </div>
-              )}
-            </div>
-
-            <button
-              onClick={() => setShowEditProfile(true)}
-              aria-label="Uredi profil"
-              className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-elevated text-app-secondary dark:text-app-secondary transition-colors hover:bg-hover-surface hover:text-brand-text"
-            >
-              <Pencil size={15} />
-            </button>
+      {/* Phones: one column. Desktop: you and your swaps on the left, settings and help on the right. */}
+      <div className="app-container grid items-start gap-5 pt-5 lg:grid-cols-2 lg:gap-8">
+      <div className="grid gap-5">
+      {/* Who you are, with one way to change it. */}
+      <div>
+        <div className="flex items-center gap-4 rounded-2xl border border-surface bg-card-surface p-4">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand-500 text-xl font-black text-on-accent" aria-hidden="true">
+            {initials(user.name)}
           </div>
-
-          <div className="flex items-center gap-3 mt-4 pt-4 border-t border-surface dark:border-surface">
-            <div className="flex-1 text-center">
-              <p className="text-base font-bold text-app-primary dark:text-app-primary">{user.trades}</p>
-              <p className="text-[10px] text-app-muted">Trampi</p>
-            </div>
-            <div className="w-px h-8 bg-surface dark:bg-elevated" />
-            <div className="flex-1 text-center">
-              <p className="text-base font-bold text-app-primary dark:text-app-primary">{cars.length}</p>
-              <p className="text-[10px] text-app-muted">Vozila</p>
-            </div>
-            <div className="w-px h-8 bg-surface dark:bg-elevated" />
-            <div className="flex-1 text-center">
-              <p className="text-base font-bold text-app-primary dark:text-app-primary">{user.trades > 0 ? user.rating : '—'}</p>
-              <p className="text-[10px] text-app-muted">Ocena</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="app-container mb-4">
-        <div className="bg-card-surface dark:bg-card-surface rounded-2xl border border-surface dark:border-surface p-4">
-          <Link href="/garage" className="mb-3 flex min-h-[44px] items-center justify-between gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
-            <span className="flex items-center gap-2">
-              <Car size={16} className="text-brand-text" />
-              <span className="text-sm font-bold text-app-primary dark:text-app-primary">Moja garaža</span>
-            </span>
-            <span className="flex items-center gap-2">
-              <span className="rounded-full bg-elevated px-2.5 py-1 text-xs font-semibold text-app-secondary dark:text-app-secondary">{cars.length}/{garageLimit} vozila</span>
-              <ChevronRight size={17} className="text-app-muted" aria-hidden="true" />
-            </span>
-          </Link>
-
-          {activeCar && (
-            <div className="flex items-center gap-3 bg-elevated rounded-xl p-3 mb-3">
-              <div className="w-14 h-14 rounded-lg overflow-hidden flex-shrink-0 bg-hover-surface">
-                <img src={activeCar.image} alt={`${activeCar.brand} ${activeCar.model}`} className="w-full h-full object-cover" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-bold text-app-primary dark:text-app-primary truncate">{activeCar.brand} {activeCar.model} {activeCar.generation}</p>
-                <p className="text-xs text-app-muted">{formatYear(activeCar.year)} · {formatKm(activeCar.mileage)}</p>
-                <p className="text-brand-text text-xs font-bold mt-0.5 dark:text-app-secondary">{formatEuro(activeCar.price)}</p>
-              </div>
-              <div className="flex items-center gap-1 bg-brand-500/10 border border-brand-500/30 rounded-full px-2 py-0.5">
-                <span className="text-[9px] font-bold text-brand-text uppercase">Aktivno</span>
-              </div>
-            </div>
-          )}
-
-          {garageFull ? (
-            <div className="flex items-center gap-2.5 bg-brand-500/5 border border-brand-500/20 rounded-xl p-3">
-              <AlertTriangle size={15} className="text-brand-text flex-shrink-0" />
-              <p className="text-xs text-brand-text font-medium">Dostignut besplatni limit od 3 vozila</p>
-            </div>
-          ) : (
-            <button
-              onClick={openAddCarForm}
-              className="w-full flex items-center justify-center gap-2 border border-dashed border-surface dark:border-surface hover:border-brand-500/50 hover:bg-brand-500/5 text-brand-text text-sm font-semibold rounded-xl py-3 transition-all duration-200"
-            >
-              <Plus size={16} strokeWidth={2.5} />
-              Dodaj auto u garažu
-            </button>
-          )}
-        </div>
-      </div>
-
-      <div className="app-container mb-4">
-        <div className="relative overflow-hidden rounded-2xl border border-brand-500/35 bg-card-surface p-4 shadow-[0_6px_24px_rgba(245,138,56,0.10)] dark:bg-card-surface">
-          <div className="pointer-events-none absolute inset-y-0 left-0 w-1 bg-brand-500" />
-          <div className="flex items-center gap-2 mb-4">
-            <SlidersHorizontal size={16} className="text-brand-text" />
-            <p className="text-sm font-bold text-app-primary dark:text-app-primary">Preferencije zamene</p>
-          </div>
-          <label htmlFor="profile-preferences-car" className="mb-1.5 block text-[11px] font-semibold text-app-secondary">Podešavanja za automobil</label>
-          <select id="profile-preferences-car" value={activeCar?.id ?? ''} onChange={event => selectCar(event.target.value)} disabled={cars.length === 0}
-            className="mb-4 w-full rounded-xl border border-brand-500/35 bg-elevated px-3 py-2.5 text-xs font-semibold text-app-primary focus:border-brand-500 focus:outline-none">
-            {cars.length === 0 && <option value="">Prvo dodaj automobil u garažu</option>}
-            {cars.map(car => <option key={car.id} value={car.id}>{car.brand} {car.model} · {formatYear(car.year)}</option>)}
-          </select>
-
-          <div className="mb-5">
-            <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-medium text-app-secondary dark:text-app-secondary">Radijus pretrage</label>
-              <span className="text-xs font-bold text-brand-text bg-brand-500/10 px-2 py-0.5 rounded-full">{preferencesReady ? `${radiusDraft >= 550 ? "500+" : radiusDraft} km` : 'Učitavanje…'}</span>
-            </div>
-            <input
-              type="range"
-              min={50}
-              max={550}
-              step={50}
-              value={radiusDraft}
-              disabled={!preferencesReady}
-              onChange={e => setRadiusDraft(Number(e.target.value))}
-              onPointerUp={(e) => void savePreference({ radius: Number(e.currentTarget.value) })}
-              onBlur={(e) => void savePreference({ radius: Number(e.currentTarget.value) })}
-              className="w-full h-2 bg-elevated rounded-full appearance-none cursor-pointer accent-brand-500"
-            />
-          </div>
-
-          <div className="mb-5">
-            <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-medium text-app-secondary dark:text-app-secondary">Budžet za doplatu</label>
-              <span className="text-xs font-bold text-brand-text bg-brand-500/10 px-2 py-0.5 rounded-full">
-                {!preferencesReady ? 'Učitavanje…' : noTopUp ? 'Bez doplate' : budget != null && budget > 0 ? formatEuro(budget) : 'Nije postavljen'}
-              </span>
-            </div>
-            <input
-              type="number"
-              min={0}
-              max={100000}
-              step={100}
-              value={budgetDraft}
-              disabled={!preferencesReady || noTopUp}
-              placeholder="npr. 3000"
-              onChange={e => setBudgetDraft(e.target.value)}
-              onBlur={(e) => {
-                if (e.relatedTarget === noTopUpButtonRef.current) return;
-                commitBudgetDraft();
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  e.currentTarget.blur();
-                }
-              }}
-              className={`w-full rounded-xl border border-surface dark:border-surface bg-elevated px-3 py-2.5 text-sm text-app-primary dark:text-app-primary placeholder:text-app-muted outline-none transition-colors focus:border-brand-500/50 ${
-                noTopUp ? 'opacity-40 cursor-not-allowed' : ''
-              }`}
-            />
-            <p className="mt-1.5 text-[11px] leading-relaxed text-app-muted">
-              Automobili za koje bi doplatio više od budžeta prikazuju se odvojeno, u odeljku „Van preferencija“. Ako ostaviš 0 €, budžet nema ograničenje.
-            </p>
-            <button
-              ref={noTopUpButtonRef}
-              disabled={!preferencesReady}
-              onClick={() => void savePreference({ noTopUp: !noTopUp })}
-              aria-pressed={noTopUp}
-              className="control-focus mt-2.5 flex items-center gap-2.5 w-full text-left"
-            >
-              <span className={`relative w-12 h-7 rounded-full flex-shrink-0 transition-colors duration-200 ${
-                noTopUp ? 'bg-control' : 'bg-elevated border border-surface dark:border-surface'
-              }`}>
-                <span className={`absolute top-1 left-1 w-5 h-5 rounded-full bg-control-thumb shadow-sm transition-transform duration-200 ${
-                  noTopUp ? 'translate-x-5' : 'translate-x-0'
-                }`} />
-              </span>
-              <span className="text-xs font-medium text-app-secondary dark:text-app-secondary">Ne želim da doplaćujem</span>
-            </button>
-          </div>
-
-          <div className="mb-5 rounded-xl border border-brand-500/20 bg-brand-500/5 p-3">
-            <FavoriteModelsEditor />
-          </div>
-
-          <div>
-            <p className="mb-2 text-xs font-semibold text-app-secondary">Omiljene karoserije</p>
-            <p className="mb-2 text-[11px] leading-relaxed text-app-muted">Dajemo prednost izabranim tipovima kada su ostali uslovi uporedivi; druga vozila i dalje ostaju vidljiva.</p>
-            <div className="flex flex-wrap gap-2">
-              {BODY_TYPE_PREFS.map(type => {
-                const active = bodyPrefs.includes(type);
-                return (
-                  <button
-                    key={type}
-                    onClick={() => toggleBodyPref(type)}
-                    disabled={!preferencesReady}
-                    className={`control-focus px-3 py-1.5 rounded-full text-xs font-semibold border transition-all duration-150 ${
-                      active ? 'bg-control border-control text-control-foreground hover:bg-control-hover' : 'bg-elevated border-surface dark:border-surface text-app-secondary dark:text-app-secondary hover:border-control/60'
-                    }`}
-                  >
-                    {bodyLabel(type)}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <section className="app-container mb-4" aria-labelledby="privacy-appearance-heading">
-        <div className="mb-2 px-1">
-          <h2 id="privacy-appearance-heading" className="text-sm font-bold text-app-primary dark:text-app-primary">
-            Privatnost i izgled
-          </h2>
-          <p className="mt-0.5 text-xs text-app-muted">Podesi kako se prikazuju tvoji podaci i aplikacija.</p>
-        </div>
-        <div className="grid gap-3 lg:grid-cols-2">
-          <div className="bg-card-surface dark:bg-card-surface rounded-2xl border border-surface dark:border-surface p-4">
-            <div className="flex items-center gap-2 mb-3">
-              {theme === 'dark' ? <Moon size={16} className="text-brand-text" /> : <Sun size={16} className="text-brand-text" />}
-              <p className="text-sm font-bold text-app-primary dark:text-app-primary">Izgled</p>
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex-1">
-                <p className="text-sm font-medium text-app-primary dark:text-app-primary">Tamna tema</p>
-                <p className="text-xs text-app-muted mt-0.5">Prebaci između tamne i svetle teme</p>
-              </div>
-              <button
-                onClick={toggleTheme}
-                className={`control-focus relative w-12 h-7 rounded-full flex-shrink-0 transition-colors duration-200 ${theme === 'dark' ? 'bg-control' : 'bg-elevated border border-surface dark:border-surface'}`}
-                aria-label="Promeni temu"
-                aria-pressed={theme === 'dark'}
-              >
-                <span className={`absolute top-1 left-1 w-5 h-5 rounded-full bg-control-thumb text-on-accent transition-transform duration-200 flex items-center justify-center ${
-                  theme === 'dark' ? 'translate-x-5' : 'translate-x-0'
-                }`}>
-                  {theme === 'dark' ? (
-                    <Moon size={10} />
-                  ) : (
-                    <Sun size={10} />
-                  )}
-                </span>
-              </button>
-            </div>
-          </div>
-          <div className="bg-card-surface dark:bg-card-surface rounded-2xl border border-surface dark:border-surface p-4">
-            <div className="flex items-center gap-2 mb-3">
-              <Lock size={16} className="text-brand-text" />
-              <p className="text-sm font-bold text-app-primary dark:text-app-primary">Privatnost</p>
-            </div>
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex-1">
-                <p className="text-xs font-medium text-app-secondary">Prikaži telefon samo posle dogovorene zamene</p>
-                <p className="text-xs text-app-muted mt-0.5">Potvrda zamene još nije dostupna. Dok je opcija uključena, broj ostaje skriven drugim korisnicima.</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => void savePhonePrivacy()}
-                disabled={!preferencesReady || phonePrivacySaving}
-                aria-busy={phonePrivacySaving}
-                aria-pressed={phoneAfterMatch}
-                aria-label="Prikaži telefon samo posle dogovorene zamene"
-                className={`control-focus relative w-12 h-7 rounded-full flex-shrink-0 transition-colors duration-200 ${
-                  phoneAfterMatch ? 'bg-control' : 'bg-elevated'
-                }`}
-              >
-                <span className={`absolute top-1 left-1 w-5 h-5 rounded-full bg-control-thumb shadow-sm transition-transform duration-200 ${
-                  phoneAfterMatch ? 'translate-x-5' : 'translate-x-0'
-                }`} />
-              </button>
-            </div>
-            <div className="mt-4 flex items-center justify-between gap-3 border-t border-surface pt-4">
-              <div className="flex-1">
-                <p className="text-xs font-medium text-app-secondary">Obaveštenja na e-mail</p>
-                <p className="text-xs text-app-muted mt-0.5">Javljamo ti kad stigne ponuda, kad neko odgovori na tvoju ili kad dobiješ poruku. Za poruke najviše jedan e-mail na pola sata po razgovoru.</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => void toggleEmailNotifications()}
-                disabled={!profileReady || emailSaving}
-                aria-busy={emailSaving}
-                aria-pressed={user.emailNotifications}
-                aria-label="Obaveštenja na e-mail"
-                className={`control-focus relative w-12 h-7 rounded-full flex-shrink-0 transition-colors duration-200 ${
-                  user.emailNotifications ? 'bg-control' : 'bg-elevated'
-                }`}
-              >
-                <span className={`absolute top-1 left-1 w-5 h-5 rounded-full bg-control-thumb shadow-sm transition-transform duration-200 ${
-                  user.emailNotifications ? 'translate-x-5' : 'translate-x-0'
-                }`} />
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div className="app-container mb-4">
-        <div className="bg-card-surface dark:bg-card-surface rounded-2xl border border-surface dark:border-surface p-4">
-          <div className="flex items-center gap-2 mb-3">
-            <HelpCircle size={16} className="text-brand-text" />
-            <p className="text-sm font-bold text-app-primary dark:text-app-primary">Podrška i dokumenti</p>
-          </div>
-
-          <div className="space-y-1">
-            <button
-              onClick={() => setActiveModal('faq')}
-              className="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-hover-surface transition text-left group"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-elevated flex items-center justify-center text-app-secondary dark:text-app-secondary group-hover:text-brand-text transition">
-                  <HelpCircle size={16} />
-                </div>
-                <div>
-                  <p className="text-xs font-semibold text-app-primary dark:text-app-primary">Često postavljana pitanja (FAQ)</p>
-                  <p className="text-[10px] text-app-muted">Kako funkcioniše trampa i prenos?</p>
-                </div>
-              </div>
-              <ChevronRight size={16} className="text-app-muted group-hover:text-app-secondary dark:text-app-secondary transition" />
-            </button>
-
-            <Link
-              href="/terms"
-              className="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-hover-surface transition text-left group"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-elevated flex items-center justify-center text-app-secondary dark:text-app-secondary group-hover:text-brand-text transition">
-                  <FileText size={16} />
-                </div>
-                <div>
-                  <p className="text-xs font-semibold text-app-primary dark:text-app-primary">Uslovi korišćenja</p>
-                  <p className="text-[10px] text-app-muted">Pravila platforme i odgovornost</p>
-                </div>
-              </div>
-              <ChevronRight size={16} className="text-app-muted group-hover:text-app-secondary dark:text-app-secondary transition" />
-            </Link>
-
-            <Link
-              href="/privacy"
-              className="w-full flex items-center justify-between p-2.5 rounded-xl hover:bg-hover-surface transition text-left group"
-            >
-              <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-elevated flex items-center justify-center text-app-secondary dark:text-app-secondary group-hover:text-brand-text transition">
-                  <ShieldAlert size={16} />
-                </div>
-                <div>
-                  <p className="text-xs font-semibold text-app-primary dark:text-app-primary">Politika privatnosti</p>
-                  <p className="text-[10px] text-app-muted">Zaštita podataka o ličnosti</p>
-                </div>
-              </div>
-              <ChevronRight size={16} className="text-app-muted group-hover:text-app-secondary dark:text-app-secondary transition" />
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      <div className="app-container mb-4">
-        <details className="group overflow-hidden rounded-2xl border border-surface bg-card-surface dark:border-surface dark:bg-card-surface">
-          <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3 p-4 transition-colors hover:bg-hover-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 [&::-webkit-details-marker]:hidden">
-            <span className="flex min-w-0 items-center gap-3">
-              <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-elevated text-app-secondary dark:text-app-secondary">
-                <Database size={16} />
-              </span>
-              <span className="min-w-0">
-                <span className="block text-sm font-bold text-app-primary dark:text-app-primary">Lokalni podaci</span>
-                <span className="mt-0.5 block text-xs text-app-muted">Napredno podešavanje pregledača</span>
-              </span>
-            </span>
-            <span className="flex flex-shrink-0 items-center gap-2 text-xs font-semibold text-app-secondary dark:text-app-secondary">
-              {(usedBytes / 1024 / 1024).toFixed(2)} MB / 5 MB
-              <ChevronDown size={16} />
-            </span>
-          </summary>
-          <div className="border-t border-surface px-4 pb-4 pt-3 dark:border-surface">
-            <div className="h-2 w-full overflow-hidden rounded-full bg-elevated">
-              <div
-                className={`h-full rounded-full transition-all duration-500 ${
-                  usedPercent > 85 ? 'bg-tone-negative' : usedPercent > 60 ? 'bg-tone-warn' : 'bg-tone-positive'
-                }`}
-                style={{ width: `${Math.max(2, usedPercent)}%` }}
-              />
-            </div>
-            <p className="mt-2 text-[11px] leading-relaxed text-app-muted">
-              Ovde su lokalna podešavanja i privremeni podaci aplikacije. Vozila i fotografije iz naloga
-              čuvaju se odvojeno od memorije pregledača.
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[17px] font-bold text-app-primary">{user.name}</p>
+            <p className="truncate text-[13px] text-app-muted">{user.email}</p>
+            <p className="mt-0.5 flex items-center gap-1 text-[13px] text-app-muted">
+              {user.city && <><MapPin size={12} aria-hidden="true" />{user.city}</>}
+              {user.verified && <span className="ml-2 inline-flex items-center gap-1 font-semibold text-tone-positive"><Shield size={12} aria-hidden="true" />Verifikovan</span>}
             </p>
           </div>
-        </details>
+          <button type="button" onClick={() => setShowEditProfile(true)} className="control-focus inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-surface px-3 text-[13px] font-semibold text-app-primary hover:bg-hover-surface">
+            <Pencil size={14} aria-hidden="true" />Uredi
+          </button>
+        </div>
+        {user.trades > 0 && (
+          <p className="mt-2 px-1 text-[13px] text-app-muted">
+            {user.trades} {user.trades % 10 >= 2 && user.trades % 10 <= 4 && (user.trades % 100 < 12 || user.trades % 100 > 14) ? 'zamene' : 'zamena'} · ocena {user.rating}
+          </p>
+        )}
       </div>
 
-      <div className="app-container mb-6">
-        <button
-          onClick={() => void handleLogout()}
-          className="w-full flex items-center justify-center gap-2 bg-tone-negative-surface hover:bg-tone-negative-surface text-tone-negative font-semibold py-3.5 rounded-xl text-sm border border-tone-negative-surface transition-all duration-200"
-        >
-          <LogOut size={16} />
-          Odjavi se
+      <Group title="Zamena">
+        <Link href="/messages?tab=offers" className={rowClass}>
+          <RowBody icon={<Inbox size={18} />} title="Moje ponude" detail="Primljene i poslate ponude za zamenu" />
+        </Link>
+        <Link href="/garage" className={rowClass}>
+          <RowBody
+            icon={<Car size={18} />}
+            title="Moja garaža"
+            detail={activeCar ? `${activeCar.brand} ${activeCar.model} · ${formatEuro(activeCar.price)}${cars.length > 1 ? ` i još ${cars.length - 1}` : ''}` : 'Još nemaš dodat auto'}
+            right={<span className="flex shrink-0 items-center gap-1 text-[13px] font-semibold text-app-muted">{cars.length}/{garageLimit}<ChevronRight size={18} aria-hidden="true" /></span>}
+          />
+        </Link>
+        {activeCar ? (
+          <button type="button" onClick={openSwapTerms} className={rowClass} disabled={!preferencesReady}>
+            <RowBody
+              icon={<ArrowLeftRight size={18} />}
+              title="Šta prihvatam u zamenu"
+              detail={preferencesReady ? `${cars.length > 1 ? `${activeCar.brand} ${activeCar.model}: ` : ''}${swapTerms(preferences)}` : 'Učitavanje…'}
+            />
+          </button>
+        ) : canAddCar && (
+          <button type="button" onClick={openAddCarForm} className={rowClass}>
+            <RowBody icon={<Plus size={18} />} title="Dodaj svoj auto" detail="Besplatno, za par minuta. Tada možeš da šalješ i primaš ponude." />
+          </button>
+        )}
+      </Group>
+
+      </div>
+      <div className="grid gap-5">
+      <Group title="Podešavanja">
+        <button type="button" role="switch" aria-checked={user.emailNotifications} onClick={() => void toggleEmail()} disabled={!profileReady || saving === 'email'} className={rowClass}>
+          <RowBody icon={<Bell size={18} />} title="Obaveštenja na e-mail" detail="Kad stigne ponuda, odgovor ili nova poruka" right={<Toggle on={user.emailNotifications} />} />
+        </button>
+        <button type="button" role="switch" aria-checked={preferences.phoneAfterMatch} onClick={() => void togglePhonePrivacy()} disabled={!preferencesReady || saving === 'phone'} className={rowClass}>
+          <RowBody icon={<Phone size={18} />} title="Sakrij moj broj telefona" detail={user.phone ? 'Dok je uključeno, broj ne vidi niko drugi. Dogovor ide porukama.' : 'Broj još nisi dodao. Dodaješ ga preko „Uredi“.'} right={<Toggle on={preferences.phoneAfterMatch} />} />
+        </button>
+        <button type="button" role="switch" aria-checked={theme === 'dark'} onClick={toggleTheme} className={rowClass}>
+          <RowBody icon={<Moon size={18} />} title="Tamna tema" right={<Toggle on={theme === 'dark'} />} />
+        </button>
+      </Group>
+
+      <Group title="Pomoć">
+        <Link href="/help" className={rowClass}><RowBody icon={<CircleHelp size={18} />} title="Česta pitanja" /></Link>
+        <Link href="/safety" className={rowClass}><RowBody icon={<ShieldCheck size={18} />} title="Bezbedna zamena" /></Link>
+        <Link href="/terms" className={rowClass}><RowBody icon={<FileText size={18} />} title="Uslovi korišćenja" /></Link>
+        <Link href="/privacy" className={rowClass}><RowBody icon={<ShieldAlert size={18} />} title="Politika privatnosti" /></Link>
+      </Group>
+
+      <div>
+        <button type="button" onClick={() => void handleLogout()} className="control-focus flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl border border-surface bg-card-surface text-[15px] font-semibold text-tone-negative hover:bg-hover-surface">
+          <LogOut size={17} aria-hidden="true" />Odjavi se
         </button>
       </div>
-
-      <p className="text-center text-[10px] text-app-muted opacity-50 pb-2">AutoTrampa v1.0</p>
+      </div>
+      </div>
 
       {preferencesCarId && selectedCar?.id === preferencesCarId && (
         <MobilePreferences key={preferencesCarId} hasGarageCar autoOpen hideTrigger onDismiss={() => setPreferencesCarId(null)} />
       )}
-
-      {showAddForm && (
-        <CarForm onSave={handleAddCar} onCancel={() => setShowAddForm(false)} />
-      )}
-
+      {showAddForm && <CarForm onSave={handleAddCar} onCancel={() => setShowAddForm(false)} />}
       <ProfileEditSheet open={showEditProfile} onClose={() => setShowEditProfile(false)} />
-
-      <BottomSheet
-        open={activeModal !== null}
-        onClose={() => setActiveModal(null)}
-        title="Često postavljana pitanja"
-        className="sm:max-w-lg"
-      >
-        <div className="space-y-4 text-xs leading-relaxed text-app-secondary dark:text-app-secondary">
-          {activeModal === 'faq' && (
-            <>
-              <div className="space-y-1.5">
-                <p className="font-bold text-brand-text">1. Kako funkcioniše zamena automobila?</p>
-                <p className="text-app-muted">
-                  Kada pronađeš vozilo i pošalješ ponudu, ona stiže vlasniku u odeljak Ponude.
-                  Iz ponude možeš otvoriti razgovor i dogovoriti pregled i konačnu doplatu.
-                  Prikazana razlika vrednosti vozila je orijentaciona.
-                </p>
-              </div>
-              <div className="space-y-1.5">
-                <p className="font-bold text-brand-text">2. Da li je AutoTrampa posrednik?</p>
-                <p className="text-app-muted">
-                  Ne. AutoTrampa samo spaja vozače. Svi dogovori i overa ugovora vrše se lično
-                  između korisnika.
-                </p>
-              </div>
-              <div className="space-y-1.5">
-                <p className="font-bold text-brand-text">3. Gde se čuvaju moji podaci?</p>
-                <p className="text-app-muted">
-                  Nalog, garaža, sačuvani oglasi, razgovori i fotografije vezani su za tvoj nalog.
-                  Budžet, radijus pretrage i podešavanje doplate čuvaju se uz tvoj profil. Tema se
-                  pamti u ovom pregledaču, a izbor tipova karoserije čuva se odvojeno za svaki
-                  nalog na tom pregledaču. Vidljivost telefona proverava se na serveru.
-                </p>
-              </div>
-            </>
-          )}
-        </div>
-
-        <button
-          onClick={() => setActiveModal(null)}
-          className="mt-6 w-full rounded-xl bg-elevated py-3 text-sm font-semibold text-app-primary dark:text-app-primary transition-colors hover:bg-hover-surface"
-        >
-          Zatvori
-        </button>
-      </BottomSheet>
     </div>
   );
 }
