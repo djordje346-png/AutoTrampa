@@ -77,7 +77,7 @@
 .noTop { padding-top: 0; }
 .noBottom { padding-bottom: 0; }
 @media (min-width: 900px) { .section { padding-block: 72px; } .noTop { padding-top: 0; } .noBottom { padding-bottom: 0; } }
-.h2 { font-size: clamp(30px, 6.5vw, 40px); font-weight: 800; line-height: 1.05; letter-spacing: -.005em; }
+.h2 { font-size: clamp(30px, 6.5vw, 40px); font-weight: 700; line-height: 1.05; letter-spacing: 0; }
 .landing .lead { max-width: 54ch; margin-top: 16px; font-size: 18px; line-height: 1.6; color: var(--ink2); }
 .head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 
@@ -85,9 +85,7 @@
 .hero {
   position: relative; overflow: hidden; color: #fff;
   background:
-    radial-gradient(60% 80% at 85% 30%, rgb(245 138 56 / .16), transparent 60%),
-    radial-gradient(50% 60% at 0% 100%, rgb(37 99 235 / .12), transparent 60%),
-    var(--navy);
+    linear-gradient(180deg, var(--navy) 0%, var(--navy-2) 100%);
 }
 .heroInner { position: relative; display: grid; padding-block: 28px 28px; }
 .heroCopy { display: contents; }
@@ -99,7 +97,7 @@
 .landing .hero h1 { font-size: clamp(40px, 10.5vw, 68px); font-weight: 800; line-height: .94; letter-spacing: -.01em; color: #fff; }
 .hero h1 span { display: block; color: var(--orange); }
 .hero ::selection { background: rgb(245 138 56 / .4); color: #fff; }
-.landing .heroSub { max-width: 40ch; margin-top: 16px; font-size: 17px; color: var(--on-navy); }
+.landing .heroSub { max-width: 40ch; margin-top: 16px; font-size: 17px; line-height: 1.6; letter-spacing: .005em; color: var(--on-navy); }
 .heroActions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
 .heroActions .btn { min-height: 48px; padding: 0 20px; font-size: 16px; }
 @media (max-width: 430px) { .heroActions .btn { flex: 1 1 0; gap: 6px; padding: 0 12px; font-size: 16px; } }
@@ -169,10 +167,10 @@
   position: relative; flex: 0 0 136px; scroll-snap-align: start; display: grid; justify-items: center; gap: 8px; padding: 10px 6px;
   border: 0; border-radius: var(--r-control); background: none; color: var(--ink); font: 700 15px var(--font-body), sans-serif; cursor: pointer;
 }
-.bodyTile img { width: 100%; height: 70px; object-fit: contain; filter: drop-shadow(0 6px 6px rgb(11 22 40 / .14)); transition: transform .2s var(--ease); }
+.bodyTile img { width: 100%; height: 70px; object-fit: contain; filter: drop-shadow(0 4px 4px rgb(11 22 40 / .1)); transition: transform .2s var(--ease); }
 .bodyTile::after { content: ""; position: absolute; left: 30%; right: 30%; bottom: 2px; height: 3px; border-radius: 3px; background: var(--orange); transform: scaleX(0); transition: transform .2s var(--ease); }
 .bodyTile:hover { color: var(--orange-text); }
-.bodyTile:hover img { transform: translateY(-4px); }
+.bodyTile:hover img { transform: none; }
 .bodyTile:hover::after, .bodyTile:focus-visible::after { transform: scaleX(1); }
 .bodyTile:active img { transform: scale(.97); }
 @media (min-width: 640px) { .bodies { margin-inline: -24px; padding-inline: 24px; } }
@@ -268,7 +266,7 @@
   counter-increment: step; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 4px 14px; align-items: baseline;
   padding: 18px 0; border-bottom: 1px solid var(--line);
 }
-.steps li::before { content: counter(step); grid-row: span 2; font: 800 22px/1 var(--font-display), sans-serif; color: var(--orange-text); font-variant-numeric: tabular-nums; }
+.steps li::before { content: counter(step); grid-row: span 2; font: 800 22px/1 var(--font-display), sans-serif; color: var(--ink); font-variant-numeric: tabular-nums; }
 .landing .steps h3 { font-size: 20px; font-weight: 700; line-height: 1.2; }
 .steps p { color: var(--ink2); font-size: 15px; line-height: 1.5; }
 @media (min-width: 900px) {
@@ -280,14 +278,12 @@
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
 @media (min-width: 1024px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; } }
 .card {
-  display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 18px; background: #fff; box-shadow: var(--shadow);
-  color: inherit; text-decoration: none; transition: transform .2s var(--ease), box-shadow .2s var(--ease);
+  display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1px var(--line), 0 1px 2px rgb(11 22 40 / .04);
+  color: inherit; text-decoration: none; transition: box-shadow .2s var(--ease);
 }
-.card:hover { transform: translateY(-3px); box-shadow: 0 2px 4px rgb(11 22 40 / .06), 0 18px 34px -16px rgb(11 22 40 / .3); }
-.card:active { transform: translateY(-1px); }
+.card:hover { box-shadow: inset 0 0 0 1px hsl(213 22% 80%), 0 8px 20px -12px rgb(11 22 40 / .25); }
 .cardPhoto { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 10; background: hsl(var(--surface-elevated)); }
 .cardPhoto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .4s var(--ease); }
-.card:hover .cardPhoto img { transform: scale(1.04); }
 .cardBody { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 2px 8px; padding: 12px; }
 .cardMeta { grid-column: 1 / -1; margin-bottom: 4px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cardName { grid-column: 1 / -1; overflow: hidden; font: 700 18px/1.2 var(--font-display), sans-serif; white-space: nowrap; text-overflow: ellipsis; }
@@ -300,7 +296,7 @@
 /* ---------- Closing call to action ---------- */
 .cta { position: relative; background: var(--orange); }
 .ctaInner { position: relative; display: grid; gap: 24px; padding-block: 56px; }
-.landing .cta h2 { max-width: 20ch; font-size: clamp(34px, 7.5vw, 52px); font-weight: 800; line-height: .95; color: var(--navy); }
+.landing .cta h2 { max-width: 20ch; font-size: clamp(32px, 7vw, 48px); font-weight: 700; line-height: 1; color: var(--navy); }
 .landing .cta p { max-width: 40ch; margin-top: 12px; font-size: 18px; color: #3b1f08; }
 .ctaInner .btn { justify-self: start; }
 @media (min-width: 900px) { .ctaInner { grid-template-columns: minmax(0, 1fr) auto; align-items: end; padding-block: 72px; } }
@@ -336,7 +332,7 @@
 .safety { margin: 20px 0 0; padding: 0 20px; list-style: none; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
 .safety li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 4px 14px; align-items: start; padding: 18px 0; }
 .safety li + li { border-top: 1px solid var(--line); }
-.safetyIcon { grid-row: span 2; display: grid; place-items: center; padding-top: 1px; color: var(--orange-text); }
+.safetyIcon { grid-row: span 2; display: grid; place-items: center; padding-top: 1px; color: var(--ink); }
 .landing .safety h3 { font-size: 18px; font-weight: 700; line-height: 1.25; }
 .safety p { color: var(--ink2); font-size: 15px; line-height: 1.5; }
 @media (min-width: 900px) {
@@ -402,7 +398,7 @@
 }
 
 /* Section sub-heading, smaller than h2: the body-style row is a shortcut, not a chapter. */
-.landing .h3 { font-size: 22px; font-weight: 800; line-height: 1.1; }
+.landing .h3 { font-size: 22px; font-weight: 700; line-height: 1.1; }
 .landing .bodies { margin-top: 12px; }
 .landing .bodyTile { flex-basis: 112px; font-size: 14px; }
 .landing .bodyTile img { height: 56px; }
@@ -422,3 +418,9 @@
 
 .landing .optional { font-style: normal; font-weight: 500; color: var(--muted); }
 .landing .unknown { grid-column: 2; justify-self: start; margin-top: -8px; min-height: 32px; padding: 0 2px; border: 0; background: none; font: 600 13px var(--font-body), sans-serif; color: var(--orange-text); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+
+/* The answer starts while they type: counts per swap group, in the doplata colours. */
+.landing .finderLive { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; font-size: 13px; line-height: 1.4; color: var(--ink2); }
+.finderLive span { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+.finderLive span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dot); }
+.finderLive b { font-weight: 700; color: var(--ink); }
