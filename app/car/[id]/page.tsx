@@ -7,6 +7,7 @@ import { bodyLabel, fuelLabel, transmissionLabel } from '@/lib/labels';
 import { SITE_URL } from '@/lib/seo';
 import type { Car } from '@/types';
 import CarDetail from './CarDetail';
+import { brandLabel, modelLabel } from '@/lib/car-brands';
 
 /**
  * Server shell for a listing.
@@ -54,7 +55,7 @@ const listingCity = (car: Car) => (/^[A-Za-zÀ-žА-я]/.test(car.city?.trim() ?
 /** "Mazda 6, 2014, 205.500 km, dizel, Novi Sad. Vlasnik ga nudi u zamenu, vrednost 9.700 €. …" without empty parts. */
 function listingDescription(car: Car) {
   const facts = [
-    `${car.brand} ${car.model}`.trim(),
+    `${brandLabel(car.brand)} ${modelLabel(car.model)}`.trim(),
     car.year ? String(car.year) : '',
     car.mileage != null ? formatKm(car.mileage) : '',
     car.specs.fuelType ? fuelLabel(car.specs.fuelType).toLowerCase() : '',
@@ -71,7 +72,7 @@ function listingJsonLd(car: Car) {
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'AutoTrampa', item: SITE_URL },
       { '@type': 'ListItem', position: 2, name: 'Oglasi', item: `${SITE_URL}/search` },
-      { '@type': 'ListItem', position: 3, name: `${car.brand} ${car.model}`, item: url },
+      { '@type': 'ListItem', position: 3, name: `${brandLabel(car.brand)} ${modelLabel(car.model)}`, item: url },
     ],
   };
   if (!car.ownerId) return { '@context': 'https://schema.org', '@graph': [breadcrumb] };

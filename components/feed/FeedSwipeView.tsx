@@ -8,6 +8,7 @@ import { carSubtitle } from '@/lib/car-row';
 import { toast } from 'sonner';
 import TradeBadge from '@/components/TradeBadge';
 import type { FeedState } from '@/components/feed/use-feed-state';
+import { brandLabel, modelLabel } from '@/lib/car-brands';
 
 /** Mobile swipe mode: card stack, drag gestures and like/skip actions. */
 export function FeedSwipeView({ feed }: { feed: FeedState }) {
@@ -111,13 +112,13 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                     >
                       {/* Image */}
                       <div className="relative aspect-[4/3] w-full sm:aspect-[16/10]">
-                        <img src={swipeCar.image} alt={`${swipeCar.brand} ${swipeCar.model}`} className="w-full h-full object-cover pointer-events-none" draggable={false} />
+                        <img src={swipeCar.image} alt={`${brandLabel(swipeCar.brand)} ${modelLabel(swipeCar.model)}`} className="w-full h-full object-cover pointer-events-none" draggable={false} />
                         <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/35 pointer-events-none" />
 
                         {!swipeCar.ownerId && <span className="pointer-events-none absolute bottom-3 left-3 text-[10px] font-bold uppercase tracking-wide text-white drop-shadow">Demo</span>}
                         {swipeIsSmartSwap && (
                           <span className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-sm">
-                            <Sparkles size={12} aria-hidden="true" />Dobar match
+                            <Sparkles size={12} aria-hidden="true" />Dobro se poklapa
                           </span>
                         )}
 
@@ -126,7 +127,7 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                           className="absolute top-8 left-6 -rotate-12 border-4 border-tone-positive text-tone-positive font-black text-3xl px-4 py-1.5 rounded-xl pointer-events-none"
                           style={{ opacity: Math.max(0, Math.min(1, dragX / 100)) }}
                         >
-                          LIKE
+                          SVIĐA MI SE
                         </div>
 
                         {/* SKIP badge */}
@@ -134,7 +135,7 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                           className="absolute top-8 right-6 rotate-12 border-4 border-tone-negative text-tone-negative font-black text-3xl px-4 py-1.5 rounded-xl pointer-events-none"
                           style={{ opacity: Math.max(0, Math.min(1, -dragX / 100)) }}
                         >
-                          PRESKOK
+                          PRESKOČI
                         </div>
 
                         {/* Trade label */}
@@ -200,7 +201,7 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                       <Heart size={28} strokeWidth={3} />
                     </button>
                   </div>
-                  <p className="text-[10px] text-app-muted mt-3 opacity-70 lg:hidden">Prevuci desno = LIKE · levo = PRESKOK</p>
+                  <p className="mt-3 text-xs text-app-muted lg:hidden">Prevuci desno ako ti se sviđa, levo da preskočiš</p>
                   <p className="hidden items-center gap-2 text-xs text-app-muted opacity-80 lg:flex">
                     <kbd className="rounded-md border border-surface bg-elevated px-2 py-1 font-semibold dark:border-surface">←</kbd>
                     Preskoči

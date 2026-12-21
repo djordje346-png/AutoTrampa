@@ -9,8 +9,8 @@ import { useSearchPrefs, type SearchFilters } from '@/hooks/use-search-prefs';
 import { DesktopFooter } from '@/components/DesktopFooter';
 import PublicHeader from '@/components/PublicHeader';
 import { cardCity } from '@/components/MarketplaceV13Card';
-import { formatEuro } from '@/lib/cars';
-import { BRAND_NAMES, CAR_BRANDS, brandLabel } from '@/lib/car-brands';
+import { formatEuro, formatKm } from '@/lib/cars';
+import { BRAND_NAMES, CAR_BRANDS, brandLabel, modelLabel } from '@/lib/car-brands';
 import { guestCarStore } from '@/lib/guest-car';
 import styles from './PublicLanding.module.css';
 
@@ -37,9 +37,9 @@ const CURRENT_YEAR = new Date().getFullYear();
 const YEARS = Array.from({ length: CURRENT_YEAR - 1989 }, (_, i) => CURRENT_YEAR - i);
 
 const STEPS = [
-  { title: 'Upiši svoj auto', text: 'Marka, model i otprilike koliko vredi. Odmah vidiš šta možeš da dobiješ i kolika je doplata.' },
-  { title: 'Dodaj oglas', text: 'Fotografije i podaci za par minuta, besplatno. Tada i drugi mogu tebi da ponude zamenu.' },
-  { title: 'Dogovori zamenu', text: 'Pošalji ponudu, dopisuj se sa vlasnikom i nađite se uživo.' },
+  { title: 'Vidi šta možeš da dobiješ', text: 'Marka, model i otprilike koliko vredi. Odmah vidiš šta možeš da dobiješ i kolika je doplata.' },
+  { title: 'Dodaj svoj auto', text: 'Fotografije i podaci za par minuta, besplatno. Tada možeš da šalješ ponude, a i drugi mogu tebi da ponude zamenu.' },
+  { title: 'Dogovori zamenu', text: 'Pošalji ponudu sa svojim predlogom doplate, dopisuj se sa vlasnikom i nađite se uživo.' },
 ];
 
 /** Short version of /safety, in its own words. */
@@ -80,8 +80,14 @@ function QuickFinder() {
     // Point at the first thing missing, and move focus there.
     if (!brand) { setError({ field: 'brand', text: 'Izaberi marku svog auta.' }); return brandRef.current?.focus(); }
     if (!model) { setError({ field: 'model', text: 'Izaberi model.' }); return modelRef.current?.focus(); }
-    if (!value || value < 300) { setError({ field: 'price', text: 'Upiši koliko otprilike vredi, u evrima.' }); return priceRef.current?.focus(); }
     setBusy(true);
+    // No value typed: /zamena suggests one from similar listings.
+    if (!price) {
+      const q = new URLSearchParams({ marka: brand, model, god: year, nepoznata: '1' });
+      router.push(`/zamena?${q.toString()}`);
+      return;
+    }
+    if (!value || value < 300) { setBusy(false); setError({ field: 'price', text: 'Upiši koliko otprilike vredi, u evrima, ili ostavi prazno.' }); return priceRef.current?.focus(); }
     guestCarStore.set({ brand, model, year: Number(year) || null, price: value });
     router.push('/zamena');
   }
@@ -101,7 +107,7 @@ function QuickFinder() {
           <span>Model</span>
           <select ref={modelRef} value={model} aria-invalid={error?.field === 'model'} aria-describedby={error?.field === 'model' ? 'finder-error' : undefined} onChange={e => { setModel(e.target.value); setError(null); }} disabled={!brand}>
             <option value="">{brand ? 'Izaberi model' : 'Prvo marka'}</option>
-            {models.map(m => <option key={m} value={m}>{m}</option>)}
+            {models.map(m => <option key={m} value={m}>{modelLabel(m)}</option>)}
           </select>
         </label>
         <label className={styles.field}>
@@ -112,18 +118,12 @@ function QuickFinder() {
           </select>
         </label>
         <label className={styles.field}>
-          <span>Vrednost, otprilike</span>
+          <span>Vrednost <i className={styles.optional}>(otprilike)</i></span>
           <span className={styles.euro}>
             <input ref={priceRef} inputMode="numeric" autoComplete="off" value={price} placeholder="npr. 7500" aria-invalid={error?.field === 'price'} aria-describedby={error?.field === 'price' ? 'finder-error' : 'finder-note'} onChange={e => { setPrice(e.target.value.replace(/[^\d]/g, '')); setError(null); }} />
             <i aria-hidden="true">€</i>
           </span>
         </label>
-        <button type="button" className={styles.unknown} onClick={() => {
-          if (!brand) { setError({ field: 'brand', text: 'Izaberi marku svog auta.' }); return brandRef.current?.focus(); }
-          if (!model) { setError({ field: 'model', text: 'Izaberi model.' }); return modelRef.current?.focus(); }
-          const q = new URLSearchParams({ marka: brand, model, god: year, nepoznata: '1' });
-          router.push(`/zamena?${q.toString()}`);
-        }}>Ne znam koliko vredi</button>
         <button type="submit" className={`${styles.btn} ${styles.btnOrange} ${styles.finderBtn}`} disabled={busy} aria-busy={busy}>
           {busy ? <Loader2 size={18} strokeWidth={2.4} className={styles.spin} aria-hidden="true" /> : <Search size={18} strokeWidth={2.4} aria-hidden="true" />}
           {busy ? 'Tražim zamene…' : 'Pokaži zamene'}
@@ -131,13 +131,13 @@ function QuickFinder() {
       </div>
       {error
         ? <p id="finder-error" role="alert" className={styles.finderError}>{error.text}</p>
-        : <p id="finder-note" className={styles.finderNote}>Vrednost služi samo za poređenje i nigde se ne objavljuje.</p>}
+        : <p id="finder-note" className={styles.finderNote}>Vrednost služi samo za poređenje i ne objavljuje se. Ako je ne znaš, ostavi prazno i predložićemo je.</p>}
     </form>
   );
 }
 
 function LandingCard({ car }: { car: Car }) {
-  const name = `${brandLabel(car.brand)} ${car.model}`;
+  const name = `${brandLabel(car.brand)} ${modelLabel(car.model)}`;
   return (
     <Link href={`/car/${car.id}`} className={styles.card} aria-label={`Pogledaj oglas: ${name}, ${formatEuro(car.price)}`}>
       <span className={styles.cardPhoto}>
@@ -145,6 +145,7 @@ function LandingCard({ car }: { car: Car }) {
       </span>
       <span className={styles.cardBody}>
         <b className={styles.cardName}>{name}</b>
+        <span className={styles.cardMeta}>{[car.year || null, car.mileage ? formatKm(car.mileage) : null].filter(Boolean).join(' · ') || '\u00a0'}</span>
         <b className={styles.cardPrice}>{formatEuro(car.price)}</b>
         <span className={styles.cardCity}><MapPin size={12} aria-hidden="true" /><span>{cardCity(car.city) ?? 'Srbija'}</span></span>
       </span>
@@ -174,9 +175,11 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
 
   // Real listings first; demo listings fill the grid until there are enough.
   const showcase = useMemo(() => {
+    // First impressions: real listings with a photo, then the rest.
     const real = cars.filter(car => Boolean(car.ownerId));
+    const withPhoto = real.filter(car => Boolean(car.image));
     const demo = cars.filter(car => !car.ownerId);
-    return [...real, ...demo].slice(0, 8);
+    return [...withPhoto, ...real.filter(car => !car.image), ...demo].slice(0, 8);
   }, [cars]);
 
   /** Body-style tiles land on Pretraga with just that body style selected. */
@@ -266,7 +269,7 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
             <ul className={styles.safety}>
               {SAFETY_TIPS.map(({ Icon, title, text }) => (
                 <li key={title}>
-                  <span className={styles.safetyIcon} aria-hidden="true"><Icon size={20} strokeWidth={2.2} /></span>
+                  <span className={styles.safetyIcon} aria-hidden="true"><Icon size={20} strokeWidth={2} /></span>
                   <h3>{title}</h3>
                   <p>{text}</p>
                 </li>

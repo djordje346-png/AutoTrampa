@@ -1,6 +1,6 @@
 'use client';
 
-import { brandLabel } from '@/lib/car-brands';
+import { brandLabel, modelLabel } from '@/lib/car-brands';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Heart, MapPin, MessageCircle, Star } from 'lucide-react';
@@ -66,7 +66,7 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
           {photoActions}
           {onLike && (
             <button type="button" onClick={(event) => { event.preventDefault(); event.stopPropagation(); onLike(car); }} disabled={liking}
-              aria-label={`${liked ? 'Sačuvano:' : 'Sačuvaj'} ${car.brand} ${car.model}`}
+              aria-label={`${liked ? 'Sačuvano:' : 'Sačuvaj'} ${brandLabel(car.brand)} ${modelLabel(car.model)}`}
               aria-pressed={liked}
               className={`listing-overlay-button pointer-events-auto ${liked ? 'is-active' : ''}`}
               title={liked ? 'Oglas je sačuvan' : 'Sačuvaj oglas'}>
@@ -81,7 +81,7 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
       <div className="relative flex min-w-0 flex-1 flex-col px-4 pb-4 pt-3.5 sm:px-[18px] sm:pb-[18px]">
         {/* Two rows, two columns: what the car is on the left, price and place on the right. */}
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3">
-          <h2 title={title} className="min-w-0 truncate font-heading text-[20px] font-semibold leading-tight text-app-primary">{brandLabel(car.brand)} {car.model}</h2>
+          <h2 title={title} className="min-w-0 truncate font-heading text-[20px] font-semibold leading-tight text-app-primary">{brandLabel(car.brand)} {modelLabel(car.model)}</h2>
           <strong className="whitespace-nowrap text-right font-heading text-[22px] font-bold leading-tight tracking-tight tabular-nums text-app-primary">{formatEuro(car.price)}</strong>
         </div>
         <div className="mt-1.5 grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3">

@@ -4,6 +4,7 @@ import type { VehicleCondition } from '@/types';
 import { CitySelect } from '@/components/CitySelect';
 import { inputClass, selectClass, errorRing, labelClass, FieldError } from '@/components/car-form/form-ui';
 import type { StepProps } from '@/components/car-form/CarFormFields';
+import { mileageHint } from '@/lib/car-form';
 
 /** Korak 2: cena, kilometraža, grad, stanje i opis oglasa. */
 export function StepListing({ form, setForm, errors, update, priceHint }: StepProps) {
@@ -94,6 +95,7 @@ export function StepListing({ form, setForm, errors, update, priceHint }: StepPr
                   Ne znam tačnu kilometražu
                 </label>
                 <FieldError message={errors.mileage} />
+                {!errors.mileage && mileageHint(form) && <p className="mt-1 text-xs text-tone-warn" role="status">{mileageHint(form)}</p>}
               </div>
 
               <div>

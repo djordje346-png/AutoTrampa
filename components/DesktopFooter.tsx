@@ -59,15 +59,15 @@ const MEMBER_GROUPS: FooterGroup[] = [
       { href: '/search', label: 'Svi oglasi' },
       { href: '/zamena', label: 'Šta mogu da dobijem' },
       { href: '/zamena-auta', label: 'Zamena po gradu i marki' },
-      { href: '/?view=swipe', label: 'Swipe režim' },
+      { href: '/?view=swipe', label: 'Svajp' },
       { href: '/messages?tab=offers', label: 'Moje ponude' },
-      { href: '/?intent=add-car', label: 'Dodaj automobil' },
+      { href: '/?intent=add-car', label: 'Dodaj svoj auto' },
     ],
   },
   {
     heading: 'Podrška',
     links: [
-      { href: '/help', label: 'Centar za pomoć' },
+      { href: '/help', label: 'Česta pitanja' },
       { href: '/safety', label: 'Bezbedna zamena' },
       { href: `mailto:${LEGAL.email}`, label: 'Kontakt' },
     ],

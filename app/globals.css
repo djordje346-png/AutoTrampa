@@ -328,6 +328,9 @@
   .bg-tone-warn { background-color: hsl(var(--tone-warn)); }
   .text-tone-disabled { color: hsl(var(--tone-disabled)); }
   .text-on-tone-negative { color: hsl(var(--on-tone-negative)); }
+  .border-tone-positive { border-color: hsl(var(--tone-positive)); }
+  .border-tone-negative { border-color: hsl(var(--tone-negative)); }
+  .border-tone-info { border-color: hsl(var(--tone-info)); }
   .border-tone-positive-surface { border-color: hsl(var(--tone-positive) / 0.28); }
   .border-tone-negative-surface { border-color: hsl(var(--tone-negative) / 0.28); }
   .border-tone-info-surface { border-color: hsl(var(--tone-info) / 0.28); }

@@ -1,5 +1,6 @@
 import { Car, MyGarageCar } from '@/types';
 import { ADDITIONAL_DEMO_CARS } from '@/lib/additional-demo-cars';
+import { brandLabel, modelLabel } from '@/lib/car-brands';
 
 export function formatEuro(amount: number): string {
   return new Intl.NumberFormat('sr-RS', {
@@ -14,7 +15,7 @@ export function formatYear(year: number | null | undefined): string {
 }
 
 export function carTitle(car: Pick<Car, 'year' | 'brand' | 'model'>): string {
-  return [car.year != null && car.year > 0 ? car.year : null, car.brand, car.model].filter(Boolean).join(' ');
+  return [car.year != null && car.year > 0 ? car.year : null, car.brand ? brandLabel(car.brand) : null, car.model ? modelLabel(car.model) : null].filter(Boolean).join(' ');
 }
 
 /**
@@ -285,9 +286,6 @@ export const MARKETPLACE_CARS: Car[] = [
     image: 'https://images.pexels.com/photos/31983216/pexels-photo-31983216.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     images: [
       'https://images.pexels.com/photos/31983216/pexels-photo-31983216.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-      'https://images.pexels.com/photos/28522339/pexels-photo-28522339.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-      'https://images.pexels.com/photos/28522338/pexels-photo-28522338.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-      'https://images.pexels.com/photos/18542812/pexels-photo-18542812.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     ],
     specs: {
       engine: 'BMW N47D20',

@@ -18,6 +18,7 @@ import {
   type TradeOffer,
 } from "@/lib/trade-offers";
 import { fuelLabel, transmissionLabel } from "@/lib/labels";
+import { brandLabel, modelLabel } from "@/lib/car-brands";
 
 export function OfferVehicle({
   car,
@@ -34,7 +35,7 @@ export function OfferVehicle({
         {car.image ? (
           <img
             src={car.image}
-            alt={`${car.brand} ${car.model}`}
+            alt={`${brandLabel(car.brand)} ${modelLabel(car.model)}`}
             className="h-full w-full object-cover"
           />
         ) : (
@@ -42,7 +43,7 @@ export function OfferVehicle({
         )}
       </div>
       <p className="mt-3 break-words text-base font-bold text-app-primary">
-        {car.brand} {car.model}
+        {brandLabel(car.brand)} {modelLabel(car.model)}
       </p>
       <p className="mt-1 text-xs leading-relaxed text-app-secondary">
         {[
@@ -64,7 +65,7 @@ export function OfferVehicle({
       {id ? (
         <Link
           href={`/car/${id}`}
-          aria-label={`Pogledaj ${car.brand} ${car.model}`}
+          aria-label={`Pogledaj ${brandLabel(car.brand)} ${modelLabel(car.model)}`}
           className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
         >
           {content}
@@ -237,7 +238,7 @@ export function OffersInbox({
                       )}
                     </span>
                     <span className="mt-1 block truncate text-xs text-app-secondary">
-                      {car.brand} {car.model}
+                      {brandLabel(car.brand)} {modelLabel(car.model)}
                     </span>
                     <span className="mt-1 block text-xs text-app-muted">
                       {offerStatus(offer)}

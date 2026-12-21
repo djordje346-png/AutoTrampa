@@ -9,8 +9,16 @@ import { BottomSheet } from "@/components/BottomSheet";
 import { useGarage } from "@/hooks/use-garage";
 import { sendTradeOffer } from "@/lib/trade-offers";
 import { getTradeLabel } from "@/lib/trade";
-import { toast } from "sonner";
+import { brandLabel, modelLabel } from "@/lib/car-brands";
 import type { Car, MyGarageCar } from "@/types";
+
+type Direction = "me" | "owner" | "even";
+
+const DIRECTIONS: { value: Direction; label: string }[] = [
+  { value: "me", label: "Ja doplaćujem" },
+  { value: "owner", label: "Vlasnik doplaćuje" },
+  { value: "even", label: "Ravna zamena" },
+];
 
 interface TradeOfferSheetProps {
   car: Car | null;
@@ -24,7 +32,10 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
   const [message, setMessage] = useState("");
   // The cash gap is what a trampa is negotiated over: start from the listed
   // difference and let the sender propose their own figure.
-  const [amount, setAmount] = useState("");
+  const [amount, setAmount] = useState<string | null>(null);
+  const [direction, setDirection] = useState<Direction | null>(null);
+  const [error, setError] = useState("");
+  const [brokenImages, setBrokenImages] = useState<Record<string, true>>({});
   const [result, setResult] = useState<{
     id: string;
     alreadyExists: boolean;
@@ -36,7 +47,9 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
   useEffect(() => {
     setChosenId(myCar?.id ?? "");
     setMessage("");
-    setAmount("");
+    setAmount(null);
+    setDirection(null);
+    setError("");
     setResult(null);
     setPending(false);
   }, [car?.id, myCar?.id]);
@@ -44,26 +57,66 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
   if (!car || !offered) return null;
   const trade = getTradeLabel(offered, car);
   const listedGap = Math.round(Math.abs(car.price - offered.price) / 100) * 100;
-  const iPay = car.price > offered.price;
-  const proposed = amount === "" ? listedGap : Number(amount);
+  // The listing suggests who pays; the sender may still propose otherwise.
+  const listedDirection: Direction =
+    trade.tone === "even" ? "even" : trade.tone === "you-add" ? "me" : "owner";
+  const dir = direction ?? listedDirection;
+  const amountText = amount ?? (dir === "even" ? "" : String(listedGap));
+  const proposed = amountText === "" ? null : Number(amountText);
+  const offeredName = `${brandLabel(offered.brand)} ${modelLabel(offered.model)}`;
+  const carName = `${brandLabel(car.brand)} ${modelLabel(car.model)}`;
+  const summary =
+    dir === "even"
+      ? `Ravna zamena: ${offeredName} za ${carName}, bez doplate.`
+      : dir === "me"
+        ? `Daješ ${offeredName} i ${proposed ? formatEuro(proposed) : "… €"} za ${carName}.`
+        : `Daješ ${offeredName} za ${carName}, a vlasnik ti doplaćuje ${proposed ? formatEuro(proposed) : "… €"}.`;
+  // A soft check, not a rule: flag proposals far from what the listings say.
+  const farOff =
+    dir !== "even" && proposed !== null && listedGap >= 1000 &&
+    (dir !== listedDirection || Math.abs(proposed - listedGap) > listedGap * 0.3);
+  const buttonLabel =
+    dir === "even"
+      ? "Pošalji ponudu · ravna zamena"
+      : proposed
+        ? `Pošalji ponudu · ${dir === "me" ? "doplaćuješ" : "tražiš"} ${formatEuro(proposed)}`
+        : "Pošalji ponudu";
+
+  function chooseDirection(next: Direction) {
+    setDirection(next);
+    setError("");
+    if (next === "even") setAmount("");
+    else if (dir === "even" || !amountText) {
+      setAmount(next === listedDirection && listedGap ? String(listedGap) : "");
+    }
+  }
 
   async function send() {
     if (!car || !offered || busy.current) return;
+    if (dir !== "even" && !proposed) {
+      setError("Upiši iznos doplate ili izaberi ravnu zamenu.");
+      document.getElementById("offer-amount")?.focus();
+      return;
+    }
     const targetId = car.id;
     busy.current = true;
     setPending(true);
+    setError("");
     // No separate column for the figure yet: it travels as the first line of
     // the note, which is what the owner reads first.
-    const gapLine = trade.tone === "even" && proposed === 0
-      ? "Predlažem ravnu zamenu, bez doplate."
-      : `Predlažem doplatu ${formatEuro(proposed)} (${iPay ? "doplaćujem ja" : "doplaćuješ ti"}).`;
+    const gapLine =
+      dir === "even"
+        ? "Predlažem ravnu zamenu, bez doplate."
+        : dir === "me"
+          ? `Predlažem da ja doplatim ${formatEuro(proposed ?? 0)}.`
+          : `Predlažem da ti doplatiš ${formatEuro(proposed ?? 0)}.`;
     const note = [gapLine, message.trim()].filter(Boolean).join("\n\n").slice(0, 500);
     const response = await sendTradeOffer(targetId, offered.id, note);
     busy.current = false;
     if (listing.current !== targetId) return;
     setPending(false);
     if (!response.ok) {
-      toast.error(response.message);
+      setError(response.message);
       return;
     }
     setResult(response);
@@ -121,7 +174,7 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
           >
             {(cars.length ? cars : [offered]).map((item) => (
               <option key={item.id} value={item.id}>
-                {[`${item.brand} ${item.model}`, item.year].filter(Boolean).join(" · ")}
+                {[`${brandLabel(item.brand)} ${modelLabel(item.model)}`, item.year].filter(Boolean).join(" · ")}
               </option>
             ))}
           </select>
@@ -139,10 +192,11 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
                   {index === 0 ? "Ti nudiš" : "Za automobil vlasnika"}
                 </p>
                 <div className="aspect-[16/10] overflow-hidden rounded-xl bg-elevated">
-                  {item.image ? (
+                  {item.image && !brokenImages[item.id] ? (
                     <img
                       src={item.image}
-                      alt={`${item.brand} ${item.model}`}
+                      alt={`${brandLabel(item.brand)} ${modelLabel(item.model)}`}
+                      onError={() => setBrokenImages((prev) => ({ ...prev, [item.id]: true }))}
                       className="h-full w-full object-cover"
                     />
                   ) : (
@@ -150,9 +204,11 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
                   )}
                 </div>
                 <p className="mt-2 break-words text-sm font-semibold text-app-primary">
-                  {item.brand} {item.model}
+                  {brandLabel(item.brand)} {modelLabel(item.model)}
                 </p>
-                <p className="text-xs text-app-muted">{item.year}</p>
+                <p className="text-xs text-app-muted">
+                  {[item.year, formatEuro(item.price)].filter(Boolean).join(" · ")}
+                </p>
               </div>
             ))}
             <ArrowLeftRight
@@ -166,22 +222,57 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
               <span className="text-sm text-app-secondary">Po oglasima</span>
               <TradeBadge trade={trade} className="text-[13px]" />
             </div>
-            <label htmlFor="offer-amount" className="mt-4 block text-sm font-semibold text-app-primary">
-              {trade.tone === "even" ? "Predložena doplata" : iPay ? "Koliko nudiš da doplatiš" : "Koliko tražiš da ti doplate"}
-            </label>
-            <span className="relative mt-2 block">
-              <input
-                id="offer-amount"
-                inputMode="numeric"
-                value={amount === "" ? String(listedGap) : amount}
-                onChange={(e) => setAmount(e.target.value.replace(/[^\d]/g, "").slice(0, 6))}
-                disabled={pending}
-                className="h-12 w-full rounded-xl border border-surface bg-elevated pl-4 pr-10 text-base tabular-nums text-app-primary focus:outline-none focus:ring-2 focus:ring-brand-500"
-              />
-              <span aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-app-muted">€</span>
-            </span>
-            <p className="mt-2 text-xs leading-relaxed text-app-muted">
-              Razlika iz oglasa je orijentaciona. Vlasnik vidi tvoj predlog i može da odgovori drugim iznosom.
+            <fieldset className="mt-4">
+              <legend className="text-sm font-semibold text-app-primary">Tvoj predlog</legend>
+              <div className="mt-2 grid grid-cols-3 gap-1 rounded-xl bg-elevated p-1" role="radiogroup" aria-label="Ko doplaćuje">
+                {DIRECTIONS.map((option) => (
+                  <button
+                    key={option.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={dir === option.value}
+                    onClick={() => chooseDirection(option.value)}
+                    disabled={pending}
+                    className={`min-h-[44px] rounded-lg px-1 text-[13px] font-semibold leading-tight transition-colors ${
+                      dir === option.value
+                        ? "bg-card-surface text-app-primary shadow-sm"
+                        : "text-app-secondary hover:text-app-primary"
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            {dir !== "even" && (
+              <>
+                <label htmlFor="offer-amount" className="mt-4 block text-sm font-semibold text-app-primary">
+                  {dir === "me" ? "Koliko doplaćuješ" : "Koliko tražiš da ti doplate"}
+                </label>
+                <span className="relative mt-2 block">
+                  <input
+                    id="offer-amount"
+                    inputMode="numeric"
+                    value={amountText}
+                    placeholder={listedGap ? String(listedGap) : "0"}
+                    onChange={(e) => {
+                      setAmount(e.target.value.replace(/[^\d]/g, "").slice(0, 6));
+                      setError("");
+                    }}
+                    aria-invalid={Boolean(error) && !proposed}
+                    aria-describedby="offer-summary"
+                    disabled={pending}
+                    className="h-12 w-full rounded-xl border border-surface bg-elevated pl-4 pr-10 text-base tabular-nums text-app-primary placeholder:text-app-muted focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  />
+                  <span aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-app-muted">€</span>
+                </span>
+              </>
+            )}
+            <p id="offer-summary" className="mt-3 text-sm font-medium text-app-primary">{summary}</p>
+            <p className="mt-1 text-xs leading-relaxed text-app-muted">
+              {farOff
+                ? `${listedDirection === "me" ? `Po oglasima ti doplaćuješ ${formatEuro(listedGap)}` : `Po oglasima vlasnik doplaćuje ${formatEuro(listedGap)}`}. Možeš da predložiš drugačije, ali u napomeni napiši zašto.`
+                : "Razlika iz oglasa je orijentaciona. Vlasnik vidi tvoj predlog i može da odgovori drugim iznosom."}
             </p>
           </div>
           <label
@@ -197,7 +288,7 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
             onChange={(e) => setMessage(e.target.value)}
             maxLength={500}
             disabled={pending}
-            placeholder="Na primer: Zainteresovan sam za zamenu. Kada možemo da pogledamo automobile?"
+            placeholder="Na primer: Zanima me zamena. Kada možemo da pogledamo automobile?"
             className="h-20 w-full resize-none rounded-xl border border-surface bg-elevated px-4 py-3 text-sm text-app-primary placeholder:text-app-muted focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
           <p className="mt-1 text-right text-xs text-app-muted">
@@ -210,12 +301,15 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
           </ul>
           {/* Stays in reach at the bottom of the sheet while the form scrolls. */}
           <div className="sticky -bottom-px -mx-1 mt-4 bg-card-surface px-1 pb-1 pt-3">
+            {error && (
+              <p role="alert" className="mb-2 text-sm font-medium text-tone-negative">{error}</p>
+            )}
             <button
               onClick={() => void send()}
               disabled={pending}
               className="btn-primary min-h-[48px] w-full text-[15px] disabled:opacity-60"
             >
-              {pending ? "Šaljem…" : "Pošalji ponudu"}
+              {pending ? "Šaljem…" : buttonLabel}
             </button>
           </div>
         </>

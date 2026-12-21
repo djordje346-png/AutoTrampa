@@ -17,6 +17,7 @@ import { requestPhoneAction } from '@/hooks/use-phone-gate';
 import { SignedOutPage } from '@/components/SignedOut';
 import CarForm from '@/components/CarForm';
 import { MobilePreferences } from '@/components/MobilePreferences';
+import { brandLabel, modelLabel } from '@/lib/car-brands';
 
 export default function GarageClient() {
   const router = useRouter();
@@ -92,7 +93,7 @@ export default function GarageClient() {
     if (!result.ok) {
       toast.error(garageErrorMessage(result.error, 'remove', limit));
     } else {
-      toast.success(`${pendingDelete.brand} ${pendingDelete.model} obrisan iz garaže.`);
+      toast.success(`${brandLabel(pendingDelete.brand)} ${modelLabel(pendingDelete.model)} obrisan iz garaže.`);
     }
     setPendingDelete(null);
   }
@@ -108,8 +109,8 @@ export default function GarageClient() {
       return;
     }
     toast.success(next === 'traded'
-      ? `${car.brand} ${car.model} je označen kao zamenjen.`
-      : `${car.brand} ${car.model} je ponovo aktivan oglas.`, {
+      ? `${brandLabel(car.brand)} ${modelLabel(car.model)} je označen kao zamenjen.`
+      : `${brandLabel(car.brand)} ${modelLabel(car.model)} je ponovo aktivan oglas.`, {
       description: next === 'traded'
         ? 'Oglas više nije u ponudi, a otvorene ponude za njega su zatvorene.'
         : 'Oglas se ponovo prikazuje drugim korisnicima.',
@@ -218,10 +219,10 @@ export default function GarageClient() {
             <article key={car.id} className="listing-card listing-card-minimal group/card flex h-full min-w-0 flex-col overflow-hidden rounded-[14px] border border-surface bg-card-surface text-app-primary shadow-[0_4px_16px_rgba(0,0,0,.08)] transition-shadow duration-200 hover:shadow-[0_8px_24px_rgba(0,0,0,.14)] dark:shadow-[0_4px_16px_rgba(0,0,0,.20)] dark:hover:shadow-[0_8px_24px_rgba(0,0,0,.28)]">
               <Link
                 href={`/car/${car.id}`}
-                aria-label={`Otvori oglas: ${car.brand} ${car.model}`}
+                aria-label={`Otvori oglas: ${brandLabel(car.brand)} ${modelLabel(car.model)}`}
                 className="group relative block aspect-[16/10] w-full flex-shrink-0 overflow-hidden text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500"
               >
-                <img src={car.image} alt={`${car.brand} ${car.model}`} className="absolute inset-0 h-full w-full object-cover" />
+                <img src={car.image} alt={`${brandLabel(car.brand)} ${modelLabel(car.model)}`} className="absolute inset-0 h-full w-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent" />
                 {images.length > 1 && (
                   <span className="absolute left-3 top-3 rounded-full bg-black/70 px-2 py-1 text-[10px] font-bold text-white backdrop-blur-sm">
@@ -287,7 +288,7 @@ export default function GarageClient() {
                     </button>
                     <button
                       onClick={() => setPendingDelete(car)}
-                      aria-label={`Obriši ${car.brand} ${car.model} iz garaže`}
+                      aria-label={`Obriši ${brandLabel(car.brand)} ${modelLabel(car.model)} iz garaže`}
                       className="inline-flex h-10 min-w-0 items-center justify-center gap-1.5 rounded-[10px] border border-tone-negative/30 bg-transparent px-2 text-[12px] font-medium text-tone-negative transition-colors hover:bg-tone-negative-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tone-negative focus-visible:ring-offset-2 sm:text-[13px]"
                     >
                       <Trash2 size={14} className="shrink-0" />
@@ -349,7 +350,7 @@ export default function GarageClient() {
               Obrisati vozilo?
             </h3>
             <p className="mt-2 text-center text-sm leading-relaxed text-app-secondary dark:text-app-secondary">
-              {pendingDelete.brand} {pendingDelete.model} {pendingDelete.generation} će biti trajno
+              {brandLabel(pendingDelete.brand)} {modelLabel(pendingDelete.model)} {pendingDelete.generation} će biti trajno
               uklonjen iz garaže, zajedno sa fotografijama.
             </p>
             <div className="mt-6 flex gap-2">

@@ -67,7 +67,7 @@ export function FeedGrid({ feed }: { feed: FeedState }) {
                     <HeartHandshake size={19} className="text-brand-text" aria-hidden="true" />
                     <div>
                       <h2 className="text-base font-bold text-app-primary">Predložene zamene za tebe</h2>
-                      <p className="text-xs text-app-secondary">Oba vlasnika traže model koji drugi nudi. Ovo još nije potvrđen Match.</p>
+                      <p className="text-xs text-app-secondary">Oba vlasnika traže model koji drugi nudi. Ovo još nije potvrđen dogovor.</p>
                     </div>
                   </div>
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 desktop:grid-cols-3 desktop:gap-5">

@@ -7,6 +7,7 @@ import { formatEuro, formatKm, formatYear } from '@/lib/cars';
 import { fuelLabel } from '@/lib/labels';
 import { displayValue } from '@/lib/car-row';
 import type { MyGarageCar } from '@/types';
+import { brandLabel, modelLabel } from '@/lib/car-brands';
 
 interface DesktopFeedOverviewProps {
   cars: MyGarageCar[];
@@ -63,7 +64,7 @@ export function DesktopFeedOverview({
           type="button"
           onClick={() => setCarPickerOpen((open) => !open)}
           aria-expanded={carPickerOpen}
-          aria-label={`Izabrano vozilo: ${selectedCar.brand} ${selectedCar.model}. Promeni vozilo`}
+          aria-label={`Izabrano vozilo: ${brandLabel(selectedCar.brand)} ${modelLabel(selectedCar.model)}. Promeni vozilo`}
           className="flex w-full min-w-0 items-center gap-3 rounded-xl p-0 text-left transition-opacity hover:opacity-80"
         >
           <span className="h-12 w-16 flex-shrink-0 overflow-hidden rounded-lg bg-elevated dark:bg-app">
@@ -75,7 +76,7 @@ export function DesktopFeedOverview({
           </span>
           <span className="min-w-0 flex-1">
             <span className="block truncate text-sm font-bold text-app-primary dark:text-app-primary">
-              {selectedCar.brand} {selectedCar.model} {displayValue(selectedCar.generation)}
+              {brandLabel(selectedCar.brand)} {modelLabel(selectedCar.model)} {displayValue(selectedCar.generation)}
             </span>
             <span className="mt-1 block truncate text-xs text-app-secondary dark:text-app-secondary">
               {formatYear(selectedCar.year)} · {fuelLabel(selectedCar.specs.fuelType)} · {formatKm(selectedCar.mileage)}
@@ -104,7 +105,7 @@ export function DesktopFeedOverview({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-xs font-semibold text-app-primary dark:text-app-primary">
-                      {car.brand} {car.model} {displayValue(car.generation)}
+                      {brandLabel(car.brand)} {modelLabel(car.model)} {displayValue(car.generation)}
                     </span>
                     <span className="mt-0.5 block text-[11px] text-app-muted">{formatYear(car.year)} · {formatEuro(car.price)}</span>
                   </span>
@@ -136,7 +137,7 @@ export function DesktopFeedOverview({
           className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-brand-dark px-4 py-3 text-sm font-semibold text-brand-dark-primary transition-all duration-200 hover:bg-brand-dark/90 hover:shadow-md"
         >
           <Sparkles size={17} />
-          Swipe režim
+          Svajp
         </button>
 
       </div>
