@@ -21,6 +21,7 @@ const VISITOR_GROUPS: FooterGroup[] = [
     heading: 'Istraži',
     links: [
       { href: '/search', label: 'Svi oglasi' },
+      { href: '/zamena', label: 'Šta mogu da dobijem' },
       { href: '/zamena-auta', label: 'Zamena po gradu i marki' },
       { href: '/#zasto-autotrampa', label: 'Swipe i Match' },
       { href: '/?intent=add-car', label: 'Dodaj svoj auto' },
@@ -58,6 +59,7 @@ const MEMBER_GROUPS: FooterGroup[] = [
     heading: 'Zamene i oglasi',
     links: [
       { href: '/search', label: 'Svi oglasi' },
+      { href: '/zamena', label: 'Šta mogu da dobijem' },
       { href: '/zamena-auta', label: 'Zamena po gradu i marki' },
       { href: '/?view=swipe', label: 'Swipe režim' },
       { href: '/messages?tab=offers', label: 'Moje ponude' },
