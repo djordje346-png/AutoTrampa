@@ -8,7 +8,7 @@ import { carSubtitle } from '@/lib/car-row';
 import { toast } from 'sonner';
 import TradeBadge from '@/components/TradeBadge';
 import type { FeedState } from '@/components/feed/use-feed-state';
-import { brandLabel } from '@/lib/car-brands';
+import { brandLabel, modelLabel } from '@/lib/car-brands';
 
 /** Mobile swipe mode: card stack, drag gestures and like/skip actions. */
 export function FeedSwipeView({ feed }: { feed: FeedState }) {
@@ -112,7 +112,7 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                     >
                       {/* Image */}
                       <div className="relative aspect-[4/3] w-full sm:aspect-[16/10]">
-                        <img src={swipeCar.image} alt={`${brandLabel(swipeCar.brand)} ${swipeCar.model}`} className="w-full h-full object-cover pointer-events-none" draggable={false} />
+                        <img src={swipeCar.image} alt={`${brandLabel(swipeCar.brand)} ${modelLabel(swipeCar.model)}`} className="w-full h-full object-cover pointer-events-none" draggable={false} />
                         <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/35 pointer-events-none" />
 
                         {!swipeCar.ownerId && <span className="pointer-events-none absolute bottom-3 left-3 text-[10px] font-bold uppercase tracking-wide text-white drop-shadow">Demo</span>}

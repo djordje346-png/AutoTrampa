@@ -1,6 +1,6 @@
 import { Car, MyGarageCar } from '@/types';
 import { ADDITIONAL_DEMO_CARS } from '@/lib/additional-demo-cars';
-import { brandLabel } from '@/lib/car-brands';
+import { brandLabel, modelLabel } from '@/lib/car-brands';
 
 export function formatEuro(amount: number): string {
   return new Intl.NumberFormat('sr-RS', {
@@ -15,7 +15,7 @@ export function formatYear(year: number | null | undefined): string {
 }
 
 export function carTitle(car: Pick<Car, 'year' | 'brand' | 'model'>): string {
-  return [car.year != null && car.year > 0 ? car.year : null, car.brand ? brandLabel(car.brand) : null, car.model].filter(Boolean).join(' ');
+  return [car.year != null && car.year > 0 ? car.year : null, car.brand ? brandLabel(car.brand) : null, car.model ? modelLabel(car.model) : null].filter(Boolean).join(' ');
 }
 
 /**

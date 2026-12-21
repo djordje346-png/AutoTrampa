@@ -107,7 +107,8 @@ export default function SwapFinderClient() {
     const near = (c: Car) => c.price > 0 && sameBrand(c.brand, b) && (!y || !c.year || Math.abs(c.year - y) <= 3);
     const same = cars.filter((c) => near(c) && modelFamily(c.brand, c.model) === family).map((c) => c.price).sort((a, z) => a - z);
     if (same.length < 2) return null;
-    const mid = same[Math.floor(same.length / 2)];
+    const half = Math.floor(same.length / 2);
+    const mid = same.length % 2 ? same[half] : (same[half - 1] + same[half]) / 2;
     return { min: same[0], max: same[same.length - 1], mid: Math.round(mid / 100) * 100, count: same.length };
   };
   const hint = useMemo(() => hintFor(brand, model, Number(year) || null),
@@ -256,7 +257,7 @@ export default function SwapFinderClient() {
               <button type="submit" className="btn-primary inline-flex min-h-[48px] items-center gap-2 px-6">
                 <Search size={18} aria-hidden="true" />Pokaži zamene
               </button>
-              {editing && myCar && <button type="button" onClick={() => { setEditing(false); setBrand(''); setUnknownValue(false); setError(null); }} className="control-focus min-h-[48px] rounded-xl px-4 text-sm font-semibold text-app-secondary hover:bg-hover-surface">Nazad na {brandLabel(myCar.brand)} {myCar.model}</button>}
+              {editing && myCar && <button type="button" onClick={() => { setEditing(false); setBrand(''); setUnknownValue(false); setError(null); }} className="control-focus min-h-[48px] rounded-xl px-4 text-sm font-semibold text-app-secondary hover:bg-hover-surface">Nazad na {brandLabel(myCar.brand)} {modelLabel(myCar.model)}</button>}
             </div>
           </form>
         ) : myCar && (
@@ -266,7 +267,7 @@ export default function SwapFinderClient() {
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-app-muted">Tvoj auto</p>
                 <p className="truncate text-[15px] font-bold text-app-primary">
-                  {brandLabel(myCar.brand)} {myCar.model}{myCar.year ? `, ${myCar.year}` : ''} · {formatEuro(myCar.price)}
+                  {brandLabel(myCar.brand)} {modelLabel(myCar.model)}{myCar.year ? `, ${myCar.year}` : ''} · {formatEuro(myCar.price)}
                 </p>
               </div>
               <button type="button" onClick={() => setEditing(true)} className="control-focus inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-surface px-3.5 text-sm font-semibold text-app-primary hover:bg-hover-surface">

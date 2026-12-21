@@ -17,7 +17,7 @@ import { MyGarageCar } from '@/types';
 import CarForm from '@/components/CarForm';
 import { ProfileEditSheet } from '@/components/ProfileEditSheet';
 import { MobilePreferences } from '@/components/MobilePreferences';
-import { brandLabel } from '@/lib/car-brands';
+import { brandLabel, modelLabel } from '@/lib/car-brands';
 
 /** One line that says what the car would be swapped for, so the row can be read without opening it. */
 function swapTerms(p: Preferences): string {
@@ -195,7 +195,7 @@ export default function ProfileClient() {
           <RowBody
             icon={<Car size={18} />}
             title="Moja garaža"
-            detail={activeCar ? `${brandLabel(activeCar.brand)} ${activeCar.model} · ${formatEuro(activeCar.price)}${cars.length > 1 ? ` i još ${cars.length - 1}` : ''}` : 'Još nemaš dodat auto'}
+            detail={activeCar ? `${brandLabel(activeCar.brand)} ${modelLabel(activeCar.model)} · ${formatEuro(activeCar.price)}${cars.length > 1 ? ` i još ${cars.length - 1}` : ''}` : 'Još nemaš dodat auto'}
             right={<span className="flex shrink-0 items-center gap-1 text-[13px] font-semibold text-app-muted">{cars.length}/{garageLimit}<ChevronRight size={18} aria-hidden="true" /></span>}
           />
         </Link>
@@ -204,7 +204,7 @@ export default function ProfileClient() {
             <RowBody
               icon={<ArrowLeftRight size={18} />}
               title="Uslovi zamene"
-              detail={preferencesReady ? `${cars.length > 1 ? `${brandLabel(activeCar.brand)} ${activeCar.model}: ` : ''}${swapTerms(preferences)}` : 'Učitavanje…'}
+              detail={preferencesReady ? `${cars.length > 1 ? `${brandLabel(activeCar.brand)} ${modelLabel(activeCar.model)}: ` : ''}${swapTerms(preferences)}` : 'Učitavanje…'}
             />
           </button>
         ) : canAddCar && (

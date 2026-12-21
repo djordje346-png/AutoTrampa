@@ -16,7 +16,7 @@ import MarketplaceV13Card from '@/components/MarketplaceV13Card';
 import { useListingMessage } from '@/hooks/use-listing-message';
 import { Car } from '@/types';
 import { requestPhoneAction } from '@/hooks/use-phone-gate';
-import { brandLabel } from '@/lib/car-brands';
+import { brandLabel, modelLabel } from '@/lib/car-brands';
 
 export default function SavedClient() {
   const { saved: savedIds, remove: removeSaved, save, clear, mounted } = useSaved();
@@ -57,7 +57,7 @@ export default function SavedClient() {
   function remove(car: Car) {
     removeSaved(car.id);
     toast('Uklonjeno iz sačuvanih', {
-      description: `${brandLabel(car.brand)} ${car.model}`,
+      description: `${brandLabel(car.brand)} ${modelLabel(car.model)}`,
       action: { label: 'Vrati', onClick: () => save(car.id) },
     });
   }
@@ -148,7 +148,7 @@ export default function SavedClient() {
                   <button
                     type="button"
                     onClick={(event) => { event.preventDefault(); event.stopPropagation(); remove(car); }}
-                    aria-label={`Ukloni ${brandLabel(car.brand)} ${car.model} iz sačuvanih`}
+                    aria-label={`Ukloni ${brandLabel(car.brand)} ${modelLabel(car.model)} iz sačuvanih`}
                     className="listing-overlay-button pointer-events-auto"
                   >
                     <X size={16} aria-hidden="true" />

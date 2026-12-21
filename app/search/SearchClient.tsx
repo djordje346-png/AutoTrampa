@@ -32,7 +32,7 @@ import ListingPagination from '@/components/ListingPagination';
 import { LISTINGS_PER_PAGE, useListingPagination } from '@/hooks/use-listing-pagination';
 import { Car } from '@/types';
 import { requestPhoneAction } from '@/hooks/use-phone-gate';
-import { brandLabel } from '@/lib/car-brands';
+import { brandLabel, modelLabel } from '@/lib/car-brands';
 
 export default function SearchClient() {
   const { selectedCar, mounted } = useGarage();
@@ -113,7 +113,7 @@ export default function SearchClient() {
               className="flex items-center gap-1.5 text-xs text-app-muted hover:text-brand-text transition-colors"
             >
               <TrendingUp size={13} className="text-brand-text" />
-              {brandLabel(selectedCar.brand)} {selectedCar.model}
+              {brandLabel(selectedCar.brand)} {modelLabel(selectedCar.model)}
             </Link>
           )}
         </div>
@@ -178,7 +178,7 @@ export default function SearchClient() {
           {badgeCar ? (
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-app-secondary">
               <ArrowLeftRight size={15} className="text-brand-text" aria-hidden="true" />
-              Doplata je računata za <strong className="font-semibold text-app-primary">{brandLabel(badgeCar.brand)} {badgeCar.model} · {formatEuro(badgeCar.price)}</strong>
+              Doplata je računata za <strong className="font-semibold text-app-primary">{brandLabel(badgeCar.brand)} {modelLabel(badgeCar.model)} · {formatEuro(badgeCar.price)}</strong>
               <Link href="/zamena" className="font-semibold text-brand-text hover:underline">Izmeni</Link>
             </p>
           ) : (
@@ -252,7 +252,7 @@ export default function SearchClient() {
                 {startsOutside && (
                   <div className="col-span-full rounded-xl border border-surface bg-elevated/50 px-4 py-3" role="status">
                     <p className="text-[13px] font-semibold text-app-primary">
-                      Van tvojih uslova{selectedCar ? ` za ${brandLabel(selectedCar.brand)} ${selectedCar.model}` : ''}
+                      Van tvojih uslova{selectedCar ? ` za ${brandLabel(selectedCar.brand)} ${modelLabel(selectedCar.model)}` : ''}
                     </p>
                     <p className="mt-1 text-xs leading-5 text-app-secondary">
                       Ovi oglasi odgovaraju pretrazi, ali ne i doplati koju si podesio za ovaj auto.

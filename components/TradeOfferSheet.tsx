@@ -9,7 +9,7 @@ import { BottomSheet } from "@/components/BottomSheet";
 import { useGarage } from "@/hooks/use-garage";
 import { sendTradeOffer } from "@/lib/trade-offers";
 import { getTradeLabel } from "@/lib/trade";
-import { brandLabel } from "@/lib/car-brands";
+import { brandLabel, modelLabel } from "@/lib/car-brands";
 import type { Car, MyGarageCar } from "@/types";
 
 type Direction = "me" | "owner" | "even";
@@ -63,8 +63,8 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
   const dir = direction ?? listedDirection;
   const amountText = amount ?? (dir === "even" ? "" : String(listedGap));
   const proposed = amountText === "" ? null : Number(amountText);
-  const offeredName = `${brandLabel(offered.brand)} ${offered.model}`;
-  const carName = `${brandLabel(car.brand)} ${car.model}`;
+  const offeredName = `${brandLabel(offered.brand)} ${modelLabel(offered.model)}`;
+  const carName = `${brandLabel(car.brand)} ${modelLabel(car.model)}`;
   const summary =
     dir === "even"
       ? `Ravna zamena: ${offeredName} za ${carName}, bez doplate.`
@@ -174,7 +174,7 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
           >
             {(cars.length ? cars : [offered]).map((item) => (
               <option key={item.id} value={item.id}>
-                {[`${brandLabel(item.brand)} ${item.model}`, item.year].filter(Boolean).join(" · ")}
+                {[`${brandLabel(item.brand)} ${modelLabel(item.model)}`, item.year].filter(Boolean).join(" · ")}
               </option>
             ))}
           </select>
@@ -195,7 +195,7 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
                   {item.image && !brokenImages[item.id] ? (
                     <img
                       src={item.image}
-                      alt={`${brandLabel(item.brand)} ${item.model}`}
+                      alt={`${brandLabel(item.brand)} ${modelLabel(item.model)}`}
                       onError={() => setBrokenImages((prev) => ({ ...prev, [item.id]: true }))}
                       className="h-full w-full object-cover"
                     />
@@ -204,7 +204,7 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
                   )}
                 </div>
                 <p className="mt-2 break-words text-sm font-semibold text-app-primary">
-                  {brandLabel(item.brand)} {item.model}
+                  {brandLabel(item.brand)} {modelLabel(item.model)}
                 </p>
                 <p className="text-xs text-app-muted">
                   {[item.year, formatEuro(item.price)].filter(Boolean).join(" · ")}

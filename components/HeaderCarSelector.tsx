@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { CarFront, ChevronDown, Plus, Pencil } from 'lucide-react';
 import { carTitle, formatEuro, formatYear } from '@/lib/cars';
 import type { MyGarageCar } from '@/types';
-import { brandLabel } from '@/lib/car-brands';
+import { brandLabel, modelLabel } from '@/lib/car-brands';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuRadioGroup, DropdownMenuRadioItem } from '@/components/ui/dropdown-menu';
 
 interface HeaderCarSelectorProps {
@@ -19,7 +19,7 @@ interface HeaderCarSelectorProps {
 
 export default function HeaderCarSelector({ cars, selectedCar, ready, canAddCar, selectCar, onAddCar, onEditCar }: HeaderCarSelectorProps) {
   const [broken, setBroken] = useState<Record<string, true>>({});
-  const selectedLabel = selectedCar ? `${brandLabel(selectedCar.brand)} ${selectedCar.model}` : '';
+  const selectedLabel = selectedCar ? `${brandLabel(selectedCar.brand)} ${modelLabel(selectedCar.model)}` : '';
   if (!ready) return <span className="app-header-car animate-pulse lg:hidden" role="status" aria-label="Učitavanje vozila" />;
 
   if (!selectedCar) return (

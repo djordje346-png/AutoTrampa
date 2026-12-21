@@ -143,7 +143,7 @@ function QuickFinder() {
 }
 
 function LandingCard({ car }: { car: Car }) {
-  const name = `${brandLabel(car.brand)} ${car.model}`;
+  const name = `${brandLabel(car.brand)} ${modelLabel(car.model)}`;
   return (
     <Link href={`/car/${car.id}`} className={styles.card} aria-label={`Pogledaj oglas: ${name}, ${formatEuro(car.price)}`}>
       <span className={styles.cardPhoto}>

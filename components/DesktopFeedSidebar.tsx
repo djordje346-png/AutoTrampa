@@ -12,7 +12,7 @@ import { fuelLabel } from '@/lib/labels';
 import { displayValue } from '@/lib/car-row';
 import { getSerbianPlace } from '@/lib/city-coordinates';
 import type { MyGarageCar } from '@/types';
-import { brandLabel } from '@/lib/car-brands';
+import { brandLabel, modelLabel } from '@/lib/car-brands';
 
 interface TradeOption {
   key: TradeFilter;
@@ -104,14 +104,14 @@ export function DesktopFeedSidebar({
           <div className="mt-2 flex min-w-0 items-center gap-2 rounded-lg border border-surface bg-elevated p-2 dark:border-surface">
             <div className="h-10 w-12 flex-shrink-0 overflow-hidden rounded-lg bg-card-surface">
               {selectedCar.image ? (
-                <img src={selectedCar.image} alt={`${brandLabel(selectedCar.brand)} ${selectedCar.model}`} className="h-full w-full object-cover" />
+                <img src={selectedCar.image} alt={`${brandLabel(selectedCar.brand)} ${modelLabel(selectedCar.model)}`} className="h-full w-full object-cover" />
               ) : (
                 <div className="flex h-full items-center justify-center text-app-muted"><CarFront size={20} /></div>
               )}
             </div>
             <div className="min-w-0">
               <p className="truncate text-xs font-semibold text-app-primary dark:text-app-primary">
-                {brandLabel(selectedCar.brand)} {selectedCar.model}
+                {brandLabel(selectedCar.brand)} {modelLabel(selectedCar.model)}
               </p>
               <p className="mt-0.5 flex min-w-0 items-center gap-1 truncate text-[11px] text-app-muted">
                 <span>{formatYear(selectedCar.year)}</span>
@@ -162,7 +162,7 @@ export function DesktopFeedSidebar({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[11px] font-semibold text-app-primary dark:text-app-primary">
-                      {brandLabel(car.brand)} {car.model} {displayValue(car.generation)}
+                      {brandLabel(car.brand)} {modelLabel(car.model)} {displayValue(car.generation)}
                     </span>
                     <span className="block text-[10px] text-app-muted">{formatYear(car.year)} · {formatEuro(car.price)}</span>
                   </span>
