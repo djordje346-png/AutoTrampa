@@ -8,6 +8,7 @@ import { usePreferences, type Preferences } from '@/hooks/use-preferences';
 import { BODY_TYPES } from '@/lib/body-types';
 import { formatEuro } from '@/lib/cars';
 import { useGarage } from '@/hooks/use-garage';
+import { brandLabel } from '@/lib/car-brands';
 
 /**
  * One question instead of two: which way the money may go. It maps onto the stored
@@ -100,7 +101,7 @@ export function MobilePreferences({ hasGarageCar, autoOpen = false, hideTrigger 
     } finally { setSaving(false); }
   }
 
-  const carName = hasGarageCar && selectedCar ? `${selectedCar.brand} ${selectedCar.model}` : null;
+  const carName = hasGarageCar && selectedCar ? `${brandLabel(selectedCar.brand)} ${selectedCar.model}` : null;
   const chip = (on: boolean) => `control-focus min-h-[44px] rounded-full border px-4 text-sm font-semibold transition-colors ${on ? 'border-control bg-control text-control-foreground' : 'border-surface bg-elevated text-app-secondary hover:text-app-primary'}`;
 
   return (

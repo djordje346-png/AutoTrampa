@@ -28,6 +28,7 @@ import { toast } from 'sonner';
 import { requestPhoneAction } from '@/hooks/use-phone-gate';
 import CarForm from '@/components/CarForm';
 import styles from './CarDetail.module.css';
+import { brandLabel } from '@/lib/car-brands';
 
 /** Shared card chrome, so every block on the page has the same padding. */
 const CARD = 'rounded-2xl border border-surface bg-card-surface p-5 shadow-sm dark:border-surface dark:bg-card-surface';
@@ -248,7 +249,7 @@ export default function CarDetail({ car: listing }: { car: Car }) {
             ? <Link href="/zamena" className="-my-2 shrink-0 py-2 font-semibold text-brand-text transition-colors hover:underline">← Nazad na zamene</Link>
             : <Link href="/search" className="-my-2 shrink-0 py-2 transition-colors hover:text-app-primary">Oglasi</Link>}
           <ChevronRight size={12} aria-hidden="true" />
-          <span className="truncate" aria-current="page">{car.brand} {car.model}</span>
+          <span className="truncate" aria-current="page">{brandLabel(car.brand)} {car.model}</span>
         </nav>
         <div className="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-x-5 xl:gap-x-6">
           <div className="min-w-0 lg:col-start-1 lg:row-start-1">
@@ -268,12 +269,12 @@ export default function CarDetail({ car: listing }: { car: Car }) {
                 onTouchCancel={() => { touchStart.current = null; }}
                 onClick={() => { if (swiped.current) { swiped.current = false; return; } if (photo && !failedImages.has(photo)) setLightboxOpen(true); }}
               >
-                {photo && !failedImages.has(photo) ? <img src={photo} alt={`${car.brand} ${car.model} — slika ${imageIndex + 1}`} width={1200} height={750} className={`${styles.photo} h-full w-full object-cover`} draggable={false} onError={() => setFailedImages(previous => new Set(previous).add(photo))} /> : <span className="flex h-full flex-col items-center justify-center gap-3 text-app-muted"><ImageOff size={36} aria-hidden="true" /><span className="text-sm">Fotografija nije dostupna</span></span>}
+                {photo && !failedImages.has(photo) ? <img src={photo} alt={`${brandLabel(car.brand)} ${car.model} — slika ${imageIndex + 1}`} width={1200} height={750} className={`${styles.photo} h-full w-full object-cover`} draggable={false} onError={() => setFailedImages(previous => new Set(previous).add(photo))} /> : <span className="flex h-full flex-col items-center justify-center gap-3 text-app-muted"><ImageOff size={36} aria-hidden="true" /><span className="text-sm">Fotografija nije dostupna</span></span>}
               </button>
               <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/40 to-transparent" />
               {carImages.length > 1 && <span className="pointer-events-none absolute left-3 top-3 rounded-lg bg-black/65 px-3 py-2 text-xs font-semibold tabular-nums text-white" aria-live="polite">{`${imageIndex + 1} / ${carImages.length}`}</span>}
               <div className="absolute right-3 top-3 flex gap-2">
-                {authReady && !isOwner && <button type="button" onClick={() => void likeCar(car)} disabled={isLiking(car.id)} aria-label={`Sačuvaj ${car.brand} ${car.model}`} title="Sačuvaj oglas" className="listing-photo-control disabled:opacity-60"><HeartHandshake size={19} aria-hidden="true" /></button>}
+                {authReady && !isOwner && <button type="button" onClick={() => void likeCar(car)} disabled={isLiking(car.id)} aria-label={`Sačuvaj ${brandLabel(car.brand)} ${car.model}`} title="Sačuvaj oglas" className="listing-photo-control disabled:opacity-60"><HeartHandshake size={19} aria-hidden="true" /></button>}
                 <button type="button" onClick={shareCar} aria-label="Podeli oglas" className="listing-photo-control"><Share2 size={18} aria-hidden="true" /></button>
               </div>
               {carImages.length > 1 && <>
@@ -296,7 +297,7 @@ export default function CarDetail({ car: listing }: { car: Car }) {
               {traded && <span className="rounded-full bg-tone-warn-surface px-3 py-1 text-[12px] font-semibold uppercase tracking-wide text-tone-warn">Zamenjen</span>}
               {!car.ownerId && <span className="text-xs text-app-muted">Demo oglas</span>}
             </div>
-            <h1 className="mt-3 break-words font-heading text-3xl font-bold leading-tight tracking-tight text-app-primary xl:text-4xl">{car.brand} {car.model}</h1>
+            <h1 className="mt-3 break-words font-heading text-3xl font-bold leading-tight tracking-tight text-app-primary xl:text-4xl">{brandLabel(car.brand)} {car.model}</h1>
             <p className="mt-2 break-words text-sm leading-relaxed text-app-secondary">{[car.year ? formatYear(car.year) : '', knownValue(car.specs.power), car.specs.transmission ? transmissionLabel(car.specs.transmission) : '', car.bodyType ? bodyLabel(car.bodyType) : ''].filter(Boolean).join(' · ')}</p>
             {subtitle && <p className="mt-1 break-words text-xs text-app-muted">{subtitle}</p>}
             <div className="my-5 border-y border-surface py-4">
@@ -307,9 +308,9 @@ export default function CarDetail({ car: listing }: { car: Car }) {
               <h2 className="flex items-center gap-2 text-sm font-semibold text-app-primary"><ArrowLeftRight size={18} className="shrink-0 text-brand-text" aria-hidden="true" />Poređenje zamene</h2>
               {!authReady || (isLoggedIn && !garageMounted) ? <p role="status" className="mt-2 text-xs text-app-muted">Učitavanje tvog vozila…</p> : showTrade && tl && compareCar ? <>
                 <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
-                  <div className="min-w-0"><p className="text-[12px] text-app-muted">Tvoj auto</p><p className="mt-1 break-words text-sm font-semibold">{compareCar.brand} {compareCar.model}{comparingGuest && compareCar.year ? `, ${compareCar.year}` : ''}</p><p className="mt-1 text-xs tabular-nums text-app-secondary">{formatEuro(compareCar.price)}</p>{comparingGuest && <Link href="/zamena" className="mt-1 inline-block py-1 text-[12px] font-semibold text-brand-text hover:underline">Izmeni</Link>}</div>
+                  <div className="min-w-0"><p className="text-[12px] text-app-muted">Tvoj auto</p><p className="mt-1 break-words text-sm font-semibold">{brandLabel(compareCar.brand)} {compareCar.model}{comparingGuest && compareCar.year ? `, ${compareCar.year}` : ''}</p><p className="mt-1 text-xs tabular-nums text-app-secondary">{formatEuro(compareCar.price)}</p>{comparingGuest && <Link href="/zamena" className="mt-1 inline-block py-1 text-[12px] font-semibold text-brand-text hover:underline">Izmeni</Link>}</div>
                   <ArrowLeftRight size={16} className="text-app-muted" aria-hidden="true" />
-                  <div className="min-w-0 text-right"><p className="text-[12px] text-app-muted">Ovaj auto</p><p className="mt-1 break-words text-sm font-semibold">{car.brand} {car.model}</p><p className="mt-1 text-xs tabular-nums text-app-secondary">{formatEuro(car.price)}</p></div>
+                  <div className="min-w-0 text-right"><p className="text-[12px] text-app-muted">Ovaj auto</p><p className="mt-1 break-words text-sm font-semibold">{brandLabel(car.brand)} {car.model}</p><p className="mt-1 text-xs tabular-nums text-app-secondary">{formatEuro(car.price)}</p></div>
                 </div>
                 <TradeBadge trade={tl} className="mt-3 w-full justify-center whitespace-normal rounded-lg px-3 py-2 text-xs" />
                 <p className="mt-2 text-[12px] leading-relaxed text-app-muted">Orijentaciona razlika oglašenih vrednosti. Konačnu doplatu dogovarate direktno.{comparingGuest && ' Da bi poslao ponudu, dodaj svoj auto besplatno.'}</p>
@@ -366,7 +367,7 @@ export default function CarDetail({ car: listing }: { car: Car }) {
         </div>
       </div>}
       {car.ownerId && <ReportListingSheet carId={car.id} open={reportOpen} onClose={() => setReportOpen(false)} />}
-      {lightboxOpen && <ImageLightbox images={carImages} index={imageIndex} onIndexChange={setActiveImage} onClose={() => setLightboxOpen(false)} altPrefix={`${car.brand} ${car.model}`} />}
+      {lightboxOpen && <ImageLightbox images={carImages} index={imageIndex} onIndexChange={setActiveImage} onClose={() => setLightboxOpen(false)} altPrefix={`${brandLabel(car.brand)} ${car.model}`} />}
       {isOwner && ownEditOpen && ownerGarageCar && <CarForm editingCar={ownerGarageCar} onSave={handleOwnListingSave} onCancel={() => setOwnEditOpen(false)} />}
       <TradeOfferSheet car={offerOpen ? car : null} myCar={selectedCar} onClose={() => setOfferOpen(false)} />
     </div>

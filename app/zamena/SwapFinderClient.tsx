@@ -246,7 +246,7 @@ export default function SwapFinderClient() {
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-app-muted">Tvoj auto</p>
                 <p className="truncate text-[15px] font-bold text-app-primary">
-                  {myCar.brand} {myCar.model}{myCar.year ? `, ${myCar.year}` : ''} · {formatEuro(myCar.price)}
+                  {brandLabel(myCar.brand)} {myCar.model}{myCar.year ? `, ${myCar.year}` : ''} · {formatEuro(myCar.price)}
                 </p>
               </div>
               <button type="button" onClick={() => setEditing(true)} className="control-focus inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-surface px-3.5 text-sm font-semibold text-app-primary hover:bg-hover-surface">

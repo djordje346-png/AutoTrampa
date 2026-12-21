@@ -5,6 +5,7 @@ import { formatEuro, formatYear } from '@/lib/cars';
 import { displayValue } from '@/lib/car-row';
 import type { FeedState } from '@/components/feed/use-feed-state';
 import { TRADE_FILTERS } from '@/components/feed/feed-constants';
+import { brandLabel } from '@/lib/car-brands';
 
 /** Sticky header: selected garage car, view switch and the trade filter bar. */
 export function FeedHeader({ feed }: { feed: FeedState }) {
@@ -44,7 +45,7 @@ export function FeedHeader({ feed }: { feed: FeedState }) {
                         <div className="text-left min-w-0 max-w-[120px]">
                           <p className="text-[8px] text-app-muted font-medium uppercase tracking-widest leading-none mb-0.5">Moj auto</p>
                           <p className="text-[11px] font-bold text-app-primary dark:text-app-primary truncate leading-tight">
-                            {selectedCar.brand} {selectedCar.model}
+                            {brandLabel(selectedCar.brand)} {selectedCar.model}
                           </p>
                         </div>
                         <ChevronDown size={14} className={`shrink-0 text-app-muted transition-transform duration-200 ${selectorOpen ? 'rotate-180' : ''}`} />

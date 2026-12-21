@@ -1,8 +1,10 @@
 'use client';
 
+import { useState } from 'react';
 import { CarFront, ChevronDown, Plus, Pencil } from 'lucide-react';
 import { carTitle, formatEuro, formatYear } from '@/lib/cars';
 import type { MyGarageCar } from '@/types';
+import { brandLabel } from '@/lib/car-brands';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuRadioGroup, DropdownMenuRadioItem } from '@/components/ui/dropdown-menu';
 
 interface HeaderCarSelectorProps {
@@ -16,7 +18,8 @@ interface HeaderCarSelectorProps {
 }
 
 export default function HeaderCarSelector({ cars, selectedCar, ready, canAddCar, selectCar, onAddCar, onEditCar }: HeaderCarSelectorProps) {
-  const selectedLabel = selectedCar ? `${selectedCar.brand} ${selectedCar.model}` : '';
+  const [broken, setBroken] = useState<Record<string, true>>({});
+  const selectedLabel = selectedCar ? `${brandLabel(selectedCar.brand)} ${selectedCar.model}` : '';
   if (!ready) return <span className="app-header-car animate-pulse lg:hidden" role="status" aria-label="Učitavanje vozila" />;
 
   if (!selectedCar) return (
@@ -31,7 +34,7 @@ export default function HeaderCarSelector({ cars, selectedCar, ready, canAddCar,
         <DropdownMenuTrigger asChild>
           <button type="button" className="app-header-car" aria-label={`Moj auto: ${selectedLabel}. Izaberi vozilo`}>
             <span className="app-header-car-photo" aria-hidden="true">
-              {selectedCar.image ? <img src={selectedCar.image} alt="" /> : <CarFront size={20} />}
+              {selectedCar.image && !broken[selectedCar.id] ? <img src={selectedCar.image} alt="" onError={() => setBroken((b) => ({ ...b, [selectedCar.id]: true }))} /> : <CarFront size={20} />}
             </span>
             <span className="min-w-0 text-left"><small>Moj auto</small><strong>{selectedLabel}</strong></span>
             <ChevronDown size={12} className="shrink-0" aria-hidden="true" />
@@ -42,7 +45,7 @@ export default function HeaderCarSelector({ cars, selectedCar, ready, canAddCar,
           <DropdownMenuSeparator />
           <DropdownMenuRadioGroup value={selectedCar.id} onValueChange={selectCar}>
             {cars.map(car => <DropdownMenuRadioItem key={car.id} value={car.id} className="min-h-[60px] gap-3 rounded-xl py-2 pr-3">
-              {car.image ? <img src={car.image} alt="" className="h-9 w-9 shrink-0 rounded-lg object-cover" /> : <CarFront size={24} className="shrink-0 text-app-muted" />}
+              {car.image && !broken[car.id] ? <img src={car.image} alt="" onError={() => setBroken((b) => ({ ...b, [car.id]: true }))} className="h-9 w-9 shrink-0 rounded-lg object-cover" /> : <CarFront size={24} className="shrink-0 text-app-muted" />}
               <span className="min-w-0"><strong className="block truncate text-xs">{carTitle(car)}</strong><span className="text-[11px] text-app-secondary">{formatYear(car.year)} · {formatEuro(car.price)}</span></span>
             </DropdownMenuRadioItem>)}
           </DropdownMenuRadioGroup>

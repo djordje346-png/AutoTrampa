@@ -66,7 +66,7 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
           {photoActions}
           {onLike && (
             <button type="button" onClick={(event) => { event.preventDefault(); event.stopPropagation(); onLike(car); }} disabled={liking}
-              aria-label={`${liked ? 'Sačuvano:' : 'Sačuvaj'} ${car.brand} ${car.model}`}
+              aria-label={`${liked ? 'Sačuvano:' : 'Sačuvaj'} ${brandLabel(car.brand)} ${car.model}`}
               aria-pressed={liked}
               className={`listing-overlay-button pointer-events-auto ${liked ? 'is-active' : ''}`}
               title={liked ? 'Oglas je sačuvan' : 'Sačuvaj oglas'}>
