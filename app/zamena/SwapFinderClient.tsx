@@ -1,0 +1,331 @@
+'use client';
+
+import { useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, Pencil, Search } from 'lucide-react';
+import { BRAND_NAMES, CAR_BRANDS } from '@/lib/car-brands';
+import { formatEuro } from '@/lib/cars';
+import { getTradeLabel } from '@/lib/trade';
+import { guestCarStore, type GuestCar } from '@/lib/guest-car';
+import { usePersistentStore } from '@/lib/persistent-store';
+import { useMarketplace } from '@/hooks/use-marketplace';
+import { useGarage } from '@/hooks/use-garage';
+import { useAuth } from '@/hooks/use-auth';
+import MarketplaceV13Card from '@/components/MarketplaceV13Card';
+import type { BodyType, Car } from '@/types';
+import { BODY_LABELS } from '@/lib/labels';
+
+type Group = 'similar' | 'receive' | 'pay';
+
+const CURRENT_YEAR = new Date().getFullYear();
+const YEARS = Array.from({ length: CURRENT_YEAR - 1989 }, (_, i) => CURRENT_YEAR - i);
+const PAY_LIMITS = [2000, 5000, 10000, null] as const;
+const PAGE = 12;
+/** The body styles people actually ask for in a swap; the rest stay under "Bilo šta". */
+const WANTED: BodyType[] = ['SUV', 'Caravan', 'Sedan', 'Hatchback', 'MPV'];
+
+/** More than 15 % above the most expensive similar listing reads as wishful. */
+function overpriced(value: number, hint: { max: number } | null) {
+  return !!hint && value > hint.max * 1.15;
+}
+
+/** "Similar value" is a band, not exact money: within 1.000 € or 10 %, whichever is wider. */
+function similarBand(price: number) {
+  return Math.max(1000, Math.round(price * 0.1));
+}
+
+function groupOf(diff: number, band: number): Group {
+  if (Math.abs(diff) <= band) return 'similar';
+  return diff < 0 ? 'receive' : 'pay';
+}
+
+const GROUPS: { key: Group; label: string; hint: string; icon: typeof ArrowLeftRight }[] = [
+  { key: 'similar', label: 'Slična vrednost', hint: 'Ravna zamena ili mala doplata', icon: ArrowLeftRight },
+  { key: 'receive', label: 'Dobijaš doplatu', hint: 'Jeftiniji auto, razliku dobijaš ti', icon: ArrowDownLeft },
+  { key: 'pay', label: 'Doplaćuješ', hint: 'Skuplji auto, razliku dodaješ ti', icon: ArrowUpRight },
+];
+
+export default function SwapFinderClient() {
+  const [guest, guestReady] = usePersistentStore(guestCarStore);
+  const { selectedCar, mounted: garageReady } = useGarage();
+  const { userId } = useAuth();
+  const { cars, ready: carsReady } = useMarketplace();
+
+  const [editing, setEditing] = useState(false);
+  const [brand, setBrand] = useState('');
+  const [model, setModel] = useState('');
+  const [year, setYear] = useState('');
+  const [price, setPrice] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [group, setGroup] = useState<Group>('similar');
+  const [payLimit, setPayLimit] = useState<number | null>(5000);
+  const [shown, setShown] = useState(PAGE);
+  const [wanted, setWanted] = useState<BodyType | null>(null);
+
+  // The car being compared: what the visitor typed, otherwise their own garage car.
+  const myCar: GuestCar | null = guest ?? (selectedCar ? { brand: selectedCar.brand, model: selectedCar.model, year: selectedCar.year, price: selectedCar.price } : null);
+  const showForm = guestReady && garageReady && (editing || !myCar);
+
+  // Fill the form from whatever we are comparing against when it opens.
+  useEffect(() => {
+    if (!showForm || !myCar) return;
+    setBrand(myCar.brand);
+    setModel(myCar.model);
+    setYear(myCar.year ? String(myCar.year) : '');
+    setPrice(String(myCar.price));
+    // Only when the form opens, not on every keystroke.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [showForm]);
+
+  const models = brand ? CAR_BRANDS[brand] ?? [] : [];
+
+  // A price hint from listings of the same model, so "how much is it worth" is not a blind guess.
+  const hintFor = (b: string, m: string, y: number | null) => {
+    if (!b || !m) return null;
+    const same = cars
+      .filter((c) => c.brand === b && c.model === m && c.price > 0 && (!y || !c.year || Math.abs(c.year - y) <= 3))
+      .map((c) => c.price)
+      .sort((a, z) => a - z);
+    if (same.length < 2) return null;
+    const mid = same[Math.floor(same.length / 2)];
+    return { min: same[0], max: same[same.length - 1], mid: Math.round(mid / 100) * 100, count: same.length };
+  };
+  const hint = useMemo(() => hintFor(brand, model, Number(year) || null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [cars, brand, model, year]);
+  const savedHint = useMemo(() => (myCar ? hintFor(myCar.brand, myCar.model, myCar.year) : null),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [cars, myCar?.brand, myCar?.model, myCar?.year]);
+  const typedValue = Number(price) || 0;
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    const value = Number(price.replace(/[^\d]/g, ''));
+    if (!brand || !model) return setError('Izaberi marku i model.');
+    if (!value || value < 300) return setError('Upiši koliko otprilike vredi tvoj auto, u evrima.');
+    setError(null);
+    guestCarStore.set({ brand, model, year: Number(year) || null, price: value });
+    setEditing(false);
+    setGroup('similar');
+    setShown(PAGE);
+  }
+
+  const results = useMemo(() => {
+    const empty = { similar: [] as Car[], receive: [] as Car[], pay: [] as Car[] };
+    if (!myCar) return empty;
+    const band = similarBand(myCar.price);
+    for (const car of cars) {
+      if (userId && car.ownerId === userId) continue;
+      if (car.status && car.status !== 'active') continue;
+      if (wanted && car.bodyType !== wanted) continue;
+      empty[groupOf(car.price - myCar.price, band)].push(car);
+    }
+    const byGap = (a: Car, b: Car) => Math.abs(a.price - myCar.price) - Math.abs(b.price - myCar.price);
+    empty.similar.sort(byGap);
+    empty.receive.sort(byGap);
+    empty.pay.sort(byGap);
+    return empty;
+  }, [cars, myCar, userId, wanted]);
+
+  const list = group === 'pay' && payLimit != null && myCar
+    ? results.pay.filter((c) => c.price - myCar.price <= payLimit)
+    : results[group];
+
+  return (
+    <div className="flex flex-col pb-28">
+      <header className="app-page-header safe-top">
+        <div className="app-container py-5">
+          <h1 className="app-page-title text-app-primary">Šta mogu da dobijem za svoj auto?</h1>
+          <p className="mt-1 max-w-[60ch] text-sm text-app-secondary">Unesi svoj auto i odmah vidi sve automobile koje možeš da dobiješ u zamenu, i kolika je doplata. Bez registracije.</p>
+        </div>
+      </header>
+
+      <div className="app-container pt-5">
+        {!guestReady || !garageReady ? (
+          <div className="h-56 animate-pulse rounded-2xl border border-surface bg-card-surface" />
+        ) : showForm ? (
+          <form onSubmit={submit} className="rounded-2xl border border-surface bg-card-surface p-4 sm:p-6" noValidate>
+            <h2 className="text-base font-bold text-app-primary">Tvoj auto</h2>
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <label className="flex flex-col gap-1.5 text-sm font-semibold text-app-primary">
+                Marka
+                <select value={brand} onChange={(e) => { setBrand(e.target.value); setModel(''); }} className="control-focus min-h-[48px] rounded-xl border border-surface bg-elevated px-3 text-[15px] font-normal text-app-primary">
+                  <option value="">Izaberi marku</option>
+                  {BRAND_NAMES.map((b) => <option key={b} value={b}>{b}</option>)}
+                </select>
+              </label>
+              <label className="flex flex-col gap-1.5 text-sm font-semibold text-app-primary">
+                Model
+                <select value={model} onChange={(e) => setModel(e.target.value)} disabled={!brand} className="control-focus min-h-[48px] rounded-xl border border-surface bg-elevated px-3 text-[15px] font-normal text-app-primary disabled:opacity-50">
+                  <option value="">{brand ? 'Izaberi model' : 'Prvo izaberi marku'}</option>
+                  {models.map((m) => <option key={m} value={m}>{m}</option>)}
+                </select>
+              </label>
+              <label className="flex flex-col gap-1.5 text-sm font-semibold text-app-primary">
+                Godište <span className="sr-only">(nije obavezno)</span>
+                <select value={year} onChange={(e) => setYear(e.target.value)} className="control-focus min-h-[48px] rounded-xl border border-surface bg-elevated px-3 text-[15px] font-normal text-app-primary">
+                  <option value="">Nije bitno</option>
+                  {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
+                </select>
+              </label>
+              <label className="flex flex-col gap-1.5 text-sm font-semibold text-app-primary">
+                Koliko vredi, otprilike
+                <span className="relative">
+                  <input
+                    inputMode="numeric"
+                    value={price}
+                    onChange={(e) => setPrice(e.target.value.replace(/[^\d]/g, ''))}
+                    placeholder="npr. 7500"
+                    aria-describedby="price-hint"
+                    className="control-focus min-h-[48px] w-full rounded-xl border border-surface bg-elevated pl-3 pr-9 text-[15px] font-normal text-app-primary"
+                  />
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-app-muted" aria-hidden="true">€</span>
+                </span>
+              </label>
+            </div>
+
+            <div id="price-hint" className="mt-3 min-h-[20px] text-[13px] text-app-secondary">
+              {hint && overpriced(typedValue, hint) ? (
+                <span className="text-tone-warn">
+                  Slični oglasi su {formatEuro(hint.min)} – {formatEuro(hint.max)}. Sa realnom vrednošću dobićeš više odgovora.{' '}
+                  <button type="button" onClick={() => setPrice(String(hint.mid))} className="control-focus rounded font-semibold text-brand-text underline underline-offset-2">Uzmi {formatEuro(hint.mid)}</button>
+                </span>
+              ) : hint ? (
+                <>
+                  Slični oglasi na sajtu: {formatEuro(hint.min)} – {formatEuro(hint.max)}.{' '}
+                  <button type="button" onClick={() => setPrice(String(hint.mid))} className="control-focus rounded font-semibold text-brand-text underline underline-offset-2">Uzmi {formatEuro(hint.mid)}</button>
+                </>
+              ) : (
+                'Vrednost je samo za poređenje i ne objavljuje se. Kasnije je lako promeniš.'
+              )}
+            </div>
+
+            {error && <p role="alert" className="mt-2 text-[13px] font-semibold text-tone-negative">{error}</p>}
+
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <button type="submit" className="btn-primary inline-flex min-h-[48px] items-center gap-2 px-6">
+                <Search size={18} aria-hidden="true" />Pokaži zamene
+              </button>
+              {editing && <button type="button" onClick={() => setEditing(false)} className="control-focus min-h-[48px] rounded-xl px-4 text-sm font-semibold text-app-secondary hover:bg-hover-surface">Otkaži</button>}
+            </div>
+          </form>
+        ) : myCar && (
+          <>
+            {/* The car being compared, with one way to change it. */}
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-surface bg-card-surface px-4 py-3">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-app-muted">Tvoj auto</p>
+                <p className="truncate text-[15px] font-bold text-app-primary">
+                  {myCar.brand} {myCar.model}{myCar.year ? `, ${myCar.year}` : ''} · {formatEuro(myCar.price)}
+                </p>
+              </div>
+              <button type="button" onClick={() => setEditing(true)} className="control-focus inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-surface px-3.5 text-sm font-semibold text-app-primary hover:bg-hover-surface">
+                <Pencil size={15} aria-hidden="true" />Izmeni
+              </button>
+            </div>
+
+            {overpriced(myCar.price, savedHint) && savedHint && (
+              <p className="mt-3 rounded-xl border border-surface bg-card-surface px-4 py-3 text-[13px] leading-5 text-app-secondary">
+                <strong className="font-semibold text-tone-warn">Vrednost je iznad sličnih oglasa</strong> ({formatEuro(savedHint.min)} – {formatEuro(savedHint.max)}). Doplate ispod su računate od {formatEuro(myCar.price)}, pa će u dogovoru verovatno biti veće.{' '}
+                <button type="button" onClick={() => { guestCarStore.set({ ...myCar, price: savedHint.mid }); setShown(PAGE); }} className="control-focus rounded font-semibold text-brand-text underline underline-offset-2">Računaj sa {formatEuro(savedHint.mid)}</button>
+              </p>
+            )}
+
+            {/* One optional question: what kind of car they are after. */}
+            <div className="mt-5" role="group" aria-label="Šta tražiš">
+              <p className="mb-2 text-sm font-semibold text-app-primary">Šta tražiš?</p>
+              <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-hide [mask-image:linear-gradient(to_right,#000_calc(100%-28px),transparent)] sm:flex-wrap sm:[mask-image:none]">
+                {[null, ...WANTED].map((body) => {
+                  const on = wanted === body;
+                  return (
+                    <button key={body ?? 'any'} type="button" aria-pressed={on} onClick={() => { setWanted(body); setShown(PAGE); }}
+                      className={`control-focus min-h-[40px] shrink-0 rounded-full border px-4 text-[13px] font-semibold transition-colors ${on ? 'border-control bg-control text-control-foreground' : 'border-surface bg-elevated text-app-secondary hover:bg-hover-surface hover:text-app-primary'}`}>
+                      {body === 'MPV' ? 'Monovolumen' : body ? BODY_LABELS[body] : 'Bilo šta'}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Three answers to "what can I get": same money, cash back, or I add cash. */}
+            <div role="tablist" aria-label="Vrsta zamene" className="mt-4 grid grid-cols-3 gap-2">
+              {GROUPS.map(({ key, label, icon: Icon }) => {
+                const active = group === key;
+                return (
+                  <button
+                    key={key}
+                    role="tab"
+                    type="button"
+                    aria-selected={active}
+                    onClick={() => { setGroup(key); setShown(PAGE); }}
+                    className={`control-focus flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-2xl border px-2 py-2.5 text-center transition-colors ${active ? 'border-control bg-control text-control-foreground' : 'border-surface bg-card-surface text-app-primary hover:bg-hover-surface'}`}
+                  >
+                    <span className="flex items-center gap-1.5 text-[13px] font-bold leading-tight sm:text-sm">
+                      <Icon size={15} aria-hidden="true" className="hidden min-[400px]:block" />{label}
+                    </span>
+                    <span className={`text-xs font-semibold ${active ? 'opacity-80' : 'text-app-muted'}`}>{carsReady ? results[key].length : '…'} {carsReady && results[key].length === 1 ? 'oglas' : 'oglasa'}</span>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-3 text-[13px] text-app-secondary">{GROUPS.find((g) => g.key === group)?.hint}{group === 'similar' ? ` (razlika do ${formatEuro(similarBand(myCar.price))}).` : '.'}</p>
+
+            {group === 'pay' && (
+              <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label="Koliko najviše možeš da doplatiš">
+                <span className="mr-1 text-[13px] font-semibold text-app-primary">Mogu da doplatim:</span>
+                {PAY_LIMITS.map((limit) => {
+                  const on = payLimit === limit;
+                  return (
+                    <button key={String(limit)} type="button" aria-pressed={on} onClick={() => { setPayLimit(limit); setShown(PAGE); }}
+                      className={`control-focus min-h-[40px] rounded-full border px-3.5 text-[13px] font-semibold transition-colors ${on ? 'border-control bg-control text-control-foreground' : 'border-surface bg-elevated text-app-secondary hover:bg-hover-surface'}`}>
+                      {limit == null ? 'Bilo koliko' : `do ${formatEuro(limit)}`}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            <div className="mt-5">
+              {!carsReady ? (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {[0, 1, 2].map((i) => <div key={i} className="h-72 animate-pulse rounded-2xl border border-surface bg-card-surface" />)}
+                </div>
+              ) : list.length === 0 ? (
+                <div className="rounded-2xl border border-surface bg-card-surface px-5 py-8 text-center">
+                  <p className="font-semibold text-app-primary">Za sada nema oglasa u ovoj grupi.</p>
+                  <p className="mt-1 text-sm text-app-secondary">Pogledaj druge dve grupe ili dodaj svoj auto, pa će vlasnici moći da ti ponude zamenu.</p>
+                </div>
+              ) : (
+                <>
+                  <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+                    {list.slice(0, shown).map((car) => (
+                      <li key={car.id}><MarketplaceV13Card car={car} trade={getTradeLabel(myCar, car)} /></li>
+                    ))}
+                  </ul>
+                  {list.length > shown && (
+                    <div className="mt-6 flex justify-center">
+                      <button type="button" onClick={() => setShown((n) => n + PAGE)} className="control-focus min-h-[48px] rounded-xl border border-surface bg-card-surface px-6 text-sm font-semibold text-app-primary hover:bg-hover-surface">
+                        Prikaži još ({list.length - shown})
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+
+            {/* The next step once they have seen what is possible. */}
+            {!selectedCar && (
+              <div className="mt-8 rounded-2xl bg-brand-dark px-5 py-6 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:px-7">
+                <div>
+                  <h2 className="text-lg font-bold text-brand-dark-primary">Neka i drugi nađu tebe</h2>
+                  <p className="mt-1 text-sm text-brand-dark-secondary">Dodaj svoj auto besplatno i vlasnici ovih automobila mogu da ti pošalju ponudu.</p>
+                </div>
+                <Link href="/garage" className="btn-primary mt-4 inline-flex min-h-[48px] shrink-0 items-center px-6 sm:mt-0">Dodaj svoj auto</Link>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -133,7 +133,7 @@ export function DesktopFeedOverview({
         <button
           type="button"
           onClick={onOpenSwipe}
-          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-dark px-4 py-3 text-sm font-semibold text-brand-dark-primary transition-all duration-200 hover:bg-brand-dark/90 hover:shadow-md"
+          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-brand-dark px-4 py-3 text-sm font-semibold text-brand-dark-primary transition-all duration-200 hover:bg-brand-dark/90 hover:shadow-md"
         >
           <Sparkles size={17} />
           Swipe režim

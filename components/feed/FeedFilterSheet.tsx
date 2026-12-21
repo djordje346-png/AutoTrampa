@@ -54,7 +54,7 @@ export function FeedFilterSheet({ feed }: { feed: FeedState }) {
               Poništi sve
             </button>
             <button type="button" onClick={() => setFiltersOpen(false)}
-              className="min-h-11 min-w-0 flex-1 rounded-xl bg-brand-500 px-3 py-2.5 text-[13px] font-bold text-on-accent transition-colors hover:bg-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500">
+              className="min-h-[44px] min-w-0 flex-1 rounded-xl bg-brand-500 px-3 py-2.5 text-[13px] font-bold text-on-accent transition-colors hover:bg-brand-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500">
               Prikaži {filteredCars.length} {filteredCars.length === 1 ? 'oglas' : 'oglasa'}
             </button>
           </div>

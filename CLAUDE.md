@@ -30,6 +30,14 @@ for searches like "zamena auta Beograd" or "zamena BMW", with hand-written Serbi
 The home page carries WebSite/Organization JSON-LD; real listings carry `Car` JSON-LD with an
 `Offer` for the stated value, demo listings only a breadcrumb.
 
+**Šta mogu da dobijem** (`/zamena`, `app/zamena/SwapFinderClient.tsx`) is the public entry point:
+a visitor types brand, model, year and a rough value, and sees every listing split into *Slična
+vrednost* (within 1.000 € or 10 %), *Dobijaš doplatu* and *Doplaćuješ* (with a "mogu da doplatim"
+cap). No account needed; the described car is kept in `lib/guest-car.ts` (localStorage
+`autotrampa_guest_car`) and is never published. Signed-in users without a guest car compare
+against their selected garage car. The landing hero's primary button and the public header link
+here.
+
 Sign-in is asked for at the moment an action needs an identity, never as a wall. `useAuth()`
 exposes `requireAuth(reason)`: it returns true when the caller may proceed, otherwise it opens
 `AuthOverlay` with that reason and returns false. Garaža, Poruke and Profil render `SignedOutPage`
@@ -199,6 +207,8 @@ route views must use `<section>`/`<div>` and must not repeat that id.
   a divergence there is what makes a header look off-centre against its cards. Vertical padding
   stays per screen. The grid in `components/feed/FeedGrid.tsx` is the reference implementation.
 - **No context providers**: state is module-level stores, by design.
+- **Tailwind is 3.3**: the numeric `min-h-10/11/12` utilities do not exist there (added in 3.4) and
+  silently do nothing. Use `min-h-[40px]`/`[44px]`/`[48px]` for touch targets.
 
 ## Supabase setup
 
