@@ -9,7 +9,7 @@ import { useSearchPrefs, type SearchFilters } from '@/hooks/use-search-prefs';
 import { DesktopFooter } from '@/components/DesktopFooter';
 import PublicHeader from '@/components/PublicHeader';
 import { cardCity } from '@/components/MarketplaceV13Card';
-import { formatEuro } from '@/lib/cars';
+import { formatEuro, formatKm } from '@/lib/cars';
 import { BRAND_NAMES, CAR_BRANDS, brandLabel, modelLabel } from '@/lib/car-brands';
 import { guestCarStore } from '@/lib/guest-car';
 import styles from './PublicLanding.module.css';
@@ -145,6 +145,7 @@ function LandingCard({ car }: { car: Car }) {
       </span>
       <span className={styles.cardBody}>
         <b className={styles.cardName}>{name}</b>
+        <span className={styles.cardMeta}>{[car.year || null, car.mileage ? formatKm(car.mileage) : null].filter(Boolean).join(' · ') || '\u00a0'}</span>
         <b className={styles.cardPrice}>{formatEuro(car.price)}</b>
         <span className={styles.cardCity}><MapPin size={12} aria-hidden="true" /><span>{cardCity(car.city) ?? 'Srbija'}</span></span>
       </span>
@@ -268,7 +269,7 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
             <ul className={styles.safety}>
               {SAFETY_TIPS.map(({ Icon, title, text }) => (
                 <li key={title}>
-                  <span className={styles.safetyIcon} aria-hidden="true"><Icon size={20} strokeWidth={2.2} /></span>
+                  <span className={styles.safetyIcon} aria-hidden="true"><Icon size={20} strokeWidth={2} /></span>
                   <h3>{title}</h3>
                   <p>{text}</p>
                 </li>
