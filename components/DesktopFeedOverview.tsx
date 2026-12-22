@@ -56,7 +56,10 @@ export function DesktopFeedOverview({
 
   return (
     <section className="relative z-20 flex min-w-0 items-center gap-4" aria-label="Tvoj auto za zamenu">
-      <div className="relative min-w-0 max-w-[280px] flex-shrink-0" ref={carPickerRef}>
+      <div className="min-w-0 flex-1">{children}</div>
+
+      <div className="flex flex-shrink-0 items-center gap-2">
+      <div className="relative mr-2 min-w-0 max-w-[260px]" ref={carPickerRef}>
         <h1 className="min-w-0">
           <button
             type="button"
@@ -83,7 +86,7 @@ export function DesktopFeedOverview({
         </h1>
 
         {carPickerOpen && (
-          <div className="absolute left-0 top-full z-50 mt-2 w-80 max-h-72 overflow-y-auto rounded-lg border border-surface bg-card-surface p-2 shadow-xl">
+          <div className="absolute right-0 top-full z-50 mt-2 w-80 max-h-72 overflow-y-auto rounded-lg border border-surface bg-card-surface p-2 shadow-xl">
             <p className="px-2 pb-1 pt-1 text-xs font-semibold text-app-secondary dark:text-app-secondary">Moja vozila</p>
             {cars.map((car) => {
               const active = car.id === selectedId;
@@ -126,10 +129,6 @@ export function DesktopFeedOverview({
         )}
       </div>
 
-      <span aria-hidden="true" className="h-8 w-px flex-shrink-0 bg-surface-border" />
-      <div className="min-w-0 flex-1">{children}</div>
-
-      <div className="flex flex-shrink-0 items-center gap-2">
         <MobilePreferences key={selectedCar.id} hasGarageCar compactTrigger triggerClassName="min-h-[40px] border border-surface bg-card-surface px-3 hover:border-brand-500/50" />
         <button
           type="button"
