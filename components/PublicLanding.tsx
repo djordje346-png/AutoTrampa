@@ -3,13 +3,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, LayoutGrid, Loader2, MapPin, Search, ShieldCheck, FileCheck, Handshake } from 'lucide-react';
+import { ArrowRight, LayoutGrid, Loader2, Search, ShieldCheck, FileCheck, Handshake } from 'lucide-react';
 import type { BodyType, Car } from '@/types';
 import { useSearchPrefs, type SearchFilters } from '@/hooks/use-search-prefs';
 import { DesktopFooter } from '@/components/DesktopFooter';
 import PublicHeader from '@/components/PublicHeader';
-import { cardCity } from '@/components/MarketplaceV13Card';
-import { formatEuro, formatKm } from '@/lib/cars';
+import MarketplaceV13Card from '@/components/MarketplaceV13Card';
+import { getTradeLabel } from '@/lib/trade';
+import { usePersistentStore } from '@/lib/persistent-store';
+import { formatEuro } from '@/lib/cars';
 import { BRAND_NAMES, CAR_BRANDS, brandLabel, modelLabel } from '@/lib/car-brands';
 import { guestCarStore } from '@/lib/guest-car';
 import styles from './PublicLanding.module.css';
@@ -50,7 +52,7 @@ const SAFETY_TIPS = [
 ];
 
 /** The first question every visitor has, answered right on the landing page. */
-function QuickFinder({ cars, ready }: { cars: Car[]; ready: boolean }) {
+function QuickFinder({ cars, ready, onPrice }: { cars: Car[]; ready: boolean; onPrice: (price: number) => void }) {
   const router = useRouter();
   const [brand, setBrand] = useState('');
   const [model, setModel] = useState('');
@@ -76,6 +78,7 @@ function QuickFinder({ cars, ready }: { cars: Car[]; ready: boolean }) {
     return counts;
   }, [cars, ready, price]);
   const modelRef = useRef<HTMLSelectElement>(null);
+  useEffect(() => { onPrice(Number(price) >= 300 ? Number(price) : 0); }, [price, onPrice]);
   const priceRef = useRef<HTMLInputElement>(null);
 
   // A car they described before is still there when they come back.
@@ -157,25 +160,12 @@ function QuickFinder({ cars, ready }: { cars: Car[]; ready: boolean }) {
   );
 }
 
-function LandingCard({ car }: { car: Car }) {
-  const name = `${brandLabel(car.brand)} ${modelLabel(car.model)}`;
-  return (
-    <Link href={`/car/${car.id}`} className={styles.card} aria-label={`Pogledaj oglas: ${name}, ${formatEuro(car.price)}`}>
-      <span className={styles.cardPhoto}>
-        {car.image ? <img src={car.image} alt="" loading="lazy" /> : null}
-      </span>
-      <span className={styles.cardBody}>
-        <b className={styles.cardName}>{name}</b>
-        <span className={styles.cardMeta}>{[car.year || null, car.mileage ? formatKm(car.mileage) : null].filter(Boolean).join(' · ') || '\u00a0'}</span>
-        <b className={styles.cardPrice}>{formatEuro(car.price)}</b>
-        <span className={styles.cardCity}><MapPin size={12} aria-hidden="true" /><span>{cardCity(car.city) ?? 'Srbija'}</span></span>
-      </span>
-    </Link>
-  );
-}
-
 export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn, onRegister }: PublicLandingProps) {
   const router = useRouter();
+  const [guestCar] = usePersistentStore(guestCarStore);
+  // The badges answer while the value is being typed, not only after a search.
+  const [typedPrice, setTypedPrice] = useState(0);
+  const mine = typedPrice ? { price: typedPrice } : guestCar;
   const { update, reset } = useSearchPrefs();
   const heroRef = useRef<HTMLElement>(null);
   const ctaRef = useRef<HTMLElement>(null);
@@ -221,7 +211,7 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
               <h1 id="landing-title">Zameni svoj auto, <span>uz doplatu ili bez.</span></h1>
               <p className={styles.heroSub}>Upiši svoj auto i odmah vidi koje automobile možeš da dobiješ u zamenu.</p>
             </div>
-            <QuickFinder cars={cars} ready={listingsReady} />
+            <QuickFinder cars={cars} ready={listingsReady} onPrice={setTypedPrice} />
           </div>
         </section>
 
@@ -235,7 +225,7 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
               <p className={styles.muted} role="status">Oglasi se učitavaju…</p>
             ) : showcase.length ? (
               <div className={styles.grid}>
-                {showcase.map(car => <LandingCard key={car.id} car={car} />)}
+                {showcase.map(car => <MarketplaceV13Card key={car.id} car={car} trade={mine ? getTradeLabel(mine, car) : null} />)}
               </div>
             ) : (
               <p className={styles.muted}>Još nema oglasa. Budi prvi i dodaj svoj auto.</p>

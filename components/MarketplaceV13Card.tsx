@@ -3,9 +3,9 @@
 import { brandLabel, modelLabel } from '@/lib/car-brands';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
-import { Heart, MapPin, MessageCircle, Star } from 'lucide-react';
+import { Heart, MessageCircle, Star } from 'lucide-react';
 import { carTitle, formatEuro, formatKm } from '@/lib/cars';
-import { fuelLabel, transmissionLabel } from '@/lib/labels';
+import { fuelLabel } from '@/lib/labels';
 import type { TradeLabel } from '@/lib/trade';
 import type { Car } from '@/types';
 import { FeedCardPhoto } from '@/components/FeedCardPhoto';
@@ -30,16 +30,6 @@ type Props = {
   showQuickActions?: boolean;
 };
 
-/** "2018 · 145.000 km · Dizel · Automatik": missing facts are left out, never shown as "Nije navedeno". */
-export function cardFacts(car: Car): string {
-  return [
-    car.year ? String(car.year) : null,
-    car.mileage != null ? formatKm(car.mileage) : null,
-    car.specs.fuelType ? fuelLabel(car.specs.fuelType) : null,
-    car.specs.transmission ? transmissionLabel(car.specs.transmission) : null,
-  ].filter(Boolean).join(' · ');
-}
-
 /** City for the card, or null when the listing left it empty or as a placeholder like "-". */
 export function cardCity(city: string | undefined | null) {
   const value = city?.trim() ?? '';
@@ -50,18 +40,25 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
   const title = carTitle(car);
   const city = cardCity(car.city);
   const hasOfferAction = Boolean(onOffer || offerId);
-  const hasTopOverlay = Boolean(trade || onLike || photoActions);
+  const hasTopOverlay = Boolean(onLike || photoActions);
+  // One line under the name; missing facts are left out, never shown as "Nije navedeno".
+  const facts = [
+    car.year ? String(car.year) : null,
+    car.mileage != null ? formatKm(car.mileage) : null,
+    car.specs.fuelType ? fuelLabel(car.specs.fuelType) : null,
+    city,
+  ].filter(Boolean).join(' · ');
 
   return (
-    <article className="listing-card listing-card-minimal listing-card-shadow group/card relative isolate flex h-full min-w-0 flex-col overflow-hidden rounded-[18px] border border-surface bg-card-surface text-app-primary">
-      <Link href={`/car/${car.id}`} aria-label={`Pogledaj oglas: ${title}`} className="absolute inset-0 z-10 rounded-[18px] focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-brand-500" />
+    <article className="listing-card group/card relative isolate flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-surface bg-card-surface text-app-primary [font-family:var(--font-card)]">
+      <Link href={`/car/${car.id}`} aria-label={`Pogledaj oglas: ${title}`} className="absolute inset-0 z-10 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-brand-500" />
 
-      <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-elevated">
+      <div className="relative aspect-[2/1] sm:aspect-[16/10] w-full shrink-0 overflow-hidden bg-elevated">
         <div className="absolute inset-0 [&>div]:!aspect-auto [&>div]:!h-full">
           <FeedCardPhoto car={car} showDemoBadge={false} />
         </div>
         {/* Shade only the strip the badges sit on; the rest of the photo stays as shot. */}
-        {hasTopOverlay && <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-black/35 to-transparent" />}
+        {hasTopOverlay && <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-black/35 to-transparent" />}
         <div className="pointer-events-none absolute right-3 top-3 z-20 flex items-center gap-2">
           {photoActions}
           {onLike && (
@@ -74,34 +71,24 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
             </button>
           )}
         </div>
-        {trade && <TradeBadge trade={trade} variant="photo" className={`pointer-events-none absolute left-3 top-3 z-20 ${photoActions ? '!max-w-[calc(100%-112px)]' : '!max-w-[calc(100%-72px)]'}`} />}
         {!car.ownerId && <span className="pointer-events-none absolute bottom-2.5 left-3 z-20 rounded-[4px] bg-black/60 px-1.5 py-0.5 text-[12px] font-semibold text-white">Demo</span>}
       </div>
 
-      <div className="relative flex min-w-0 flex-1 flex-col px-4 pb-4 pt-3.5 sm:px-[18px] sm:pb-[18px]">
-        {/* Two rows, two columns: what the car is on the left, price and place on the right. */}
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3">
-          <h2 title={title} className="min-w-0 truncate font-heading text-[20px] font-semibold leading-tight text-app-primary">{brandLabel(car.brand)} {modelLabel(car.model)}</h2>
-          <strong className="whitespace-nowrap text-right font-heading text-[22px] font-bold leading-tight tracking-tight tabular-nums text-app-primary">{formatEuro(car.price)}</strong>
-        </div>
-        <div className="mt-1.5 grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3">
-          {/* Facts wrap instead of truncating: a long fuel + gearbox pair costs a line, never information. */}
-          <p className="min-w-0 text-[13px] leading-snug text-app-secondary tabular-nums">{cardFacts(car)}</p>
-          {city && (
-            <p className="flex max-w-[9.5rem] items-center justify-end gap-1 text-[13px] leading-snug text-app-muted">
-              <MapPin size={13} className="shrink-0" aria-hidden="true" />
-              <span className="truncate">{city}</span>
-            </p>
-          )}
+      <div className="relative flex min-w-0 flex-1 flex-col gap-1.5 p-3">
+        <h2 title={title} className="truncate text-[17px] font-bold leading-snug ![font-family:var(--font-card)] !tracking-normal">{brandLabel(car.brand)} {modelLabel(car.model)}</h2>
+        <p className="text-[13px] leading-snug text-app-secondary tabular-nums">{facts || 'Srbija'}</p>
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+          <strong className="whitespace-nowrap text-[22px] font-extrabold leading-tight tabular-nums">{formatEuro(car.price)}</strong>
+          {trade && <TradeBadge trade={trade} variant="soft" />}
         </div>
         {favoriteModel && (
-          <span className="mt-2.5 inline-flex w-fit items-center gap-1 rounded-[4px] bg-brand-500/15 px-1.5 py-1 text-[12px] font-semibold leading-none text-brand-text">
+          <span className="mt-1 inline-flex w-fit items-center gap-1 rounded-[4px] bg-brand-500/15 px-1.5 py-1 text-[12px] font-semibold leading-none text-brand-text">
             <Star size={12} fill="currentColor" aria-hidden="true" />Omiljeni model
           </span>
         )}
 
         {showQuickActions && (hasOfferAction || onMessage) && (
-          <div className="relative z-20 mt-auto flex min-w-0 items-stretch gap-2 pt-4">
+          <div className="relative z-20 mt-auto flex min-w-0 items-stretch gap-2 pt-2">
             {offerId ? (
               <Link href={`/messages?tab=offers&offer=${offerId}`} aria-label={`Pogledaj ponudu za ${title}`}
                 className="inline-flex h-11 min-w-0 flex-1 items-center justify-center rounded-[10px] border border-brand-500/40 bg-brand-500/10 px-3 text-[13px] font-semibold leading-none text-brand-text transition-colors hover:bg-brand-500/20">

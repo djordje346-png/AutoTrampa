@@ -4,10 +4,10 @@ import { LEGAL } from '@/lib/legal';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Repeat, Settings2, Gauge, MapPin, Plus, Pencil as Edit3, Trash2, Check, TriangleAlert } from 'lucide-react';
+import { Repeat, Settings2, Plus, Pencil as Edit3, Trash2, Check, TriangleAlert } from 'lucide-react';
 import { toast } from 'sonner';
 import { carTitle, formatEuro, formatKm } from '@/lib/cars';
-import { transmissionLabel } from '@/lib/labels';
+import { transmissionLabel, fuelLabel } from '@/lib/labels';
 import { carSubtitle } from '@/lib/car-row';
 import { MyGarageCar, getCarImages } from '@/types';
 import { garageErrorMessage, useGarage } from '@/hooks/use-garage';
@@ -216,14 +216,13 @@ export default function GarageClient() {
           const images = getCarImages(car);
 
           return (
-            <article key={car.id} className="listing-card listing-card-minimal group/card flex h-full min-w-0 flex-col overflow-hidden rounded-[14px] border border-surface bg-card-surface text-app-primary shadow-[0_4px_16px_rgba(0,0,0,.08)] transition-shadow duration-200 hover:shadow-[0_8px_24px_rgba(0,0,0,.14)] dark:shadow-[0_4px_16px_rgba(0,0,0,.20)] dark:hover:shadow-[0_8px_24px_rgba(0,0,0,.28)]">
+            <article key={car.id} className="listing-card group/card flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-surface bg-card-surface text-app-primary [font-family:var(--font-card)]">
               <Link
                 href={`/car/${car.id}`}
                 aria-label={`Otvori oglas: ${brandLabel(car.brand)} ${modelLabel(car.model)}`}
-                className="group relative block aspect-[16/10] w-full flex-shrink-0 overflow-hidden text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500"
+                className="group relative block aspect-[2/1] sm:aspect-[16/10] w-full flex-shrink-0 overflow-hidden text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500"
               >
                 <img src={car.image} alt={`${brandLabel(car.brand)} ${modelLabel(car.model)}`} className="absolute inset-0 h-full w-full object-cover" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent" />
                 {images.length > 1 && (
                   <span className="absolute left-3 top-3 rounded-full bg-black/70 px-2 py-1 text-[10px] font-bold text-white backdrop-blur-sm">
                     {images.length} slika
@@ -248,36 +247,21 @@ export default function GarageClient() {
                 <span className="sr-only">Pogledaj oglas</span>
               </Link>
 
-              <div className="relative flex min-w-0 flex-1 flex-col bg-card-surface px-4 pb-4 pt-3.5 sm:px-[18px] sm:pb-[18px]">
-                <div className="min-w-0">
-                  <h2 className="truncate font-heading text-[19px] font-bold leading-[1.3] tracking-tight text-app-primary sm:text-[20px]">
-                    <Link href={`/car/${car.id}`} className="rounded-sm transition-colors hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
-                    {carTitle(car)}
+              <div className="relative flex min-w-0 flex-1 flex-col p-3">
+                <div className="flex min-w-0 flex-col gap-1.5">
+                  <h2 className="truncate text-[17px] font-bold leading-snug ![font-family:var(--font-card)] !tracking-normal">
+                    <Link href={`/car/${car.id}`} className="rounded-sm hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
+                      {brandLabel(car.brand)} {modelLabel(car.model)}
                     </Link>
                   </h2>
-                  <p className="mt-1 truncate text-[12px] leading-[1.5] text-app-secondary">{carSubtitle(car)}</p>
-
-
-                  <div className="mt-3 grid min-w-0 grid-cols-[1.1fr_1fr_1.1fr] items-center text-[11px] leading-[1.5] text-app-secondary">
-                    {[
-                      { Icon: Gauge, text: formatKm(car.mileage), label: 'Kilometraža' },
-                      { Icon: Settings2, text: transmissionLabel(car.specs.transmission), label: 'Menjač' },
-                      { Icon: MapPin, text: car.city || 'Nije navedeno', label: 'Lokacija' },
-                    ].map(({ Icon, text, label }, index) => (
-                      <span key={label} title={`${label}: ${text}`} className={`flex min-w-0 items-center justify-start gap-1 px-1.5 first:pl-0 last:pr-0 ${index > 0 ? 'border-l border-surface' : ''}`}>
-                        <Icon size={12} strokeWidth={1.7} className="shrink-0 text-app-muted" aria-hidden="true" />
-                        <span className="min-w-0 truncate tabular-nums">{text}</span>
-                      </span>
-                    ))}
-                  </div>
+                  <p className="text-[13px] leading-snug text-app-secondary tabular-nums">
+                    {[car.year || null, formatKm(car.mileage), car.specs.fuelType ? fuelLabel(car.specs.fuelType) : null, car.city || null].filter(Boolean).join(' · ')}
+                  </p>
+                  <p className="text-[22px] font-extrabold leading-tight tabular-nums">{formatEuro(car.price)}</p>
                 </div>
 
-                <div className="mt-4 border-t border-surface pt-3.5 sm:mt-auto sm:pt-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="shrink-0 whitespace-nowrap font-sans text-[22px] font-bold leading-none tracking-tight tabular-nums text-app-primary sm:text-[24px]">{formatEuro(car.price)}</p>
-                  </div>
-
-                  <div className="mt-3 grid grid-cols-2 gap-2">
+                <div className="mt-3 border-t border-surface pt-3 sm:mt-auto">
+                  <div className="grid grid-cols-2 gap-2">
                     <button
                       onClick={() => openEditForm(car)}
                       aria-label={`Izmeni oglas: ${carTitle(car)}`}

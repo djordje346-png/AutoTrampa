@@ -277,21 +277,6 @@
 /* ---------- Newest listings ---------- */
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 24px; }
 @media (min-width: 1024px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; } }
-.card {
-  display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1px var(--line), 0 1px 2px rgb(11 22 40 / .04);
-  color: inherit; text-decoration: none; transition: box-shadow .2s var(--ease);
-}
-.card:hover { box-shadow: inset 0 0 0 1px hsl(213 22% 80%), 0 8px 20px -12px rgb(11 22 40 / .25); }
-.cardPhoto { position: relative; display: block; overflow: hidden; aspect-ratio: 16 / 10; background: hsl(var(--surface-elevated)); }
-.cardPhoto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .4s var(--ease); }
-.cardBody { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 2px 8px; padding: 12px; }
-.cardMeta { grid-column: 1 / -1; margin-bottom: 4px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cardName { grid-column: 1 / -1; overflow: hidden; font: 700 18px/1.2 var(--font-display), sans-serif; white-space: nowrap; text-overflow: ellipsis; }
-.cardPrice { font: 800 19px/1.2 var(--font-display), sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.cardCity { display: flex; align-items: center; justify-content: flex-end; gap: 3px; min-width: 0; font-size: 13px; color: var(--muted); white-space: nowrap; }
-.cardCity svg { flex: none; }
-.cardCity span { overflow: hidden; text-overflow: ellipsis; }
-@media (min-width: 1024px) { .cardBody { padding: 14px 16px; } .cardName { font-size: 20px; } .cardPrice { font-size: 21px; } .cardMeta { font-size: 14px; } }
 
 /* ---------- Closing call to action ---------- */
 .cta { position: relative; background: var(--orange); }
@@ -431,3 +416,8 @@
 .finderLive span { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
 .finderLive span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dot); }
 .finderLive b { font-weight: 700; color: var(--ink); }
+
+/* Cards are the shared listing card; a phone shows one to a row. */
+.afterHero .grid { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .afterHero .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .afterHero .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

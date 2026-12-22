@@ -1,6 +1,6 @@
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
-import { Barlow, Barlow_Condensed } from 'next/font/google';
+import { Barlow, Barlow_Condensed, Figtree } from 'next/font/google';
 import AppShell from '@/components/AppShell';
 import ErrorReporter from '@/components/ErrorReporter';
 import { Analytics } from '@vercel/analytics/next';
@@ -24,6 +24,9 @@ const display = Barlow_Condensed({
   variable: '--font-display',
   display: 'swap',
 });
+
+/** Listing cards are set in Figtree, from the approved card sketch. */
+const card = Figtree({ subsets: ['latin', 'latin-ext'], variable: '--font-card', display: 'swap' });
 
 const title = 'Zamena automobila uz doplatu, trampa auta u Srbiji | AutoTrampa';
 const description =
@@ -83,7 +86,7 @@ const themeInitScript = `
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="sr" className={`${body.variable} ${display.variable}`} suppressHydrationWarning>
+    <html lang="sr" className={`${body.variable} ${display.variable} ${card.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>

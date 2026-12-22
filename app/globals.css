@@ -417,7 +417,7 @@
   /* Keep image compositing inside the same curve throughout hover zoom. */
   .listing-card { transform: translateZ(0); }
   /* Shared visual rhythm: consistent card border, radius and interactive focus. */
-  .listing-card { border-radius: 14px; }
+  .listing-card { border-radius: 12px; }
   /* Minimal listing: subtle navy depth, with no warm/orange corner glow. */
   .dark .listing-card-minimal > div:last-child {
     background-color: #141F32;
