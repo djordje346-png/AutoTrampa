@@ -131,6 +131,7 @@ export function MobilePreferences({ hasGarageCar, autoOpen = false, hideTrigger 
             <div className="min-w-0">
               <h2 id="swap-terms-title" className="text-lg font-extrabold leading-tight text-app-primary">Uslovi zamene</h2>
               {carName && <p className="mt-0.5 truncate text-[13px] text-app-muted">Šta prihvataš za svoj {carName}</p>}
+              {carName && <p className="mt-0.5 text-[13px] text-app-muted">Vidi se na tvom oglasu, bez iznosa.</p>}
             </div>
             <button type="button" onClick={close} className="control-focus -mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-app-secondary hover:bg-elevated" aria-label="Zatvori"><X size={20} /></button>
           </div>

@@ -28,6 +28,7 @@ import { requestPhoneAction } from '@/hooks/use-phone-gate';
 import CarForm from '@/components/CarForm';
 import styles from './CarDetail.module.css';
 import { brandLabel, modelLabel } from '@/lib/car-brands';
+import OwnerWishes from '@/components/OwnerWishes';
 
 /** Shared card chrome, so every block on the page has the same padding. */
 const CARD = 'rounded-2xl border border-surface bg-card-surface p-5 shadow-sm dark:border-surface dark:bg-card-surface';
@@ -345,6 +346,7 @@ export default function CarDetail({ car: listing }: { car: Car }) {
             </div>
           </section>
           <div className="min-w-0 space-y-4 lg:col-start-1 lg:row-start-2">
+            {car.ownerId && !traded && <OwnerWishes carId={car.id} isOwner={isOwner} className={CARD} />}
             {specs.length > 0 && <section className={CARD}>
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"><h2 className="text-lg font-semibold text-app-primary">Osnovne informacije</h2>{condition && <p className="text-xs text-app-secondary">Stanje: <span className="font-medium text-app-primary">{condition}</span></p>}</div>
               <dl className={styles.specs}>
