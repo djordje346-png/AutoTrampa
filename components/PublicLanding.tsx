@@ -50,7 +50,7 @@ const SAFETY_TIPS = [
 ];
 
 /** The first question every visitor has, answered right on the landing page. */
-function QuickFinder() {
+function QuickFinder({ cars, ready }: { cars: Car[]; ready: boolean }) {
   const router = useRouter();
   const [brand, setBrand] = useState('');
   const [model, setModel] = useState('');
@@ -60,6 +60,21 @@ function QuickFinder() {
   const [busy, setBusy] = useState(false);
   const models = brand ? CAR_BRANDS[brand] ?? [] : [];
   const brandRef = useRef<HTMLSelectElement>(null);
+  // Same split as /zamena, so the numbers here are the ones they will see there.
+  const live = useMemo(() => {
+    const value = Number(price);
+    if (!ready || !value || value < 300) return null;
+    const band = Math.max(1000, Math.round(value * 0.1));
+    const counts = { similar: 0, receive: 0, pay: 0 };
+    for (const car of cars) {
+      if (car.status && car.status !== 'active') continue;
+      const diff = car.price - value;
+      if (Math.abs(diff) <= band) counts.similar += 1;
+      else if (diff < 0) counts.receive += 1;
+      else counts.pay += 1;
+    }
+    return counts;
+  }, [cars, ready, price]);
   const modelRef = useRef<HTMLSelectElement>(null);
   const priceRef = useRef<HTMLInputElement>(null);
 
@@ -131,6 +146,12 @@ function QuickFinder() {
       </div>
       {error
         ? <p id="finder-error" role="alert" className={styles.finderError}>{error.text}</p>
+        : live
+        ? <p id="finder-note" className={styles.finderLive} aria-live="polite">
+            <span style={{ '--dot': 'hsl(var(--tone-info))' } as React.CSSProperties}><b>{live.similar}</b> slične vrednosti</span>
+            <span style={{ '--dot': 'hsl(var(--tone-positive))' } as React.CSSProperties}><b>{live.receive}</b> uz doplatu tebi</span>
+            <span style={{ '--dot': 'hsl(var(--tone-negative))' } as React.CSSProperties}><b>{live.pay}</b> uz tvoju doplatu</span>
+          </p>
         : <p id="finder-note" className={styles.finderNote}>Vrednost služi samo za poređenje i ne objavljuje se. Ako je ne znaš, ostavi prazno i predložićemo je.</p>}
     </form>
   );
@@ -200,7 +221,7 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
               <h1 id="landing-title">Zameni svoj auto, <span>uz doplatu ili bez.</span></h1>
               <p className={styles.heroSub}>Upiši svoj auto i odmah vidi koje automobile možeš da dobiješ u zamenu.</p>
             </div>
-            <QuickFinder />
+            <QuickFinder cars={cars} ready={listingsReady} />
           </div>
         </section>
 
