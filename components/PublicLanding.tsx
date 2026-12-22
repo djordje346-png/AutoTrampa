@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, LayoutGrid, Loader2, MapPin, Search, ShieldCheck, FileCheck, Handshake } from 'lucide-react';
+import { ArrowRight, Loader2, ShieldCheck, FileCheck, Handshake } from 'lucide-react';
 import type { BodyType, Car } from '@/types';
 import { useSearchPrefs, type SearchFilters } from '@/hooks/use-search-prefs';
 import { DesktopFooter } from '@/components/DesktopFooter';
@@ -11,7 +11,10 @@ import PublicHeader from '@/components/PublicHeader';
 import { cardCity } from '@/components/MarketplaceV13Card';
 import { formatEuro, formatKm } from '@/lib/cars';
 import { BRAND_NAMES, CAR_BRANDS, brandLabel, modelLabel } from '@/lib/car-brands';
+import { fuelLabel } from '@/lib/labels';
 import { guestCarStore } from '@/lib/guest-car';
+import { getTradeLabel } from '@/lib/trade';
+import { usePersistentStore } from '@/lib/persistent-store';
 import styles from './PublicLanding.module.css';
 
 interface PublicLandingProps {
@@ -23,15 +26,17 @@ interface PublicLandingProps {
 }
 
 
-/** Cut-out photos (Unsplash and Pexels licences), all light cars from the front three-quarter. */
+/** Cut-out photos (Unsplash and Pexels licences), all repainted the same teget. */
 const BODY_TILES: { type: BodyType; label: string; image: string }[] = [
-  { type: 'SUV', label: 'SUV', image: '/images/body/suv.webp' },
-  { type: 'Sedan', label: 'Limuzina', image: '/images/body/sedan.webp' },
-  { type: 'Caravan', label: 'Karavan', image: '/images/body/caravan.webp' },
-  { type: 'Hatchback', label: 'Hečbek', image: '/images/body/hatchback.webp' },
-  { type: 'Coupe', label: 'Kupe', image: '/images/body/coupe.webp' },
-  { type: 'MPV', label: 'Monovolumen', image: '/images/body/mpv.webp' },
+  { type: 'SUV', label: 'SUV', image: '/images/body/suv-navy.webp' },
+  { type: 'Sedan', label: 'Limuzina', image: '/images/body/sedan-navy.webp' },
+  { type: 'Caravan', label: 'Karavan', image: '/images/body/caravan-navy.webp' },
+  { type: 'Hatchback', label: 'Hečbek', image: '/images/body/hatchback-navy.webp' },
+  { type: 'Coupe', label: 'Kupe', image: '/images/body/coupe-navy.webp' },
+  { type: 'MPV', label: 'Monovolumen', image: '/images/body/mpv-navy.webp' },
 ];
+
+const TRADE_CLASS = { even: 'badgeEven', 'they-add': 'badgeGet', 'you-add': 'badgePay' } as const;
 
 const CURRENT_YEAR = new Date().getFullYear();
 const YEARS = Array.from({ length: CURRENT_YEAR - 1989 }, (_, i) => CURRENT_YEAR - i);
@@ -49,8 +54,16 @@ const SAFETY_TIPS = [
   { Icon: Handshake, title: 'Dogovor na papiru', text: 'Tačan iznos doplate i pisani dokument o zameni pre predaje ključeva.' },
 ];
 
+/** Serbian plural after a number: 1 zamenu, 2–4 zamene, 5+ zamena. */
+function swapWord(n: number) {
+  const last = n % 10;
+  const teen = n % 100 >= 11 && n % 100 <= 14;
+  if (last === 1 && !teen) return 'zamenu';
+  return last >= 2 && last <= 4 && !teen ? 'zamene' : 'zamena';
+}
+
 /** The first question every visitor has, answered right on the landing page. */
-function QuickFinder({ cars, ready }: { cars: Car[]; ready: boolean }) {
+function QuickFinder({ cars, ready, onPrice }: { cars: Car[]; ready: boolean; onPrice: (price: number) => void }) {
   const router = useRouter();
   const [brand, setBrand] = useState('');
   const [model, setModel] = useState('');
@@ -60,22 +73,9 @@ function QuickFinder({ cars, ready }: { cars: Car[]; ready: boolean }) {
   const [busy, setBusy] = useState(false);
   const models = brand ? CAR_BRANDS[brand] ?? [] : [];
   const brandRef = useRef<HTMLSelectElement>(null);
-  // Same split as /zamena, so the numbers here are the ones they will see there.
-  const live = useMemo(() => {
-    const value = Number(price);
-    if (!ready || !value || value < 300) return null;
-    const band = Math.max(1000, Math.round(value * 0.1));
-    const counts = { similar: 0, receive: 0, pay: 0 };
-    for (const car of cars) {
-      if (car.status && car.status !== 'active') continue;
-      const diff = car.price - value;
-      if (Math.abs(diff) <= band) counts.similar += 1;
-      else if (diff < 0) counts.receive += 1;
-      else counts.pay += 1;
-    }
-    return counts;
-  }, [cars, ready, price]);
   const modelRef = useRef<HTMLSelectElement>(null);
+  useEffect(() => { onPrice(Number(price) >= 300 ? Number(price) : 0); }, [price, onPrice]);
+  const total = ready ? cars.filter(car => !car.status || car.status === 'active').length : 0;
   const priceRef = useRef<HTMLInputElement>(null);
 
   // A car they described before is still there when they come back.
@@ -126,49 +126,46 @@ function QuickFinder({ cars, ready }: { cars: Car[]; ready: boolean }) {
           </select>
         </label>
         <label className={styles.field}>
-          <span>Godište <i className={styles.optional}>(opciono)</i></span>
+          <span>Godište</span>
           <select value={year} onChange={e => setYear(e.target.value)}>
             <option value="">Izaberi</option>
             {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
           </select>
         </label>
         <label className={styles.field}>
-          <span>Vrednost <i className={styles.optional}>(otprilike)</i></span>
+          <span>Vrednost</span>
           <span className={styles.euro}>
-            <input ref={priceRef} inputMode="numeric" autoComplete="off" value={price} placeholder="npr. 7500" aria-invalid={error?.field === 'price'} aria-describedby={error?.field === 'price' ? 'finder-error' : 'finder-note'} onChange={e => { setPrice(e.target.value.replace(/[^\d]/g, '')); setError(null); }} />
+            <input ref={priceRef} inputMode="numeric" autoComplete="off" value={price} placeholder="npr. 7500" aria-invalid={error?.field === 'price'} aria-describedby={error?.field === 'price' ? 'finder-error' : undefined} onChange={e => { setPrice(e.target.value.replace(/[^\d]/g, '')); setError(null); }} />
             <i aria-hidden="true">€</i>
           </span>
         </label>
-        <button type="submit" className={`${styles.btn} ${styles.btnOrange} ${styles.finderBtn}`} disabled={busy} aria-busy={busy}>
-          {busy ? <Loader2 size={18} strokeWidth={2.4} className={styles.spin} aria-hidden="true" /> : <Search size={18} strokeWidth={2.4} aria-hidden="true" />}
-          {busy ? 'Tražim zamene…' : 'Pokaži zamene'}
+        <button type="submit" className={`${styles.btn} ${styles.btnNavy} ${styles.finderBtn}`} disabled={busy} aria-busy={busy}>
+          {busy && <Loader2 size={18} strokeWidth={2.4} className={styles.spin} aria-hidden="true" />}
+          {busy ? 'Tražim zamene…' : total ? `Prikaži ${total} ${swapWord(total)}` : 'Prikaži zamene'}
         </button>
       </div>
-      {error
-        ? <p id="finder-error" role="alert" className={styles.finderError}>{error.text}</p>
-        : live
-        ? <p id="finder-note" className={styles.finderLive} aria-live="polite">
-            <span style={{ '--dot': 'hsl(var(--tone-info))' } as React.CSSProperties}><b>{live.similar}</b> slične vrednosti</span>
-            <span style={{ '--dot': 'hsl(var(--tone-positive))' } as React.CSSProperties}><b>{live.receive}</b> uz doplatu tebi</span>
-            <span style={{ '--dot': 'hsl(var(--tone-negative))' } as React.CSSProperties}><b>{live.pay}</b> uz tvoju doplatu</span>
-          </p>
-        : <p id="finder-note" className={styles.finderNote}>Vrednost služi samo za poređenje i ne objavljuje se. Ako je ne znaš, ostavi prazno i predložićemo je.</p>}
+      {error && <p id="finder-error" role="alert" className={styles.finderError}>{error.text}</p>}
     </form>
   );
 }
 
-function LandingCard({ car }: { car: Car }) {
+function LandingCard({ car, mine }: { car: Car; mine: { price: number } | null }) {
+  const trade = mine ? getTradeLabel(mine, car) : null;
   const name = `${brandLabel(car.brand)} ${modelLabel(car.model)}`;
   return (
-    <Link href={`/car/${car.id}`} className={styles.card} aria-label={`Pogledaj oglas: ${name}, ${formatEuro(car.price)}`}>
+    <Link href={`/car/${car.id}`} className={styles.card} aria-label={`Pogledaj oglas: ${name}, ${formatEuro(car.price)}${trade ? `, ${trade.label}` : ''}`}>
       <span className={styles.cardPhoto}>
         {car.image ? <img src={car.image} alt="" loading="lazy" /> : null}
       </span>
       <span className={styles.cardBody}>
         <b className={styles.cardName}>{name}</b>
-        <span className={styles.cardMeta}>{[car.year || null, car.mileage ? formatKm(car.mileage) : null].filter(Boolean).join(' · ') || '\u00a0'}</span>
-        <b className={styles.cardPrice}>{formatEuro(car.price)}</b>
-        <span className={styles.cardCity}><MapPin size={12} aria-hidden="true" /><span>{cardCity(car.city) ?? 'Srbija'}</span></span>
+        <span className={styles.cardMeta}>{[car.year || null, car.mileage ? formatKm(car.mileage) : null, car.specs.fuelType ? fuelLabel(car.specs.fuelType) : null, cardCity(car.city)].filter(Boolean).join(' · ') || 'Srbija'}</span>
+        <span className={styles.cardFoot}>
+          <b className={styles.cardPrice}>{formatEuro(car.price)}</b>
+          {trade
+            ? <span className={`${styles.badge} ${styles[TRADE_CLASS[trade.tone]]}`}>{trade.label}</span>
+            : <span className={`${styles.badge} ${styles.badgeNone}`}>Upiši vrednost za doplatu</span>}
+        </span>
       </span>
     </Link>
   );
@@ -176,6 +173,10 @@ function LandingCard({ car }: { car: Car }) {
 
 export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn, onRegister }: PublicLandingProps) {
   const router = useRouter();
+  const [guestCar] = usePersistentStore(guestCarStore);
+  // The badges answer while the value is being typed, not only after a search.
+  const [typedPrice, setTypedPrice] = useState(0);
+  const mine = typedPrice ? { price: typedPrice } : guestCar;
   const { update, reset } = useSearchPrefs();
   const heroRef = useRef<HTMLElement>(null);
   const ctaRef = useRef<HTMLElement>(null);
@@ -218,47 +219,38 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
         <section ref={heroRef} className={styles.hero} aria-labelledby="landing-title">
           <div className={`app-container ${styles.heroInner}`}>
             <div className={styles.heroText}>
-              <h1 id="landing-title">Zameni svoj auto, <span>uz doplatu ili bez.</span></h1>
-              <p className={styles.heroSub}>Upiši svoj auto i odmah vidi koje automobile možeš da dobiješ u zamenu.</p>
+              <h1 id="landing-title">Zameni auto za auto</h1>
             </div>
-            <QuickFinder cars={cars} ready={listingsReady} />
+            <QuickFinder cars={cars} ready={listingsReady} onPrice={setTypedPrice} />
           </div>
         </section>
+
+        <nav className="app-container" aria-label="Pretraži po tipu vozila">
+          <div className={styles.bodies}>
+            {BODY_TILES.map(({ type, label, image }) => (
+              <button key={type} type="button" className={styles.bodyTile} onClick={() => openSearch({ bodyType: type })}>
+                <img src={image} alt="" width={560} height={250} />
+                {label}
+              </button>
+            ))}
+          </div>
+        </nav>
 
         <section id="popularne-zamene" className={`${styles.section} ${styles.afterHero}`} aria-labelledby="listings-title">
           <div className="app-container">
             <div className={styles.head}>
-              <h2 id="listings-title" className={styles.h2}>Najnoviji oglasi</h2>
+              <h2 id="listings-title" className={styles.h2}>Najnovije zamene</h2>
               <Link href="/search" className={styles.link}>Svi oglasi</Link>
             </div>
             {!listingsReady && showcase.length === 0 ? (
               <p className={styles.muted} role="status">Oglasi se učitavaju…</p>
             ) : showcase.length ? (
               <div className={styles.grid}>
-                {showcase.map(car => <LandingCard key={car.id} car={car} />)}
+                {showcase.map(car => <LandingCard key={car.id} car={car} mine={mine} />)}
               </div>
             ) : (
               <p className={styles.muted}>Još nema oglasa. Budi prvi i dodaj svoj auto.</p>
             )}
-          </div>
-        </section>
-
-        {/* For people who would rather browse than type: one glance, one tap. */}
-        <section className={`${styles.section} ${styles.noTop}`} aria-labelledby="bodies-title">
-          <div className="app-container">
-            <h2 id="bodies-title" className={styles.h3}>Pretraži po tipu vozila</h2>
-            <div className={styles.bodies}>
-              {BODY_TILES.map(({ type, label, image }) => (
-                <button key={type} type="button" className={styles.bodyTile} onClick={() => openSearch({ bodyType: type })}>
-                  <img src={image} alt="" width={560} height={250} loading="lazy" />
-                  {label}
-                </button>
-              ))}
-              <Link href="/search" className={`${styles.bodyTile} ${styles.bodyAll}`}>
-                <span className={styles.bodyAllIcon} aria-hidden="true"><LayoutGrid size={22} strokeWidth={2} /></span>
-                Svi oglasi
-              </Link>
-            </div>
           </div>
         </section>
 

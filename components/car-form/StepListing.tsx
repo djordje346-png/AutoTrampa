@@ -1,102 +1,130 @@
 'use client';
 
+import { ChevronDown } from 'lucide-react';
 import type { VehicleCondition } from '@/types';
+import { BodyTypePicker } from '@/components/BodyTypePicker';
 import { CitySelect } from '@/components/CitySelect';
 import { inputClass, selectClass, errorRing, labelClass, FieldError } from '@/components/car-form/form-ui';
 import type { StepProps } from '@/components/car-form/CarFormFields';
-import { mileageHint } from '@/lib/car-form';
 
-/** Korak 2: cena, kilometraža, grad, stanje i opis oglasa. */
-export function StepListing({ form, setForm, errors, update, priceHint }: StepProps) {
+/** Korak 2: karoserija, motor, grad, boja, stanje i opis. */
+export function StepListing({ form, errors, update, hasEngineDetails }: StepProps) {
   return (
     <>
-          {/* CENA I LOKACIJA */}
+          {/* KAROSERIJA */}
+          <section >
+
+            <div className="mb-2.5">
+              <h2 id="car-body-type-label" className="text-base font-semibold text-app-primary dark:text-app-primary">
+                Tip karoserije *
+              </h2>
+
+              <p className="mt-0.5 text-xs text-app-muted">
+                Izaberite tip karoserije vozila.
+              </p>
+            </div>
+
+            <BodyTypePicker
+              value={form.bodyType}
+              onChange={(type) => update('bodyType', type)}
+              error={errors.bodyType}
+            />
+            <FieldError id="car-body-type-error" message={errors.bodyType} />
+          </section>
+
+          {/* MOTOR */}
+          <section className="border-t border-surface pt-4 dark:border-surface lg:pt-3">
+            <details>
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-app-secondary marker:hidden dark:text-app-secondary">
+                <span>Dodatne specifikacije motora <span className="font-normal text-app-muted">(opciono{hasEngineDetails ? ' · podaci uneti' : ''})</span></span>
+                <ChevronDown size={16} className="shrink-0 text-app-muted" />
+              </summary>
+              <p className="mb-3 mt-1 text-xs text-app-muted">Unesi snagu i zapreminu ako ih znaš.</p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+
+              <div>
+                <label className={labelClass}>
+                  Motor
+                </label>
+
+                <input
+                  value={form.engine}
+                  onChange={(e) =>
+                    update('engine', e.target.value)
+                  }
+                  placeholder="M57D25"
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className={labelClass}>
+                  Zapremina
+                </label>
+
+                <input
+                  value={form.displacement}
+                  onChange={(e) =>
+                    update(
+                      'displacement',
+                      e.target.value,
+                    )
+                  }
+                  placeholder="2.5L"
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className={labelClass}>
+                  Snaga
+                </label>
+
+                <input
+                  value={form.power}
+                  onChange={(e) =>
+                    update('power', e.target.value)
+                  }
+                  placeholder="177 KS"
+                  className={inputClass}
+                />
+              </div>
+
+              <div>
+                <label className={labelClass}>
+                  Obrtni moment
+                </label>
+
+                <input
+                  value={form.torque}
+                  onChange={(e) =>
+                    update('torque', e.target.value)
+                  }
+                  placeholder="410 Nm"
+                  className={inputClass}
+                />
+              </div>
+
+            </div>
+            </details>
+          </section>
+
+          {/* LOKACIJA */}
           <section className="border-t border-surface pt-4 dark:border-surface lg:pt-3">
 
             <div className="mb-3 lg:mb-2">
               <h2 className="text-base font-semibold text-app-primary dark:text-app-primary">
-                Cena i lokacija
+                Lokacija i izgled
               </h2>
 
               <p className="mt-1 text-xs text-app-muted">
-                Informacije koje kupac prvo vidi.
+                Gde se auto nalazi i u kakvom je stanju.
               </p>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 desktop:grid-cols-3 lg:gap-3">
 
-              <div>
-                <label htmlFor="car-price" className={labelClass}>
-                  Cena vozila (EUR) *
-                </label>
 
-                <div className="relative">
-                  <input
-                    id="car-price"
-                    required
-                    value={form.price}
-                    onChange={(e) =>
-                      update(
-                        'price',
-                        e.target.value.replace(/\D/g, ''),
-                      )
-                    }
-                    placeholder="6500"
-                    inputMode="numeric"
-                    aria-invalid={Boolean(errors.price)}
-                    className={`${inputClass} pr-14 ${errors.price ? errorRing : ''}`}
-                  />
-
-                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-app-muted">
-                    EUR
-                  </span>
-                </div>
-                <FieldError message={errors.price} />
-                {!errors.price && priceHint && (
-                  <p className="mt-1.5 text-xs font-medium leading-relaxed text-tone-warn" aria-live="polite">{priceHint.message}</p>
-                )}
-                <p className="mt-1 text-[10px] leading-relaxed text-app-muted">Okvirna vrednost oglasa za poređenje i obračun doplate.</p>
-              </div>
-
-              <div>
-                <label htmlFor="car-mileage" className={labelClass}>
-                  Kilometraža {form.mileageUnknown ? '(nepoznata)' : '*'}
-                </label>
-
-                <div className="relative">
-                  <input
-                    id="car-mileage"
-                    required={!form.mileageUnknown}
-                    value={form.mileage}
-                    disabled={form.mileageUnknown}
-                    onChange={(e) =>
-                      update(
-                        'mileage',
-                        e.target.value.replace(/\D/g, ''),
-                      )
-                    }
-                    placeholder={form.mileageUnknown ? 'Nije navedena' : 'npr. 198000'}
-                    inputMode="numeric"
-                    aria-invalid={Boolean(errors.mileage)}
-                    className={`${inputClass} pr-14 disabled:cursor-not-allowed disabled:opacity-60 ${errors.mileage ? errorRing : ''}`}
-                  />
-
-                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-app-muted">
-                    KM
-                  </span>
-                </div>
-                <label className="mt-2 inline-flex cursor-pointer items-center gap-2 text-[11px] text-app-muted">
-                  <input
-                    type="checkbox"
-                    checked={form.mileageUnknown}
-                    onChange={(event) => setForm({ ...form, mileageUnknown: event.target.checked, mileage: event.target.checked ? '' : form.mileage })}
-                    className="h-4 w-4 rounded border-surface accent-brand-500"
-                  />
-                  Ne znam tačnu kilometražu
-                </label>
-                <FieldError message={errors.mileage} />
-                {!errors.mileage && mileageHint(form) && <p className="mt-1 text-xs text-tone-warn" role="status">{mileageHint(form)}</p>}
-              </div>
 
               <div>
                 <label htmlFor="car-color" className={labelClass}>

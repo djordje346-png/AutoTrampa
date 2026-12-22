@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Check, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import type { CarForm as CarFormType, MyGarageCar } from '@/types';
 import { getCarImages } from '@/types';
 import { CarFormFields } from '@/components/car-form/CarFormFields';
@@ -97,9 +97,7 @@ export default function CarFormComponent({
   function handleSave() {
     const errors = validateCarForm(form);
     if (Object.keys(errors).length > 0) {
-      const targetStep: FormStep = errors.brand || errors.model || errors.year || errors.bodyType || errors.fuelType || errors.transmission
-        ? 1
-        : 2;
+      const targetStep: FormStep = errors.bodyType || errors.city ? 2 : 1;
       setStep(targetStep);
       setValidatedStep(targetStep);
       setFocusRequest((current) => current + 1);
@@ -147,46 +145,14 @@ export default function CarFormComponent({
       }}
     >
       <div className="flex h-full w-full flex-col overflow-hidden bg-app dark:bg-app sm:h-[94dvh] sm:max-h-[800px] sm:max-w-[960px] sm:rounded-2xl sm:border sm:border-surface sm:shadow-2xl dark:sm:border-surface">
-        <header className="safe-top shrink-0 border-b border-surface bg-app dark:border-surface dark:bg-app">
-          <div className="mx-auto w-full max-w-[880px] px-4 pb-3 pt-3 sm:px-6 sm:pt-4">
-            <div className="flex items-center justify-between gap-4">
-              <div className="min-w-0">
-                <h1 id="car-form-title" className="truncate text-base font-bold text-app-primary dark:text-app-primary sm:text-lg">
-                  {editingCar ? 'Izmeni automobil' : 'Dodaj svoj auto'}
-                </h1>
-                <p className="mt-0.5 text-xs text-app-muted">Korak {step} od 3</p>
-              </div>
-              <button
-                type="button"
-                onClick={onCancel}
-                aria-label="Zatvori"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-surface bg-elevated text-app-secondary transition-all hover:border-brand-500/40 hover:bg-hover-surface hover:text-app-primary dark:border-surface"
-              >
-                <X size={18} aria-hidden="true" />
-              </button>
-            </div>
-
-            <ol aria-label="Napredak forme" className="mt-3 grid grid-cols-3 gap-2">
-              {([
-                [1, 'Vozilo'],
-                [2, 'Oglas'],
-                [3, 'Fotografije'],
-              ] as const).map(([stepNumber, label]) => {
-                const active = step === stepNumber;
-                const complete = step > stepNumber;
-                return (
-                  <li key={stepNumber} aria-current={active ? 'step' : undefined} className="min-w-0">
-                    <div className={`h-1 rounded-full ${active || complete ? 'bg-brand-500' : 'bg-hover-surface dark:bg-elevated'}`} />
-                    <div className={`mt-1.5 flex items-center gap-1.5 truncate text-[11px] font-semibold sm:text-xs ${active ? 'text-app-primary dark:text-app-primary' : 'text-app-muted'}`}>
-                      <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] ${active || complete ? 'bg-brand-500 text-on-accent' : 'bg-hover-surface text-app-muted dark:bg-elevated'}`}>
-                        {complete ? <Check size={12} strokeWidth={3} /> : stepNumber}
-                      </span>
-                      <span className="truncate">{label}</span>
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
+        <header className="safe-top shrink-0 bg-brand-dark">
+          <div className="mx-auto grid min-h-[56px] w-full max-w-[880px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 px-4 sm:px-6">
+            <button type="button" onClick={onCancel} className="min-h-[44px] justify-self-start text-[15px] font-medium text-brand-dark-primary">Odustani</button>
+            <h1 id="car-form-title" className="truncate text-base font-bold text-brand-dark-primary">{editingCar ? 'Izmeni automobil' : 'Dodaj svoj auto'}</h1>
+            <p className="justify-self-end text-sm tabular-nums text-brand-dark-secondary">{step} od 3</p>
+          </div>
+          <div role="progressbar" aria-label="Napredak forme" aria-valuemin={1} aria-valuemax={3} aria-valuenow={step} className="h-1.5 w-full bg-hover-surface">
+            <div className="h-full bg-brand-500 transition-[width] duration-200 motion-reduce:transition-none" style={{ width: `${(step / 3) * 100}%` }} />
           </div>
         </header>
 
@@ -196,16 +162,12 @@ export default function CarFormComponent({
               <h2 className="text-lg font-bold tracking-tight text-app-primary dark:text-app-primary sm:text-xl">
                 {step === 1 ? 'Podaci o vozilu' : step === 2 ? 'Detalji oglasa' : 'Fotografije i oprema'}
               </h2>
-              <p className="mt-1 text-sm text-app-muted">
-                {step === 1
-                  ? 'Izaberite vozilo i unesite njegove osnovne karakteristike.'
-                  : step === 2
-                    ? 'Dodajte cenu, lokaciju i informacije za vaš oglas.'
-                    : 'Dodajte fotografije i označite opremu koju vozilo poseduje.'}
-              </p>
+              {step > 1 && <p className="mt-1 text-sm text-app-muted">
+                {step === 2 ? 'Karoserija, grad i kratak opis.' : 'Dodaj fotografije i označi opremu.'}
+              </p>}
             </div>
 
-            <div className="rounded-2xl border border-surface bg-card-surface p-3.5 dark:border-surface dark:bg-card-surface sm:p-4">
+            <div className="rounded-xl bg-card-surface p-3.5 sm:p-4">
               <CarFormFields
                 key={editingCar?.id ?? 'new-car-form'}
                 form={form}
@@ -225,39 +187,14 @@ export default function CarFormComponent({
 
         <footer className="safe-bottom shrink-0 border-t border-surface bg-app dark:border-surface dark:bg-app">
           <div className="mx-auto flex w-full max-w-[880px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
-            {step === 1 ? (
-              <>
-                <button
-                  type="button"
-                  onClick={onCancel}
-                  className="h-11 flex-1 rounded-xl border border-surface bg-elevated px-4 text-sm font-semibold text-app-secondary transition-all hover:border-brand-500/40 hover:bg-hover-surface hover:text-app-primary active:scale-[0.98] dark:border-surface sm:flex-none sm:min-w-36"
-                >
-                  Otkaži
-                </button>
-                <button type="button" onClick={continueStep} className="btn-primary flex h-11 flex-1 items-center justify-center gap-2 text-sm sm:flex-none sm:min-w-40">
-                  Nastavi <ChevronRight size={16} aria-hidden="true" />
-                </button>
-              </>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  onClick={previousStep}
-                  className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-surface bg-elevated px-4 text-sm font-semibold text-app-secondary transition-all hover:border-brand-500/40 hover:bg-hover-surface hover:text-app-primary active:scale-[0.98] dark:border-surface sm:flex-none sm:min-w-36"
-                >
-                  <ChevronLeft size={16} aria-hidden="true" /> Nazad
-                </button>
-                {step === 2 ? (
-                  <button type="button" onClick={continueStep} className="btn-primary flex h-11 flex-1 items-center justify-center gap-2 text-sm sm:flex-none sm:min-w-40">
-                    Nastavi <ChevronRight size={16} aria-hidden="true" />
-                  </button>
-                ) : (
-                  <button type="button" onClick={handleSave} className="btn-primary flex h-11 flex-1 items-center justify-center gap-2 text-sm sm:flex-none sm:min-w-44">
-                    {editingCar ? 'Sačuvaj izmene' : 'Objavi oglas'}
-                  </button>
-                )}
-              </>
+            {step > 1 && (
+              <button type="button" onClick={previousStep} className="flex h-12 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-surface bg-card-surface px-4 text-sm font-semibold text-app-secondary">
+                <ChevronLeft size={16} aria-hidden="true" /> Nazad
+              </button>
             )}
+            <button type="button" onClick={step < 3 ? continueStep : handleSave} className="flex h-12 flex-1 items-center justify-center gap-2 rounded-lg bg-brand-dark text-base font-bold text-brand-dark-primary active:scale-[0.98] dark:border dark:border-brand-dark sm:flex-none sm:min-w-56">
+              {step === 1 ? 'Dalje: detalji' : step === 2 ? 'Dalje: fotografije' : editingCar ? 'Sačuvaj izmene' : 'Objavi oglas'}
+            </button>
           </div>
         </footer>
       </div>
