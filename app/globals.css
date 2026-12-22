@@ -4,6 +4,7 @@
 
 @layer base {
   :root {
+    --font-display: var(--font-body);
     /* Navy / Orange palette: light remains the default application theme. */
     --background: 220 42.86% 97.25%;
     --foreground: 219.13 41.82% 10.78%;
@@ -561,7 +562,7 @@
       padding-right: 2rem;
     }
   }
-  /* Top-level page titles: the landing's heading voice, Barlow Condensed 800. */
+  /* Top-level page titles: the landing's heading voice, weight 800. */
   .app-page-title {
     font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
     font-size: 30px;

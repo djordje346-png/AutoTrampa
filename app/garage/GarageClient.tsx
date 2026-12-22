@@ -216,7 +216,7 @@ export default function GarageClient() {
           const images = getCarImages(car);
 
           return (
-            <article key={car.id} className="listing-card group/card flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-surface bg-card-surface text-app-primary [font-family:var(--font-card)]">
+            <article key={car.id} className="listing-card group/card flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-surface bg-card-surface text-app-primary">
               <Link
                 href={`/car/${car.id}`}
                 aria-label={`Otvori oglas: ${brandLabel(car.brand)} ${modelLabel(car.model)}`}
@@ -249,7 +249,7 @@ export default function GarageClient() {
 
               <div className="relative flex min-w-0 flex-1 flex-col p-3">
                 <div className="flex min-w-0 flex-col gap-1.5">
-                  <h2 className="truncate text-[17px] font-bold leading-snug ![font-family:var(--font-card)] !tracking-normal">
+                  <h2 className="truncate text-[17px] font-bold leading-snug">
                     <Link href={`/car/${car.id}`} className="rounded-sm hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
                       {brandLabel(car.brand)} {modelLabel(car.model)}
                     </Link>

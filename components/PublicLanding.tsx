@@ -124,7 +124,7 @@ function QuickFinder({ cars, ready, onPrice }: { cars: Car[]; ready: boolean; on
         <label className={styles.field}>
           <span>Model</span>
           <select ref={modelRef} value={model} aria-invalid={error?.field === 'model'} aria-describedby={error?.field === 'model' ? 'finder-error' : undefined} onChange={e => { setModel(e.target.value); setError(null); }} disabled={!brand}>
-            <option value="">{brand ? 'Izaberi model' : 'Prvo marka'}</option>
+            <option value="">{brand ? 'Izaberi' : 'Prvo marka'}</option>
             {models.map(m => <option key={m} value={m}>{modelLabel(m)}</option>)}
           </select>
         </label>

@@ -266,7 +266,7 @@ export default function SwapFinderClient() {
             <div className="flex items-center justify-between gap-3 rounded-2xl border border-surface bg-card-surface px-4 py-3">
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-app-muted">Tvoj auto</p>
-                <p className="truncate text-[15px] font-bold text-app-primary">
+                <p className="text-[15px] font-bold text-app-primary">
                   {brandLabel(myCar.brand)} {modelLabel(myCar.model)}{myCar.year ? `, ${myCar.year}` : ''} · {formatEuro(myCar.price)}
                 </p>
               </div>

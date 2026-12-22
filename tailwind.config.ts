@@ -17,7 +17,7 @@ const config: Config = {
         'gradient-conic':
           'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
       },
-      // Barlow Condensed is already narrow: tight tracking only nudges it.
+      // Headlines only need a nudge of tight tracking.
       letterSpacing: {
         tighter: '-0.015em',
         tight: '-0.01em',

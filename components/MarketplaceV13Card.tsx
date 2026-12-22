@@ -50,7 +50,7 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
   ].filter(Boolean).join(' · ');
 
   return (
-    <article className="listing-card group/card relative isolate flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-surface bg-card-surface text-app-primary [font-family:var(--font-card)]">
+    <article className="listing-card group/card relative isolate flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-surface bg-card-surface text-app-primary">
       <Link href={`/car/${car.id}`} aria-label={`Pogledaj oglas: ${title}`} className="absolute inset-0 z-10 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-brand-500" />
 
       <div className="relative aspect-[2/1] sm:aspect-[16/10] w-full shrink-0 overflow-hidden bg-elevated">
@@ -75,7 +75,7 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
       </div>
 
       <div className="relative flex min-w-0 flex-1 flex-col gap-1.5 p-3">
-        <h2 title={title} className="truncate text-[17px] font-bold leading-snug ![font-family:var(--font-card)] !tracking-normal">{brandLabel(car.brand)} {modelLabel(car.model)}</h2>
+        <h2 title={title} className="truncate text-[17px] font-bold leading-snug">{brandLabel(car.brand)} {modelLabel(car.model)}</h2>
         <p className="text-[13px] leading-snug text-app-secondary tabular-nums">{facts || 'Srbija'}</p>
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
           <strong className="whitespace-nowrap text-[22px] font-extrabold leading-tight tabular-nums">{formatEuro(car.price)}</strong>
