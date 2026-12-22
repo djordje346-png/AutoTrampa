@@ -38,9 +38,9 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
     }
     const identifier = email.trim();
     if (!identifier) {
-      next.email = 'Unesi email adresu.';
+      next.email = 'Unesi e-mail adresu.';
     } else if (!EMAIL_RE.test(identifier)) {
-      next.email = 'Unesi ispravnu email adresu.';
+      next.email = 'Unesi ispravnu e-mail adresu.';
     }
 
     if (tab === 'register' && password.length < MIN_NEW_PASSWORD_LENGTH) {
@@ -75,7 +75,7 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
       return;
     }
     if (result.needsEmailConfirmation) {
-      setNotice('Poslali smo ti link za potvrdu email adrese. Potvrdi adresu, pa se prijavi.');
+      setNotice('Poslali smo ti link za potvrdu e-mail adrese. Potvrdi adresu, pa se prijavi.');
       setPassword('');
     }
   }
@@ -83,14 +83,14 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
   async function handlePasswordReset() {
     const address = email.trim();
     if (!EMAIL_RE.test(address)) {
-      setErrors({ email: 'Prvo unesi ispravnu email adresu.' });
+      setErrors({ email: 'Prvo unesi ispravnu e-mail adresu.' });
       return;
     }
     setSubmitting(true);
     const result = await resetPassword(address);
     setSubmitting(false);
     if (!result.ok) setErrors({ email: result.message });
-    else setNotice('Ako nalog postoji, link za promenu lozinke stiže na email.');
+    else setNotice('Ako nalog postoji, link za promenu lozinke stiže na e-mail.');
   }
 
   const inputBase =
@@ -182,7 +182,7 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
 
           <div>
             <label htmlFor="auth-email" className="mb-1.5 block text-xs font-semibold text-app-secondary dark:text-app-secondary">
-              Email adresa
+              E-mail adresa
             </label>
             <div className="relative">
               <Mail size={17} aria-hidden="true" className="absolute left-3.5 top-1/2 -translate-y-1/2 text-app-muted dark:text-app-secondary" />
@@ -244,7 +244,7 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
                 disabled={submitting}
                 className="min-h-[40px] rounded-md px-2 text-sm font-medium text-brand-text transition-colors hover:underline disabled:cursor-not-allowed disabled:opacity-60"
               >
-                Zaboravio/la si lozinku?
+                Zaboravljena lozinka?
               </button>
             </div>
           )}
@@ -286,7 +286,7 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
         <p className="mx-auto mt-3 max-w-sm text-center text-[11px] leading-relaxed text-app-muted dark:text-app-secondary">
           Registracijom prihvataš{' '}
           <Link href={LEGAL.termsPath} target="_blank" rel="noopener noreferrer" className="rounded underline underline-offset-2 hover:text-app-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500">Uslove korišćenja<span className="sr-only"> (otvara se u novoj kartici)</span></Link>
-          {' '}i potvrđuješ da si pročitao/la{' '}
+          {' '}i potvrđuješ da poznaješ{' '}
           <Link href={LEGAL.privacyPath} target="_blank" rel="noopener noreferrer" className="rounded underline underline-offset-2 hover:text-app-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500">Politiku privatnosti<span className="sr-only"> (otvara se u novoj kartici)</span></Link>.
         </p>
       </div>

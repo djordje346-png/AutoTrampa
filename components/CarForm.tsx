@@ -198,10 +198,10 @@ export default function CarFormComponent({
               </h2>
               <p className="mt-1 text-sm text-app-muted">
                 {step === 1
-                  ? 'Izaberite vozilo i unesite njegove osnovne karakteristike.'
+                  ? 'Izaberi vozilo i unesi osnovne podatke.'
                   : step === 2
-                    ? 'Dodajte cenu, lokaciju i informacije za vaš oglas.'
-                    : 'Dodajte fotografije i označite opremu koju vozilo poseduje.'}
+                    ? 'Dodaj cenu, grad i opis oglasa.'
+                    : 'Dodaj fotografije i označi opremu vozila.'}
               </p>
             </div>
 

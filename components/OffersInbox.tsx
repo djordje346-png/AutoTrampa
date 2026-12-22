@@ -188,7 +188,7 @@ export function OffersInbox({
               <h2 className="font-semibold text-app-primary">
                 {direction === "received"
                   ? "Još nema primljenih ponuda"
-                  : "Još nisi poslao ponudu"}
+                  : "Još nema poslatih ponuda"}
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-app-muted">
                 {direction === "received"
@@ -324,7 +324,7 @@ export function OffersInbox({
             )}
             {active.status === "accepted" && (
               <p className="mt-6 rounded-xl border border-surface bg-elevated px-4 py-3 text-sm leading-relaxed text-app-secondary">
-                {received ? "Prihvatio si ovu ponudu." : "Vlasnik je prihvatio tvoju ponudu."}{" "}
+                {received ? "Ponuda je prihvaćena." : "Vlasnik je prihvatio tvoju ponudu."}{" "}
                 Dogovorite pregled vozila i doplatu u porukama. Kad zamena bude gotova, označite automobile kao zamenjene u garaži.
               </p>
             )}

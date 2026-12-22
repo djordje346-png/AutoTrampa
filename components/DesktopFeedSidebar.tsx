@@ -91,7 +91,7 @@ export function DesktopFeedSidebar({
     const result = await update({ radius: value });
     if (!result.ok) {
       setRadiusDraft(preferences.radius);
-      toast.error(result.message || 'Radius pretrage nije sačuvan. Pokušaj ponovo.');
+      toast.error(result.message || 'Radijus pretrage nije sačuvan. Pokušaj ponovo.');
     }
   }
 
@@ -209,7 +209,7 @@ export function DesktopFeedSidebar({
       )}
 
       <section className="rounded-xl border border-brand-500/35 bg-card-surface p-3 shadow-[0_4px_16px_rgba(245,138,56,0.09)] dark:bg-card-surface" aria-labelledby="desktop-preferences-title">
-        <p id="desktop-preferences-title" className="flex items-center gap-2 border-l-[3px] border-brand-500 pl-2 text-sm font-bold text-app-primary dark:text-app-primary">Tvoje preference</p>
+        <p id="desktop-preferences-title" className="flex items-center gap-2 border-l-[3px] border-brand-500 pl-2 text-sm font-bold text-app-primary dark:text-app-primary">Tvoji uslovi</p>
         <div className="mt-3 rounded-lg bg-brand-500/5 p-2.5"><FavoriteModelsEditor compact /></div>
         <div className="mt-3 flex items-start justify-between gap-2">
           <div className="min-w-0">
@@ -254,7 +254,7 @@ export function DesktopFeedSidebar({
 
         <div className="mt-3 border-t border-surface pt-3 dark:border-surface">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-semibold text-app-primary dark:text-app-primary">Radius pretrage</p>
+            <p className="text-xs font-semibold text-app-primary dark:text-app-primary">Radijus pretrage</p>
             <span className="rounded-full bg-brand-500/10 px-2 py-0.5 text-xs font-bold text-brand-text">
               {preferencesReady ? `${radiusDraft >= 550 ? "500+" : radiusDraft} km` : 'Učitavanje…'}
             </span>
@@ -274,7 +274,7 @@ export function DesktopFeedSidebar({
                 void saveRadiusDraft(Number(event.currentTarget.value));
               }
             }}
-            aria-label="Radius pretrage u kilometrima"
+            aria-label="Radijus pretrage u kilometrima"
             className="mt-3 h-2 w-full cursor-pointer appearance-none rounded-full bg-elevated accent-brand-500 disabled:cursor-not-allowed disabled:opacity-60"
           />
           <p className="mt-2 text-[10px] text-app-muted">

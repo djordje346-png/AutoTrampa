@@ -69,7 +69,7 @@ function SwipePhone() {
             <div className={styles.phonePhoto}>
               <img src="/images/demo/mazda-6.webp" alt="" loading="lazy" />
               <span className={styles.phoneBadge}><ArrowDownLeft size={9} strokeWidth={3} />Doplata tebi 800 €</span>
-              <span className={styles.phoneLike}>LIKE</span>
+              <span className={styles.phoneLike}>SVIĐA MI SE</span>
             </div>
             <div className={styles.phoneBody}>
               <b>Mazda 6</b>

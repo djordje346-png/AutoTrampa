@@ -197,10 +197,10 @@ export function useUser() {
           details: error.details,
           hint: error.hint,
         });
-        return { ok: false as const, message: error.message || 'Supabase nije prihvatio izmene.' };
+        return { ok: false as const, message: error.message || 'Izmene nisu sačuvane. Pokušaj ponovo.' };
       }
       if (!data || data.id !== current.id || data.phone !== next.phone) {
-        return { ok: false as const, message: 'Baza nije potvrdila sačuvan broj telefona.' };
+        return { ok: false as const, message: 'Broj telefona nije sačuvan. Pokušaj ponovo.' };
       }
       const latest = userStore.get();
       if (latest.id === current.id) {
@@ -256,7 +256,7 @@ export function useUser() {
             details: error.details,
             hint: error.hint,
           });
-          return { ok: false, message: error.message || 'Supabase nije prihvatio izmene.' };
+          return { ok: false, message: error.message || 'Izmene nisu sačuvane. Pokušaj ponovo.' };
         }
 
         const matches = data && data.id === userId &&
@@ -264,7 +264,7 @@ export function useUser() {
           (!('searchRadius' in patch) || Number(data.search_radius_km) === next.searchRadius) &&
           (!('noTopUp' in patch) || Boolean(data.no_top_up) === next.noTopUp) &&
           (!('phoneAfterMatch' in patch) || data.phone_after_match === next.phoneAfterMatch);
-        if (!matches) return { ok: false, message: 'Baza nije potvrdila sačuvane preference.' };
+        if (!matches) return { ok: false, message: 'Podešavanja nisu sačuvana. Pokušaj ponovo.' };
 
         const latest = userStore.get();
         if (latest.id !== userId) {
@@ -301,7 +301,7 @@ export function useUser() {
         .select('id,email_notifications')
         .single();
       if (error || !data || data.email_notifications !== enabled) {
-        return { ok: false as const, message: error?.message || 'Baza nije potvrdila izmenu.' };
+        return { ok: false as const, message: error?.message || 'Izmena nije sačuvana.' };
       }
       const latest = userStore.get();
       if (latest.id === current.id) userStore.set({ ...latest, emailNotifications: enabled });

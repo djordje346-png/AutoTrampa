@@ -55,7 +55,7 @@ export default function GarageClient() {
 
   function openAddForm() {
     if (!canAddCar) {
-      toast.error(`Dostignut limit od ${limit} vozila u garaži.`, {
+      toast.error(`Dostignut je limit od ${limit} vozila u garaži.`, {
         description: 'Obriši neko vozilo da bi dodao novo.',
       });
       return;
@@ -180,7 +180,7 @@ export default function GarageClient() {
             <div className="flex items-start gap-2.5">
               <TriangleAlert size={16} className="mt-0.5 shrink-0 text-tone-warn" />
               <div>
-                <p className="text-sm font-bold text-app-primary dark:text-app-primary">Kupci ne mogu da te pozovu</p>
+                <p className="text-sm font-bold text-app-primary dark:text-app-primary">Drugi vlasnici ne mogu da te pozovu</p>
                 <p className="mt-0.5 text-xs leading-relaxed text-app-secondary dark:text-app-secondary">
                   Broj telefona nije unet, pa na tvojim oglasima stoji onemogućeno dugme „Pozovi“.
                   Dodaj broj u profilu da te dobiju jednim klikom.

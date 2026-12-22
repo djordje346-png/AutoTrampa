@@ -22,7 +22,7 @@ export function DesktopRadiusControl({ selectedCar }: DesktopRadiusControlProps)
     const result = await update({ radius: value });
     if (!result.ok) {
       setDraft(preferences.radius);
-      toast.error(result.message || 'Radius pretrage nije sačuvan. Pokušaj ponovo.');
+      toast.error(result.message || 'Radijus pretrage nije sačuvan. Pokušaj ponovo.');
     }
   }
 
@@ -34,7 +34,7 @@ export function DesktopRadiusControl({ selectedCar }: DesktopRadiusControlProps)
   return (
     <div className="flex h-9 min-w-0 flex-shrink-0 items-center gap-1.5" title={city ? `Centar pretrage: ${city.name}` : 'Dodaj grad svom autu u garaži'}>
       <MapPin size={14} className="flex-shrink-0 text-app-secondary" aria-hidden="true" />
-      <label htmlFor="desktop-search-radius" className="whitespace-nowrap text-[11px] font-semibold text-app-secondary dark:text-app-secondary">Radius</label>
+      <label htmlFor="desktop-search-radius" className="whitespace-nowrap text-[11px] font-semibold text-app-secondary dark:text-app-secondary">Radijus</label>
       <input
         id="desktop-search-radius"
         type="range"
@@ -49,7 +49,7 @@ export function DesktopRadiusControl({ selectedCar }: DesktopRadiusControlProps)
         onKeyUp={(event) => {
           if (['ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'].includes(event.key)) void saveRadius(Number(event.currentTarget.value));
         }}
-        aria-label={`Radius pretrage: ${radiusLabel}`}
+        aria-label={`Radijus pretrage: ${radiusLabel}`}
         className="h-2 w-20 cursor-pointer appearance-none rounded-full bg-elevated accent-brand-500 disabled:cursor-not-allowed disabled:opacity-60 sm:w-24"
       />
       <span className="min-w-[3.25rem] whitespace-nowrap text-right text-[11px] font-bold text-brand-text">{radiusLabel}</span>

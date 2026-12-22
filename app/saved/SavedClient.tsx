@@ -67,7 +67,7 @@ export default function SavedClient() {
     clear();
     setConfirmClear(false);
     toast('Lista je ispražnjena', {
-      description: `${restore.length} oglasa uklonjeno`,
+      description: `Uklonjeno oglasa: ${restore.length}`,
       action: { label: 'Vrati', onClick: () => restore.forEach(save) },
     });
   }

@@ -34,7 +34,7 @@ export function ProfileEditSheet({ open, onClose }: ProfileEditSheetProps) {
     const next: Partial<Record<Field, string>> = {};
     if (draft.name.trim().length < 3) next.name = 'Unesi ime i prezime.';
     if (draft.email.trim() && !EMAIL_RE.test(draft.email.trim())) {
-      next.email = 'Email nije ispravan.';
+      next.email = 'E-mail nije ispravan.';
     }
     if (draft.phone.trim() && !isValidPhoneNumber(draft.phone)) {
       next.phone = 'Unesi ispravan broj telefona.';
@@ -92,7 +92,7 @@ export function ProfileEditSheet({ open, onClose }: ProfileEditSheetProps) {
 
   const fields: { key: Field; label: string; placeholder: string; type?: string }[] = [
     { key: 'name', label: 'Ime i prezime', placeholder: 'Nikola Vukovic' },
-    { key: 'email', label: 'Email', placeholder: 'nikola@example.com', type: 'email' },
+    { key: 'email', label: 'E-mail', placeholder: 'nikola@example.com', type: 'email' },
     { key: 'phone', label: 'Telefon', placeholder: '+381 64 123 4567', type: 'tel' },
     { key: 'city', label: 'Grad', placeholder: 'Kosovska Mitrovica' },
   ];

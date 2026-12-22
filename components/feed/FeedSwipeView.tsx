@@ -217,7 +217,7 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                     <CheckCircle size={40} className="text-tone-positive" />
                   </div>
                   <h2 className="text-xl font-bold text-app-primary dark:text-app-primary mb-2">{noSwipeResults ? 'Nema oglasa za ove filtere' : 'Sve pregledano!'}</h2>
-                  <p className="text-sm text-app-secondary dark:text-app-secondary mb-1">{noSwipeResults ? 'Promeni filtere da vidiš više vozila.' : swipeEligibleCars.length === 0 ? 'Trenutno nema dostupnih oglasa za svajp.' : 'Pregledao si sve dostupne oglase za svajp.'}</p>
+                  <p className="text-sm text-app-secondary dark:text-app-secondary mb-1">{noSwipeResults ? 'Promeni filtere da vidiš više vozila.' : swipeEligibleCars.length === 0 ? 'Trenutno nema dostupnih oglasa za svajp.' : 'Nema više novih oglasa za svajp.'}</p>
                   <p className="text-xs text-app-muted mb-6">Sačuvano: {saved.length} oglasa</p>
                   <div className="flex gap-3">
                     {noSwipeResults ? <button onClick={resetFilters} className="rounded-xl bg-elevated px-4 py-2.5 text-sm font-semibold text-app-primary hover:bg-hover-surface">Resetuj filtere</button> : <button onClick={async () => {
@@ -256,12 +256,12 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                       setIsAnimating(false);
                       toast.success(storedPassIds.size > 0 && preferredIds.length > 0
                         ? `Vraćeno ${replayIds.length} preskočenih oglasa.`
-                        : `Ponovo prikazano ${replayIds.length} dostupnih oglasa. Postojeći lajkovi su sačuvani.`);
+                        : `Ponovo prikazano ${replayIds.length} dostupnih oglasa. Tvoje oznake „Sviđa mi se“ su sačuvane.`);
                     }} className="flex items-center gap-2 bg-elevated hover:bg-hover-surface text-app-primary dark:text-app-primary font-semibold px-4 py-2.5 rounded-xl text-sm transition-all">
                       <RotateCcw size={15} /> Ponovi preskočene
                     </button>}
                     <button onClick={exitSwipeMode} className="btn-primary text-sm">
-                      Nazad na feed
+                      Nazad na oglase
                     </button>
                   </div>
                 </div>
@@ -282,7 +282,7 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                     <div className="w-16 h-16 rounded-full bg-tone-positive-surface border-2 border-tone-positive flex items-center justify-center animate-pulse">
                       <Heart size={32} className="text-tone-positive" fill="currentColor" />
                     </div>
-                    <p className="text-xs font-bold text-tone-positive uppercase tracking-wider">Like →</p>
+                    <p className="text-xs font-bold text-tone-positive uppercase tracking-wider">Sviđa mi se →</p>
                   </div>
                 </div>
               </div>
