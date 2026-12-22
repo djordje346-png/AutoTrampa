@@ -383,7 +383,11 @@
 .finderBtn { grid-column: 1 / -1; min-height: 52px; margin-top: 6px; gap: 8px; font-size: 17px; }
 .finderBtn:hover svg { transform: none; }
 .finderBtn:disabled { cursor: progress; opacity: .85; }
-.finderClear { grid-column: 2; justify-self: end; display: inline-flex; align-items: center; gap: 5px; min-height: 36px; margin: -10px 0 -8px; padding: 0 2px; border: 0; background: none; font: 700 13px var(--font-body), sans-serif; color: var(--ink2); cursor: pointer; }
+/* Sits in the gap under the value field, so it adds almost no height. The ::after widens the tap area. */
+.priceCell { position: relative; min-width: 0; }
+.finderClear { position: absolute; top: calc(100% + 3px); right: 0; display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 2px; border: 0; background: none; font: 700 13px var(--font-body), sans-serif; color: var(--ink2); white-space: nowrap; cursor: pointer; }
+.finderClear::after { content: ""; position: absolute; inset: -6px -8px; }
+.finderBtn.withClear { margin-top: 18px; }
 .finderClear:hover { color: var(--ink); }
 .spin { animation: finderSpin .8s linear infinite; }
 @keyframes finderSpin { to { transform: rotate(360deg); } }
@@ -443,7 +447,8 @@
   .finder { padding: 20px; }
   .finderGrid { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; align-items: end; gap: 12px; }
   .finderBtn { grid-column: 5; grid-row: 1; min-height: 48px; margin-top: 0; padding-inline: 28px; }
-  .finderClear { grid-column: 4; grid-row: 2; margin: -8px 0 -10px; }
+  .finderBtn.withClear { margin-top: 0; }
+  .finderClear { top: calc(100% + 7px); }
 }
 
 /* Navy ends about halfway down the search form, the rest of it sits on the page. */
