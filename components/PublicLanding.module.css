@@ -354,7 +354,7 @@
 .landing .heroSub { max-width: 40ch; margin-top: 12px; font-size: 16.5px; line-height: 1.5; }
 .landing .hero .perks { margin-top: 0; justify-content: center; }
 
-.finder { padding: 16px; border-radius: 8px; background: #fff; color: var(--ink); box-shadow: 0 2px 4px rgb(0 0 0 / .12), 0 24px 48px -20px rgb(0 0 0 / .6); }
+.finder { padding: 16px; border-radius: 8px; background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgb(11 22 40 / .08), 0 12px 28px -18px rgb(11 22 40 / .28); }
 .landing .finderTitle { margin-bottom: 12px; font: 800 20px/1.1 var(--font-display), sans-serif; color: var(--ink); }
 .finderGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
 .field { display: grid; gap: 6px; min-width: 0; }
