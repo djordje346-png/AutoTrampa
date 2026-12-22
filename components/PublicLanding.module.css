@@ -431,3 +431,38 @@
 .finderLive span { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
 .finderLive span::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dot); }
 .finderLive b { font-weight: 700; color: var(--ink); }
+
+/* ---------- "Pijaca": orange band, navy action, flat listing cards ---------- */
+.landing .hero { background: var(--orange); color: var(--navy); }
+.landing .hero h1 { color: var(--navy); font-family: var(--font-body), sans-serif; font-weight: 700; font-size: clamp(30px, 8vw, 56px); line-height: 1.05; }
+.landing .heroSub { color: #3b1f08; font-weight: 500; }
+.landing .heroInner { gap: 14px; padding-block: 18px 18px; }
+.landing .heroSub { margin-top: 6px; }
+.hero { --ring: 217.24 56.86% 10%; }
+.finder { border-radius: 14px; box-shadow: 0 10px 24px -16px rgb(11 22 40 / .45); }
+.field select, .field input { background-color: #fff; border-color: hsl(215 25% 82%); border-radius: 8px; }
+.finderBtn { border-radius: 8px; }
+@media (min-width: 1024px) {
+  .landing .heroInner { padding-block: 48px; }
+  .landing .hero h1 { font-size: clamp(48px, 4.6vw, 62px); }
+}
+.chips { display: flex; gap: 8px; padding-top: 14px; overflow-x: auto; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip { flex: 1 0 auto; min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); font: 600 15px var(--font-body), sans-serif; cursor: pointer; }
+.chip:hover { box-shadow: inset 0 0 0 2px var(--navy); }
+@media (min-width: 900px) { .chip { flex-basis: 0; } }
+.landing .afterHero { padding-top: 18px; }
+.afterHero .grid { grid-template-columns: minmax(0, 1fr); margin-top: 10px; }
+@media (min-width: 640px) { .afterHero .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .afterHero .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 20px; } }
+.landing .h2 { font-family: var(--font-body), sans-serif; font-size: clamp(21px, 5.4vw, 32px); }
+.card { border-radius: 12px; }
+.cardName { font-family: var(--font-body), sans-serif; }
+.cardBody { grid-template-columns: minmax(0, 1fr); }
+.cardMeta, .cardCity { grid-column: auto; justify-content: flex-start; margin: 0; }
+.cardFoot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-top: 8px; }
+.cardPrice { font-family: var(--font-body), sans-serif; font-size: 22px; }
+.badge { padding: 5px 9px; border-radius: 6px; font-size: 13px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.badgeEven { background: hsl(var(--tone-info-bg)); color: hsl(var(--tone-info)); }
+.badgeGet { background: hsl(var(--tone-positive-bg)); color: hsl(var(--tone-positive)); }
+.badgePay { background: hsl(var(--tone-negative-bg)); color: hsl(var(--tone-negative)); }

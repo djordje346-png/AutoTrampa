@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ReportListingSheet } from '@/components/ReportListingSheet';
-import { Flag, HeartHandshake, MessageCircle, ArrowLeftRight, Phone, MapPin, Gauge, Fuel, Settings2, Calendar, Zap, Share2, Check, Plus, Pencil, CarFront, ChevronLeft, ChevronRight, Maximize2, ImageOff, Info, Palette } from 'lucide-react';
+import { Flag, HeartHandshake, MessageCircle, ArrowLeftRight, Phone, MapPin, Share2, Check, Plus, Pencil, ChevronLeft, ChevronRight, Maximize2, ImageOff, Info } from 'lucide-react';
 import { carTitle, formatEuro, formatKm, formatYear } from '@/lib/cars';
 import { getTradeLabel } from '@/lib/trade';
 import { guestCarStore } from '@/lib/guest-car';
@@ -142,14 +142,14 @@ export default function CarDetail({ car: listing }: { car: Car }) {
   const condition = vehicleConditionLabel(car.condition);
 
   const specs = [
-    { icon: Gauge, label: 'Kilometraža', value: car.mileage === null ? '' : formatKm(car.mileage) },
-    { icon: Fuel, label: 'Gorivo', value: fuelLabel(car.specs.fuelType) },
-    { icon: Settings2, label: 'Menjač', value: transmissionLabel(car.specs.transmission) },
-    { icon: Calendar, label: 'Godište', value: car.year ? formatYear(car.year) : '' },
-    { icon: Zap, label: 'Snaga', value: car.specs.power },
-    { icon: Settings2, label: 'Pogon', value: car.specs.drivetrain },
-    { icon: CarFront, label: 'Karoserija', value: bodyLabel(car.bodyType) },
-    { icon: Palette, label: 'Boja', value: car.color },
+    { label: 'Kilometraža', value: car.mileage === null ? '' : formatKm(car.mileage) },
+    { label: 'Gorivo', value: fuelLabel(car.specs.fuelType) },
+    { label: 'Menjač', value: transmissionLabel(car.specs.transmission) },
+    { label: 'Godište', value: car.year ? formatYear(car.year) : '' },
+    { label: 'Snaga', value: car.specs.power },
+    { label: 'Pogon', value: car.specs.drivetrain },
+    { label: 'Karoserija', value: bodyLabel(car.bodyType) },
+    { label: 'Boja', value: car.color },
   ].filter(({ value }) => knownValue(value));
 
   const engineDetails = [
@@ -254,7 +254,7 @@ export default function CarDetail({ car: listing }: { car: Car }) {
         </nav>
         <div className="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:gap-x-5 xl:gap-x-6">
           <div className="min-w-0 lg:col-start-1 lg:row-start-1">
-            <div className="relative isolate aspect-[4/3] overflow-hidden rounded-2xl border border-surface bg-elevated sm:aspect-[16/10] lg:aspect-[2/1]">
+            <div className="relative isolate -mx-4 aspect-[4/3] overflow-hidden border-y border-surface sm:mx-0 sm:rounded-2xl sm:border bg-elevated sm:aspect-[16/10] lg:aspect-[2/1]">
               <button
                 type="button"
                 aria-label="Uvećaj fotografiju vozila"
@@ -308,12 +308,12 @@ export default function CarDetail({ car: listing }: { car: Car }) {
             {!isOwner && <div className="mb-4 border-b border-surface pb-4">
               <h2 className="flex items-center gap-2 text-sm font-semibold text-app-primary"><ArrowLeftRight size={18} className="shrink-0 text-brand-text" aria-hidden="true" />Poređenje zamene</h2>
               {!authReady || (isLoggedIn && !garageMounted) ? <p role="status" className="mt-2 text-xs text-app-muted">Učitavanje tvog vozila…</p> : showTrade && tl && compareCar ? <>
-                <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
-                  <div className="min-w-0"><p className="text-[12px] text-app-muted">Tvoj auto</p><p className="mt-1 break-words text-sm font-semibold">{brandLabel(compareCar.brand)} {modelLabel(compareCar.model)}{comparingGuest && compareCar.year ? `, ${compareCar.year}` : ''}</p><p className="mt-1 text-xs tabular-nums text-app-secondary">{formatEuro(compareCar.price)}</p>{comparingGuest && <Link href="/zamena" className="mt-1 inline-block py-1 text-[12px] font-semibold text-brand-text hover:underline">Izmeni</Link>}</div>
-                  <ArrowLeftRight size={16} className="text-app-muted" aria-hidden="true" />
-                  <div className="min-w-0 text-right"><p className="text-[12px] text-app-muted">Ovaj auto</p><p className="mt-1 break-words text-sm font-semibold">{brandLabel(car.brand)} {modelLabel(car.model)}</p><p className="mt-1 text-xs tabular-nums text-app-secondary">{formatEuro(car.price)}</p></div>
-                </div>
-                <p className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-surface px-3 py-2 text-sm"><span className="text-app-secondary">Razlika</span><strong className={`text-right font-bold tabular-nums ${TONE_TEXT[tl.tone]}`}>{tl.label}</strong></p>
+                <dl className={styles.breakdown}>
+                  <div><dt>Ovaj auto</dt><dd>{formatEuro(car.price)}</dd></div>
+                  <div><dt>Tvoj {brandLabel(compareCar.brand)} {modelLabel(compareCar.model)}{comparingGuest && compareCar.year ? `, ${compareCar.year}` : ''}</dt><dd>− {formatEuro(compareCar.price)}</dd></div>
+                  <div className={`${styles.total} ${TONE_TEXT[tl.tone]}`}><dt>{tl.tone === 'you-add' ? 'Tvoja doplata' : tl.tone === 'they-add' ? 'Doplata tebi' : 'Ravna zamena'}</dt><dd>{formatEuro(Math.abs(tl.diff))}</dd></div>
+                </dl>
+                {comparingGuest && <Link href="/zamena" className="mt-1 inline-block py-2 text-[13px] font-semibold text-brand-text hover:underline">Izmeni svoj auto</Link>}
                 <p className="mt-2 text-[12px] leading-relaxed text-app-muted">Orijentaciona razlika oglašenih vrednosti. Konačnu doplatu dogovarate direktno.{comparingGuest && <> Za slanje ponude <Link href="/garage" className="font-semibold text-brand-text hover:underline">dodaj svoj auto besplatno</Link>.</>}</p>
               </> : <>
                 <p className="mt-2 text-xs leading-relaxed text-app-secondary">Upiši svoj auto da vidiš kolika je doplata za ovaj.</p>
@@ -348,7 +348,7 @@ export default function CarDetail({ car: listing }: { car: Car }) {
             {specs.length > 0 && <section className={CARD}>
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"><h2 className="text-lg font-semibold text-app-primary">Osnovne informacije</h2>{condition && <p className="text-xs text-app-secondary">Stanje: <span className="font-medium text-app-primary">{condition}</span></p>}</div>
               <dl className={styles.specs}>
-                {specs.map(({icon:Icon,label,value}) => <div key={label} className={styles.spec}><Icon size={23} strokeWidth={1.7} className="mt-1 shrink-0 text-app-secondary" aria-hidden="true" /><div className="min-w-0"><dt className="text-[13px] leading-5 text-app-muted">{label}</dt><dd className="break-words text-base font-semibold leading-6 text-app-primary">{value}</dd></div></div>)}
+                {specs.map(({label,value}) => <div key={label} className={styles.spec}><div className="min-w-0"><dt className="text-[13px] leading-5 text-app-muted">{label}</dt><dd className="break-words text-base font-semibold leading-6 text-app-primary">{value}</dd></div></div>)}
               </dl>
             </section>}
             {knownValue(car.description) && <section className={CARD}><h2 className="text-lg font-semibold text-app-primary">Opis vozila</h2><p className="mt-3 whitespace-pre-line break-words text-sm leading-7 text-app-secondary">{car.description}</p></section>}
