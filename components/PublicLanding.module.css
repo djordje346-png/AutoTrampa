@@ -420,4 +420,4 @@
 /* Cards are the shared listing card; a phone shows one to a row. */
 .afterHero .grid { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 640px) { .afterHero .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1024px) { .afterHero .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .afterHero .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

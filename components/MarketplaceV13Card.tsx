@@ -74,9 +74,9 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
         {!car.ownerId && <span className="pointer-events-none absolute bottom-2.5 left-3 z-20 rounded-[4px] bg-black/60 px-1.5 py-0.5 text-[12px] font-semibold text-white">Demo</span>}
       </div>
 
-      <div className="relative flex min-w-0 flex-1 flex-col gap-1.5 p-3">
+      <div className="relative flex min-w-0 flex-1 flex-col gap-1.5 p-3 [container-type:inline-size]">
         <h2 title={title} className="truncate text-[17px] font-bold leading-snug">{brandLabel(car.brand)} {modelLabel(car.model)}</h2>
-        <p title={facts || undefined} className="truncate text-[13px] leading-snug text-app-secondary tabular-nums">{facts || 'Srbija'}</p>
+        <p title={facts || undefined} className="truncate text-[length:clamp(11px,4.6cqw,13px)] leading-snug ![text-wrap:nowrap] text-app-secondary tabular-nums">{facts || 'Srbija'}</p>
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
           <strong className="whitespace-nowrap text-[22px] font-extrabold leading-tight tabular-nums">{formatEuro(car.price)}</strong>
           {trade && <TradeBadge trade={trade} variant="soft" />}
