@@ -383,7 +383,7 @@
 .finderBtn { grid-column: 1 / -1; min-height: 52px; margin-top: 6px; gap: 8px; font-size: 17px; }
 .finderBtn:hover svg { transform: none; }
 .finderBtn:disabled { cursor: progress; opacity: .85; }
-.finderClear { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 2px 0 -8px; padding: 0; border: 0; background: none; font: 700 14px var(--font-body), sans-serif; color: var(--ink2); cursor: pointer; }
+.finderClear { grid-column: 2; justify-self: end; display: inline-flex; align-items: center; gap: 5px; min-height: 36px; margin: -10px 0 -8px; padding: 0 2px; border: 0; background: none; font: 700 13px var(--font-body), sans-serif; color: var(--ink2); cursor: pointer; }
 .finderClear:hover { color: var(--ink); }
 .spin { animation: finderSpin .8s linear infinite; }
 @keyframes finderSpin { to { transform: rotate(360deg); } }
@@ -442,7 +442,8 @@
   .landing .finderTitle { display: none; }
   .finder { padding: 20px; }
   .finderGrid { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; align-items: end; gap: 12px; }
-  .finderBtn { grid-column: auto; min-height: 48px; margin-top: 0; padding-inline: 28px; }
+  .finderBtn { grid-column: 5; grid-row: 1; min-height: 48px; margin-top: 0; padding-inline: 28px; }
+  .finderClear { grid-column: 4; grid-row: 2; margin: -8px 0 -10px; }
 }
 
 /* Navy ends about halfway down the search form, the rest of it sits on the page. */
