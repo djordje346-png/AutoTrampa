@@ -182,14 +182,17 @@ function QuickFinder({ cars, ready, onPrice }: { cars: Car[]; ready: boolean; on
             {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
           </select>
         </label>
-        <label className={styles.field}>
-          <span>Vrednost <i className={styles.optional}>(otprilike)</i></span>
-          <span className={styles.euro}>
-            <input ref={priceRef} inputMode="numeric" autoComplete="off" value={price} placeholder="npr. 7500" aria-invalid={error?.field === 'price'} aria-describedby={error?.field === 'price' ? 'finder-error' : 'finder-note'} onChange={e => { setPrice(e.target.value.replace(/[^\d]/g, '')); setError(null); }} />
-            <i aria-hidden="true">€</i>
-          </span>
-        </label>
-        <button type="submit" className={`${styles.btn} ${styles.btnOrange} ${styles.finderBtn}`} disabled={busy} aria-busy={busy}>
+        <div className={styles.priceCell}>
+          <label className={styles.field}>
+            <span>Vrednost <i className={styles.optional}>(otprilike)</i></span>
+            <span className={styles.euro}>
+              <input ref={priceRef} inputMode="numeric" autoComplete="off" value={price} placeholder="npr. 7500" aria-invalid={error?.field === 'price'} aria-describedby={error?.field === 'price' ? 'finder-error' : 'finder-note'} onChange={e => { setPrice(e.target.value.replace(/[^\d]/g, '')); setError(null); }} />
+              <i aria-hidden="true">€</i>
+            </span>
+          </label>
+          {filled && <button type="button" className={styles.finderClear} onClick={clear}><X size={15} strokeWidth={2.4} aria-hidden="true" />Poništi unos</button>}
+        </div>
+        <button type="submit" className={`${styles.btn} ${styles.btnOrange} ${styles.finderBtn} ${filled ? styles.withClear : ''}`} disabled={busy} aria-busy={busy}>
           {busy ? <Loader2 size={18} strokeWidth={2.4} className={styles.spin} aria-hidden="true" /> : <Search size={18} strokeWidth={2.4} aria-hidden="true" />}
           {busy ? 'Tražim zamene…' : 'Pokaži zamene'}
         </button>
@@ -198,12 +201,11 @@ function QuickFinder({ cars, ready, onPrice }: { cars: Car[]; ready: boolean; on
         ? <p id="finder-error" role="alert" className={styles.finderError}>{error.text}</p>
         : live
         ? <p id="finder-note" className={styles.finderLive} aria-live="polite">
-            <span style={{ '--dot': 'hsl(var(--tone-info))' } as React.CSSProperties}><b>{live.similar}</b> slične vrednosti</span>
-            <span style={{ '--dot': 'hsl(var(--tone-positive))' } as React.CSSProperties}><b>{live.receive}</b> uz doplatu tebi</span>
-            <span style={{ '--dot': 'hsl(var(--tone-negative))' } as React.CSSProperties}><b>{live.pay}</b> uz tvoju doplatu</span>
+            <span style={{ '--dot': 'hsl(var(--tone-info))' } as React.CSSProperties}><b>{live.similar}</b> slično</span>
+            <span style={{ '--dot': 'hsl(var(--tone-positive))' } as React.CSSProperties}><b>{live.receive}</b> doplata tebi</span>
+            <span style={{ '--dot': 'hsl(var(--tone-negative))' } as React.CSSProperties}><b>{live.pay}</b> doplaćuješ</span>
           </p>
         : <p id="finder-note" className={styles.finderNote}>Vrednost služi samo za poređenje i ne objavljuje se. Ako je ne znaš, ostavi prazno i predložićemo je.</p>}
-      {filled && <button type="button" className={styles.finderClear} onClick={clear}><X size={15} strokeWidth={2.4} aria-hidden="true" />Poništi unos</button>}
     </form>
   );
 }
