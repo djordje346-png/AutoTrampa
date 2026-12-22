@@ -25,13 +25,14 @@ interface PublicLandingProps {
 }
 
 
-const BODY_TILES: { type: BodyType; label: string }[] = [
-  { type: 'SUV', label: 'SUV' },
-  { type: 'Sedan', label: 'Limuzina' },
-  { type: 'Caravan', label: 'Karavan' },
-  { type: 'Hatchback', label: 'Hečbek' },
-  { type: 'Coupe', label: 'Kupe' },
-  { type: 'MPV', label: 'Monovolumen' },
+/** Cut-out photos (Unsplash and Pexels licences), all repainted the same teget. */
+const BODY_TILES: { type: BodyType; label: string; image: string }[] = [
+  { type: 'SUV', label: 'SUV', image: '/images/body/suv-navy.webp' },
+  { type: 'Sedan', label: 'Limuzina', image: '/images/body/sedan-navy.webp' },
+  { type: 'Caravan', label: 'Karavan', image: '/images/body/caravan-navy.webp' },
+  { type: 'Hatchback', label: 'Hečbek', image: '/images/body/hatchback-navy.webp' },
+  { type: 'Coupe', label: 'Kupe', image: '/images/body/coupe-navy.webp' },
+  { type: 'MPV', label: 'Monovolumen', image: '/images/body/mpv-navy.webp' },
 ];
 
 const TRADE_CLASS = { even: 'badgeEven', 'they-add': 'badgeGet', 'you-add': 'badgePay' } as const;
@@ -242,10 +243,15 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
           </div>
         </section>
 
-        <nav className={`app-container ${styles.chips}`} aria-label="Pretraži po tipu vozila">
-          {BODY_TILES.map(({ type, label }) => (
-            <button key={type} type="button" className={styles.chip} onClick={() => openSearch({ bodyType: type })}>{label}</button>
-          ))}
+        <nav className="app-container" aria-label="Pretraži po tipu vozila">
+          <div className={styles.bodies}>
+            {BODY_TILES.map(({ type, label, image }) => (
+              <button key={type} type="button" className={styles.bodyTile} onClick={() => openSearch({ bodyType: type })}>
+                <img src={image} alt="" width={560} height={250} />
+                {label}
+              </button>
+            ))}
+          </div>
         </nav>
 
         <section id="popularne-zamene" className={`${styles.section} ${styles.afterHero}`} aria-labelledby="listings-title">
