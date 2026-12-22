@@ -28,7 +28,7 @@ function moneyFrom(p: Preferences): Money {
   return 'pay';
 }
 
-export function MobilePreferences({ hasGarageCar, autoOpen = false, hideTrigger = false, compactTrigger = false, onDismiss }: { hasGarageCar: boolean; autoOpen?: boolean; hideTrigger?: boolean; compactTrigger?: boolean; onDismiss?: () => void }) {
+export function MobilePreferences({ hasGarageCar, autoOpen = false, hideTrigger = false, compactTrigger = false, triggerClassName = '', onDismiss }: { hasGarageCar: boolean; autoOpen?: boolean; hideTrigger?: boolean; compactTrigger?: boolean; triggerClassName?: string; onDismiss?: () => void }) {
   const { preferences, update, mounted } = usePreferences();
   const { selectedCar } = useGarage();
   const autoOpened = useRef(false);
@@ -109,7 +109,7 @@ export function MobilePreferences({ hasGarageCar, autoOpen = false, hideTrigger 
       {!hideTrigger && (compactTrigger ? (
         <button type="button" onClick={start} disabled={!mounted || !hasGarageCar}
           aria-label="Uredi uslove zamene za izabrani auto"
-          className="control-focus inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-brand-text transition-colors hover:bg-brand-500/10 disabled:opacity-50">
+          className={`control-focus inline-flex min-h-9 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-brand-text transition-colors hover:bg-brand-500/10 disabled:opacity-50 ${triggerClassName}`}>
           <Settings2 size={14} aria-hidden="true" /> Uslovi zamene
         </button>
       ) : (
