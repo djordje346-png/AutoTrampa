@@ -65,10 +65,9 @@ export const MY_CAR: MyGarageCar = {
     rating: 4.9,
   },
   description:
-    'Odlično održavan BMW 525d E60 sa rednim šestocilindričnim dizelom. Stage 1 remap podiže snagu na ~215 KS. DPF uklonjen radi dugoročne pouzdanosti. Ugrađena Zeder brava na volanu.',
+    'Odlično održavan BMW 525d E60 sa rednim šestocilindričnim dizelom. Stage 1 remap podiže snagu na ~215 KS. Ugrađena Zeder brava na volanu.',
   modifications: [
     'Stage 1 ECU remap (+18 KS / +60 Nm)',
-    'DPF uklonjen + prava cev',
     'Zeder sigurnosna brava volana',
     'H&R spuštene opruge',
     'Bilstein B6 amortizeri',
@@ -138,7 +137,7 @@ export const DEFAULT_GARAGE_CARS: MyGarageCar[] = [
     modifications: ['S-Line prednja maska', 'Black optic paket'],
     equipment: ['abs', 'esp', 'airbags', 'central_lock', 'isofix', 'leather_seats', 'manual_climate', 'multi_wheel', 'electric_windows', 'alloy_wheels', 'fog_lights', 'bluetooth', 'trip_computer'],
     securityFeatures: ['Fabrički alarm', 'Brava volana'],
-    buildNotes: ['DPF uklonjen', 'Kvačilo zamenjeno na 190.000 km'],
+    buildNotes: ['Kvačilo zamenjeno na 190.000 km'],
     estimatedValue: 4500,
   },
 ];
@@ -268,7 +267,7 @@ export const MARKETPLACE_CARS: Car[] = [
       rating: 4.3,
     },
     description:
-      'Italijanska lepotica sa dušom. Alfa 159 1.9 JTDm, nov kaiš razvoda, nove kočnice svuda. Sitne nepravilnosti u laku na vozačevim vratima. Vozi besprekorno.',
+      'Italijanska lepotica sa dušom. Alfa 159 1.9 JTDm, nov kaiš razvoda, nove kočnice svuda. Sitne nepravilnosti u laku na vozačkim vratima. Vozi besprekorno.',
     equipment: ['abs', 'esp', 'airbags', 'central_lock', 'isofix', 'leather_seats', 'manual_climate', 'multi_wheel', 'electric_windows', 'alloy_wheels', 'fog_lights', 'bluetooth', 'trip_computer'],
   },
   {
@@ -347,7 +346,7 @@ export const MARKETPLACE_CARS: Car[] = [
       rating: 4.6,
     },
     description:
-      'Mercedes C 220 CDI W204 facelift, automatski menjač. AMG paket, kožna sedišta, panoram. Redovno servisiran, bez skrivenih mana.',
+      'Mercedes C 220 CDI W204 facelift, automatski menjač. AMG paket, kožna sedišta, panoramski krov. Redovno servisiran, bez skrivenih mana.',
     equipment: ['abs', 'esp', 'airbags', 'alarm', 'central_lock', 'isofix', 'leather_seats', 'heated_seats', 'auto_climate', 'cruise_control', 'multi_wheel', 'electric_windows', 'alloy_wheels', 'led_xenon', 'panorama', 'fog_lights', 'navigation', 'bluetooth', 'parking_sensors', 'trip_computer'],
   },
   {
@@ -387,7 +386,7 @@ export const MARKETPLACE_CARS: Car[] = [
       rating: 4.4,
     },
     description:
-      'Passat B6 Variant 2.0 TDI, ogroman gepek. Idealna porodična kola. DPF uklonjen, nove prednje kočnice. Male tragove parkinga na braniku.',
+      'Passat B6 Variant 2.0 TDI, ogroman gepek. Idealna porodična kola. nove prednje kočnice. Mali tragovi parkiranja na braniku.',
     equipment: ['abs', 'esp', 'airbags', 'central_lock', 'isofix', 'auto_climate', 'cruise_control', 'multi_wheel', 'electric_windows', 'alloy_wheels', 'fog_lights', 'parking_sensors', 'trip_computer'],
   },
   {
@@ -660,7 +659,7 @@ export const MARKETPLACE_CARS: Car[] = [
       rating: 4.3,
     },
     description:
-      'Skoda Octavia Mk2 1.9 TDI, legendarni motor. Praktična, štedljiva, ogroman gepek. DPF uklonjen, nove dizne. Vozilo iz 2009, prvi vlasnik.',
+      'Škoda Octavia Mk2 1.9 TDI, legendarni motor. Praktična, štedljiva, ogroman gepek. nove dizne. Vozilo iz 2009, prvi vlasnik.',
     equipment: ['abs', 'esp', 'airbags', 'central_lock', 'isofix', 'auto_climate', 'cruise_control', 'multi_wheel', 'electric_windows', 'alloy_wheels', 'fog_lights', 'parking_sensors', 'trip_computer'],
   },
   {
@@ -738,7 +737,7 @@ export const MARKETPLACE_CARS: Car[] = [
       rating: 4.0,
     },
     description:
-      'Peugeot 308 1.6 HDi, ekonomičan gradski auto. Poluautomatska klima, panoram. FAP uklonjen. Mala ogrebotina na vozačevim vratima.',
+      'Peugeot 308 1.6 HDi, ekonomičan gradski auto. Poluautomatska klima, panoramski krov. Mala ogrebotina na vozačkim vratima.',
     equipment: ['abs', 'esp', 'airbags', 'central_lock', 'isofix', 'auto_climate', 'multi_wheel', 'electric_windows', 'alloy_wheels', 'panorama', 'fog_lights', 'bluetooth', 'trip_computer'],
   },
   {
@@ -895,7 +894,7 @@ export const MARKETPLACE_CARS: Car[] = [
       rating: 4.7,
     },
     description:
-      'Mercedes E 220 CDI W211 T-Modell, luksuzna karavan. Airmatik vazdušno vešanje, koža, panoram, navigacija. Servisiran, SBC kočnice u redu.',
+      'Mercedes E 220 CDI W211 T-Modell, luksuzni karavan. Airmatik vazdušno vešanje, koža, panoramski krov, navigacija. Servisiran, SBC kočnice u redu.',
     equipment: ['abs', 'esp', 'airbags', 'alarm', 'central_lock', 'isofix', 'leather_seats', 'heated_seats', 'auto_climate', 'cruise_control', 'multi_wheel', 'electric_windows', 'alloy_wheels', 'led_xenon', 'panorama', 'fog_lights', 'navigation', 'bluetooth', 'reverse_camera', 'parking_sensors', 'trip_computer'],
   },
 ];

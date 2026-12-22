@@ -19,7 +19,7 @@ export function StepListing({ form, setForm, errors, update, priceHint }: StepPr
               </h2>
 
               <p className="mt-1 text-xs text-app-muted">
-                Informacije koje kupac prvo vidi.
+                Ovo drugi vlasnici prvo vide.
               </p>
             </div>
 
@@ -82,7 +82,7 @@ export function StepListing({ form, setForm, errors, update, priceHint }: StepPr
                   />
 
                   <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-app-muted">
-                    KM
+                    km
                   </span>
                 </div>
                 <label className="mt-2 inline-flex cursor-pointer items-center gap-2 text-[11px] text-app-muted">
@@ -109,7 +109,7 @@ export function StepListing({ form, setForm, errors, update, priceHint }: StepPr
                   onChange={(e) =>
                     update('color', e.target.value)
                   }
-                  placeholder="Sapphire Black"
+                  placeholder="npr. crna metalik"
                   className={inputClass}
                 />
               </div>
@@ -159,7 +159,7 @@ export function StepListing({ form, setForm, errors, update, priceHint }: StepPr
               </h2>
 
               <p className="mt-1 text-xs text-app-muted">
-                Opišite servisnu istoriju, poznate nedostatke ili ulaganja. Ako ostavite prazno, prikazaće se sažetak podataka o vozilu.
+                Opiši servisnu istoriju, poznate nedostatke i ulaganja. Ako ostaviš prazno, prikazaće se sažetak podataka o vozilu.
               </p>
             </div>
 
@@ -167,7 +167,7 @@ export function StepListing({ form, setForm, errors, update, priceHint }: StepPr
               value={form.description}
               onChange={(e) => update('description', e.target.value.slice(0, 600))}
               rows={3}
-              placeholder="Npr. redovno održavan; potrebno je ulaganje u gume; posedujem servisne račune..."
+              placeholder="Npr. redovno održavan; potrebno je ulaganje u gume; imam servisne račune..."
               className="w-full resize-y rounded-xl border border-surface dark:border-surface bg-elevated px-3.5 py-3 text-sm leading-relaxed text-app-primary dark:text-app-primary outline-none transition-all placeholder:text-app-muted hover:border-brand-500/40 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/10"
             />
             <p className="mt-1.5 text-right text-[11px] text-app-muted">

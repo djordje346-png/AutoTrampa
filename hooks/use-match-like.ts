@@ -28,11 +28,11 @@ export function useMatchLike(recordSwipe: RecordSwipe, saveCar: SaveCar) {
   const likeCarRef = useRef<(target: Car) => Promise<boolean>>(async () => false);
 
   const likeCar = useCallback(async function likeCar(target: Car) {
-    if (!requireAuth('Prijavi se i dodaj auto da lajkuješ oglas', () => void likeCarRef.current(target))) return false;
+    if (!requireAuth('Prijavi se i dodaj auto da označiš da ti se oglas sviđa', () => void likeCarRef.current(target))) return false;
 
     if (!target.ownerId && !UUID_RE.test(target.id)) {
       const saved = await saveCar(target.id);
-      if (saved) toast.success('Demo oglas je sačuvan.', { description: 'Ovo je primer vozila; ne šalje se lajk vlasniku i ne pravi se match.' });
+      if (saved) toast.success('Demo oglas je sačuvan.', { description: 'Ovo je primer vozila, pa vlasniku ništa ne stiže.' });
       else toast.error('Demo oglas nije sačuvan. Pokušaj ponovo.');
       return saved;
     }
@@ -45,11 +45,11 @@ export function useMatchLike(recordSwipe: RecordSwipe, saveCar: SaveCar) {
       return false;
     }
     if (!UUID_RE.test(target.id) || !UUID_RE.test(selectedCar.id)) {
-      toast.message('Demo oglas ili demo auto ne mogu da naprave match.');
+      toast.message('Sa demo oglasom nema poklapanja.');
       return false;
     }
     if (target.ownerId === userId) {
-      toast.error('Ne možeš da lajkuješ sopstveni oglas.');
+      toast.error('Ovo je tvoj oglas.');
       return false;
     }
     if (pendingIds.has(target.id)) return false;
@@ -63,23 +63,23 @@ export function useMatchLike(recordSwipe: RecordSwipe, saveCar: SaveCar) {
         saved = false;
       }
       if (!saved) {
-        toast.error('Oglas nije sačuvan, pa lajk nije poslat. Pokušaj ponovo.');
+        toast.error('Oglas nije sačuvan, pa „Sviđa mi se“ nije poslato. Pokušaj ponovo.');
         return false;
       }
       const result = await recordSwipe(target.id, selectedCar.id, true);
       if (!result.ok) {
-        toast.error('Oglas je sačuvan, ali lajk nije poslat. Pokušaj ponovo.');
+        toast.error('Oglas je sačuvan, ali „Sviđa mi se“ nije poslato. Pokušaj ponovo.');
         return false;
       }
       if (result.result.matched) {
         window.dispatchEvent(new Event('autotrampa:messages'));
-        toast.success(result.result.new_match ? 'Imate match!' : 'Već imate match!', {
+        toast.success(result.result.new_match ? 'Imate poklapanje!' : 'Već imate poklapanje!', {
           description: 'Razgovor je dostupan u Porukama.',
           action: { label: 'Otvori poruke', onClick: () => router.push('/messages') },
         });
       } else {
-        toast.success('Lajk je sačuvan.', {
-          description: 'Ako vlasnik uzvrati lajk, otvoriće se razgovor u Porukama.',
+        toast.success('Sačuvano je da ti se sviđa.', {
+          description: 'Ako se i vlasniku sviđa tvoj auto, otvoriće se razgovor u Porukama.',
         });
       }
       return true;

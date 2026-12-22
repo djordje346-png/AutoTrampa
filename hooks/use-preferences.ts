@@ -148,7 +148,7 @@ export function usePreferences(explicitCarId?: string | null) {
       const { error: insertError } = await supabase.from('car_swap_preferences').upsert({
         car_id: carId, owner_id: userId,
       }, { onConflict: 'car_id', ignoreDuplicates: true });
-      if (insertError) return { ok: false as const, message: 'Ne mogu da pripremim uslove za ovaj auto.' };
+      if (insertError) return { ok: false as const, message: 'Uslovi za ovaj auto nisu učitani. Pokušaj ponovo.' };
     }
     const { data, error } = await supabase.from('car_swap_preferences')
       .update({ ...fields, updated_at: new Date().toISOString() })

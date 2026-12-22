@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: 'AutoTrampa — Platforma za zamenu automobila',
     short_name: 'AutoTrampa',
     description:
-      'Trampi svoj auto. Pronađi zamenu, vidi doplatu i dogovori se direktno sa vlasnikom.',
+      'Zameni svoj auto. Pronađi zamenu, vidi doplatu i dogovori se direktno sa vlasnikom.',
     start_url: '/',
     display: 'standalone',
     orientation: 'portrait',

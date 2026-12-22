@@ -75,7 +75,7 @@ function initializeAuth() {
     authStore.set({
       user: null,
       ready: true,
-      error: error instanceof Error ? error.message : 'Supabase nije podešen.',
+      error: error instanceof Error ? error.message : 'Prijava trenutno nije dostupna.',
     });
   }
 }

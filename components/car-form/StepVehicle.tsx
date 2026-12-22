@@ -133,7 +133,7 @@ export function StepVehicle({ form, errors, setManualModelSelected, update, upda
               </h2>
 
               <p className="mt-0.5 text-xs text-app-muted">
-                Izaberite tip karoserije vozila.
+                Izaberi tip karoserije.
               </p>
             </div>
 

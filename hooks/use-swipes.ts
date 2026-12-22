@@ -47,7 +47,7 @@ export function useSwipes() {
     offeredCarId: string | null,
     liked: boolean,
   ): Promise<{ ok: true; result: SwipeResponse } | { ok: false; message: string }> => {
-    if (!userId) return { ok: false, message: 'Prijavi se da sačuvaš svoj lajk.' };
+    if (!userId) return { ok: false, message: 'Prijavi se da sačuvaš izbor.' };
 
     try {
       const { data, error } = await getSupabase().rpc('swipe_car', {
@@ -61,7 +61,7 @@ export function useSwipes() {
       setReviewed((previous) => new Map(previous).set(targetCarId, liked));
       return { ok: true, result };
     } catch {
-      return { ok: false, message: 'Supabase nije dostupan.' };
+      return { ok: false, message: 'Sajt trenutno nije dostupan. Pokušaj ponovo.' };
     }
   }, [userId]);
 

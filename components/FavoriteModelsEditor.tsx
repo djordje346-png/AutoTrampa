@@ -74,7 +74,7 @@ export function FavoriteModelsEditor({ compact = false }: { compact?: boolean })
             );
           })}
         </div>
-      ) : compact ? <p className="rounded-lg border border-dashed border-surface p-2.5 text-[11px] text-app-muted dark:border-surface">Još nisi izabrao omiljene modele.</p> : null}
+      ) : compact ? <p className="rounded-lg border border-dashed border-surface p-2.5 text-[11px] text-app-muted dark:border-surface">Još nema omiljenih modela.</p> : null}
 
       {selected.length < 5 && (
         <div className={compact ? 'grid grid-cols-1 gap-2' : 'grid grid-cols-1 gap-2 sm:grid-cols-2'}>

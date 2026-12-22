@@ -43,8 +43,8 @@ export function offerAnsweredEmail(offerId: string, accepted: boolean, recipient
   const who = recipientName || 'Vlasnik';
   const heading = accepted ? 'Ponuda je prihvaćena' : 'Ponuda je odbijena';
   const lines = accepted
-    ? [`${who} je prihvatio tvoju ponudu: ${carName(offered)} za ${carName(target)}.`, 'Javi se u porukama i dogovorite se oko pregleda i zamene.']
-    : [`${who} je odbio tvoju ponudu: ${carName(offered)} za ${carName(target)}.`, 'Pogledaj druge oglase, možda je sledeća zamena prava.'];
+    ? [`Tvoja ponuda je prihvaćena (${who}): ${carName(offered)} za ${carName(target)}.`, 'Javi se u porukama i dogovorite se oko pregleda i zamene.']
+    : [`Tvoja ponuda je odbijena (${who}): ${carName(offered)} za ${carName(target)}.`, 'Pogledaj druge oglase, možda je sledeća zamena prava.'];
   return {
     ...layout(heading, lines, accepted ? { label: 'Otvori ponudu', path: `/messages?tab=offers&offer=${offerId}` } : { label: 'Pogledaj oglase', path: '/search' }),
     subject: accepted ? `Ponuda prihvaćena: ${carName(target)}` : `Ponuda odbijena: ${carName(target)}`,
