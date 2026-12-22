@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, LayoutGrid, Loader2, Search, ShieldCheck, FileCheck, Handshake } from 'lucide-react';
+import { ArrowDownLeft, ArrowRight, ChevronRight, FileCheck, Flame, Handshake, Heart, LayoutGrid, Loader2, Search, ShieldCheck, SlidersHorizontal, X } from 'lucide-react';
 import type { BodyType, Car } from '@/types';
+import { useAuth } from '@/hooks/use-auth';
 import { useSearchPrefs, type SearchFilters } from '@/hooks/use-search-prefs';
 import { DesktopFooter } from '@/components/DesktopFooter';
 import PublicHeader from '@/components/PublicHeader';
@@ -50,6 +51,43 @@ const SAFETY_TIPS = [
   { Icon: FileCheck, title: 'Pregledaj auto uživo', text: 'Probna vožnja i, ako možeš, nezavisni pregled kod majstora pre dogovora.' },
   { Icon: Handshake, title: 'Dogovor na papiru', text: 'Tačan iznos doplate i pisani dokument o zameni pre predaje ključeva.' },
 ];
+
+/** A phone showing the app's real swipe screen, mid-swipe to the right. Illustrative data. */
+function SwipePhone() {
+  return (
+    <div className={styles.phone} role="img" aria-label="Telefon sa otvorenim Svajp režimom: Mazda 6 sa oznakom Doplata tebi 800 €, dugmad Preskoči i Sviđa mi se">
+      <div className={styles.phoneScreen} aria-hidden="true">
+        <div className={styles.phoneStatus}><span>9:41</span><span className={styles.phoneIsland} /><span className={styles.phoneBars}><i /><i /><i /></span></div>
+        <div className={styles.phoneHeader}>
+          <span className={styles.phoneTitle}><Flame size={11} />Svajp</span>
+          <span className={styles.phoneFilters}><SlidersHorizontal size={9} />Filteri</span>
+        </div>
+        <div className={styles.phoneProgress}><i /></div>
+        <div className={styles.phoneDeck}>
+          <div className={styles.phoneNext}><img src="/images/demo/volvo-v60.webp" alt="" loading="lazy" /></div>
+          <div className={styles.phoneCard}>
+            <div className={styles.phonePhoto}>
+              <img src="/images/demo/mazda-6.webp" alt="" loading="lazy" />
+              <span className={styles.phoneBadge}><ArrowDownLeft size={9} strokeWidth={3} />Doplata tebi 800 €</span>
+              <span className={styles.phoneLike}>LIKE</span>
+            </div>
+            <div className={styles.phoneBody}>
+              <b>Mazda 6</b>
+              <span className={styles.phoneSub}>Karavan · Dizel</span>
+              <span className={styles.phoneFacts}><span>2014</span><span>205.500 km</span><span>Manuelni</span><span>Novi Sad</span></span>
+              <span className={styles.phonePrice}><strong>9.700 €</strong><em>Pogledaj oglas<ChevronRight size={8} /></em></span>
+            </div>
+          </div>
+        </div>
+        <div className={styles.phoneActions}>
+          <span className={styles.phoneSkip}><X size={16} strokeWidth={3} /></span>
+          <span className={styles.phoneCount}>3 / 24</span>
+          <span className={styles.phoneHeart}><Heart size={16} strokeWidth={3} /></span>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /** The first question every visitor has, answered right on the landing page. */
 function QuickFinder({ cars, ready, onPrice }: { cars: Car[]; ready: boolean; onPrice: (price: number) => void }) {
@@ -162,6 +200,7 @@ function QuickFinder({ cars, ready, onPrice }: { cars: Car[]; ready: boolean; on
 
 export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn, onRegister }: PublicLandingProps) {
   const router = useRouter();
+  const { requireAuth } = useAuth();
   const [guestCar] = usePersistentStore(guestCarStore);
   // The badges answer while the value is being typed, not only after a search.
   const [typedPrice, setTypedPrice] = useState(0);
@@ -192,6 +231,11 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
     const demo = cars.filter(car => !car.ownerId);
     return [...withPhoto, ...real.filter(car => !car.image), ...demo].slice(0, 8);
   }, [cars]);
+
+  /** Swipe lives in the signed-in feed, so a visitor signs in on the way there. */
+  function trySwipe() {
+    if (requireAuth('Prijavi se da isprobaš svajp', () => router.push('/?view=swipe'), '/?view=swipe')) router.push('/?view=swipe');
+  }
 
   /** Body-style tiles land on Pretraga with just that body style selected. */
   function openSearch(patch: Partial<SearchFilters>) {
@@ -287,12 +331,16 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
         <section id="smart-match" ref={ctaRef} className={styles.cta} aria-labelledby="cta-title">
           <div className={`app-container ${styles.ctaInner}`}>
             <div>
-              <h2 id="cta-title">Tvoj auto može biti nečija sledeća zamena.</h2>
-              <p>Dodaj ga besplatno za par minuta i vidi koje zamene te čekaju.</p>
+              <h2 id="cta-title">Isprobaj svajp režim</h2>
+              <p>Prevuci desno ako ti se auto sviđa, levo da preskočiš. Kad dodaš svoj auto, uz svaki vidiš i doplatu.</p>
+              <div className={styles.ctaActions}>
+                <button type="button" className={`${styles.btn} ${styles.btnNavy} ${styles.btnCompact}`} onClick={trySwipe}>
+                  Isprobaj svajp<ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
+                </button>
+                <button type="button" className={styles.ctaLink} onClick={onAddCar}>Dodaj svoj auto</button>
+              </div>
             </div>
-            <button type="button" className={`${styles.btn} ${styles.btnNavy} ${styles.btnCompact}`} onClick={onAddCar}>
-              Dodaj svoj auto<ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
-            </button>
+            <SwipePhone />
           </div>
         </section>
         {/* Phones only: keeps the main action at hand once the hero has scrolled away. */}
