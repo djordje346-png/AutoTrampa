@@ -102,7 +102,7 @@ export function MobilePreferences({ hasGarageCar, autoOpen = false, hideTrigger 
   }
 
   const carName = hasGarageCar && selectedCar ? `${brandLabel(selectedCar.brand)} ${modelLabel(selectedCar.model)}` : null;
-  const chip = (on: boolean) => `control-focus min-h-[44px] rounded-full border px-4 text-sm font-semibold transition-colors ${on ? 'border-control bg-control text-control-foreground' : 'border-surface bg-elevated text-app-secondary hover:text-app-primary'}`;
+  const chip = (on: boolean) => `control-focus min-h-[44px] rounded-lg border px-4 text-sm font-semibold transition-colors ${on ? 'border-control bg-control text-control-foreground' : 'border-surface bg-elevated text-app-secondary hover:text-app-primary'}`;
 
   return (
     <>
@@ -126,7 +126,7 @@ export function MobilePreferences({ hasGarageCar, autoOpen = false, hideTrigger 
       ))}
 
       {open && <div className="fixed inset-0 z-[110] flex items-end justify-center bg-black/65 p-0 sm:items-center sm:p-4" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) close(); }}>
-        <section role="dialog" aria-modal="true" aria-labelledby="swap-terms-title" className="flex w-full max-w-lg flex-col overflow-hidden rounded-t-[24px] border border-surface bg-card-surface shadow-2xl sm:rounded-2xl" style={{ maxHeight: 'min(92dvh,800px)' }}>
+        <section role="dialog" aria-modal="true" aria-labelledby="swap-terms-title" className="flex w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-surface bg-card-surface shadow-2xl sm:rounded-2xl" style={{ maxHeight: 'min(92dvh,800px)' }}>
           <div className="flex items-start justify-between gap-3 border-b border-surface px-5 py-4">
             <div className="min-w-0">
               <h2 id="swap-terms-title" className="text-lg font-extrabold leading-tight text-app-primary">Uslovi zamene</h2>

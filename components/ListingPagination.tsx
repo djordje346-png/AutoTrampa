@@ -6,7 +6,7 @@ export default function ListingPagination({ page, total, onChange }: { page: num
   if (!total) return null;
   const pages = Math.ceil(total / LISTINGS_PER_PAGE);
   const numbers = Array.from({ length: pages }, (_, i) => i + 1).filter(n => n === 1 || n === pages || Math.abs(n - page) <= 1);
-  const button = 'inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-surface px-3 text-xs font-semibold transition-colors hover:bg-hover-surface disabled:cursor-default disabled:opacity-40';
+  const button = 'inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-surface px-3 text-xs font-semibold transition-colors hover:bg-hover-surface disabled:cursor-default disabled:opacity-40';
   return <div className="col-span-full flex flex-col items-center gap-3 border-t border-surface py-5">
     <p role="status" className="text-xs text-app-muted">Prikazano {(page - 1) * LISTINGS_PER_PAGE + 1}–{Math.min(page * LISTINGS_PER_PAGE, total)} od {total} oglasa</p>
     {pages > 1 && <nav aria-label="Stranice oglasa" className="flex max-w-full flex-wrap items-center justify-center gap-1.5">

@@ -19,7 +19,7 @@ export function StepVehicle({ form, errors, setManualModelSelected, update, upda
                   <div>
                     <VehicleCombobox
                       id="car-brand"
-                      label="Marka *"
+                      label="Marka"
                       value={form.brand}
                       options={CAR_MAKES}
                       placeholder="Pretraži marku"
@@ -55,7 +55,7 @@ export function StepVehicle({ form, errors, setManualModelSelected, update, upda
                     ) : (
                       <VehicleCombobox
                         id="car-model"
-                        label="Model *"
+                        label="Model"
                         value={form.model}
                         options={modelOptions}
                         placeholder="Pretraži model"

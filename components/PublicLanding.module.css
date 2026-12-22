@@ -1,5 +1,5 @@
 /* Public landing, "vibrant and block-based" (ui-ux-pro-max): big flat blocks of
-   AutoTrampa navy, orange and white, large Barlow Condensed headlines, a bento
+   AutoTrampa navy, orange and white, large headlines, a bento
    grid for the features. Light canvas in both app themes; tokens scoped here. */
 .landing {
   --surface-base: 220 42.86% 97.25%;
@@ -31,8 +31,8 @@
   --line: hsl(var(--surface-border));
   --canvas: hsl(var(--surface-base));
   --on-navy: #c5cfdc;
-  --r-control: 12px;
-  --r-block: 24px;
+  --r-control: 8px;
+  --r-block: 8px;
   --ease: cubic-bezier(.2, .7, .2, 1);
   --shadow: 0 1px 2px rgb(11 22 40 / .05), 0 10px 28px -14px rgb(11 22 40 / .22);
   --orange-slab: linear-gradient(160deg, #f9a05a 0%, #f58a38 45%, #e5772a 100%);
@@ -133,7 +133,7 @@
 .carVolvo::after { content: ""; position: absolute; left: 5.5%; top: 65%; width: 10%; height: 8%; border-radius: 2px; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
 .carGolf { animation: carInLeft .8s var(--ease) .1s both; }
 .carVolvo { animation: carInLeft .8s var(--ease) .25s both; }
-.carLabel { padding: 4px 11px; border-radius: 999px; background: rgb(255 255 255 / .08); color: var(--on-navy); font-size: 13px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.carLabel { padding: 4px 11px; border-radius: 4px; background: rgb(255 255 255 / .08); color: var(--on-navy); font-size: 13px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
 .sign {
   position: absolute; left: 14%; bottom: 66%; display: grid; justify-items: start; gap: 3px; padding: 5px 7px 6px;
   border-radius: 3px; background: #fff; box-shadow: 0 6px 14px -6px rgb(0 0 0 / .55);
@@ -155,7 +155,7 @@
 
 /* ---------- Doplata plates ---------- */
 .plates { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-.plate { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 6px; color: #fff; font: 700 18px/1 var(--font-display), sans-serif; white-space: nowrap; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .35); }
+.plate { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 4px; color: #fff; font: 700 18px/1 var(--font-display), sans-serif; white-space: nowrap; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .35); }
 .receive { background: #15803d; }
 .pay { background: #dc2626; }
 .even { background: #2563eb; }
@@ -187,14 +187,14 @@
 /* Icon and title share a row; everything else runs full width below. */
 .tile {
   position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: 8px 12px;
-  overflow: hidden; padding: 20px 22px 22px; border-radius: 20px;
+  overflow: hidden; padding: 20px 22px 22px; border-radius: 8px;
 }
 .tile > * { grid-column: 1 / -1; }
 .tile > .tileIcon { grid-column: 1; }
 .tile > h3 { grid-column: 2; align-self: center; }
 .landing .tile h3 { font-size: 24px; font-weight: 800; line-height: 1.05; letter-spacing: -.005em; }
 .tile p { max-width: 44ch; font-size: 15px; line-height: 1.5; }
-.tileIcon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--navy); color: var(--orange); }
+.tileIcon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 8px; background: var(--navy); color: var(--orange); }
 .tileIcon svg { width: 19px; height: 19px; }
 .tileSwipe { background: var(--navy); color: #fff; }
 .landing .tileSwipe h3 { color: #fff; }
@@ -229,7 +229,7 @@
 .phoneNext { position: absolute; inset: 0; overflow: hidden; border-radius: 10px; background: #fff; opacity: .5; transform: translateY(7px) scale(.94); }
 .phoneNext img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .phoneCard {
-  position: relative; overflow: hidden; border: 1px solid #e1e6ee; border-radius: 10px; background: #fff;
+  position: relative; overflow: hidden; border: 1px solid #e1e6ee; border-radius: 8px; background: #fff;
   box-shadow: 0 10px 18px -10px rgb(11 22 40 / .45); transform: translateX(4px) rotate(3deg); transform-origin: 50% 100%;
 }
 .phonePhoto { position: relative; aspect-ratio: 4 / 3; }
@@ -253,10 +253,10 @@
 @media (min-width: 1080px) { .tileSwipe .phone { margin-top: auto; } .tileSwipe { align-content: stretch; grid-template-rows: auto auto 1fr; } }
 
 .matchPair { display: flex; align-items: center; margin-top: 6px; }
-.matchPair img { width: 104px; height: 70px; object-fit: cover; border: 3px solid #fff; border-radius: 14px; box-shadow: 0 10px 20px -10px rgb(11 22 40 / .5); }
+.matchPair img { width: 104px; height: 70px; object-fit: cover; border: 3px solid #fff; border-radius: 8px; box-shadow: 0 10px 20px -10px rgb(11 22 40 / .5); }
 .matchPair span { z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; margin: 0 -9px; border-radius: 50%; background: var(--navy); color: #ff5a5f; }
 .bubbles { display: grid; gap: 6px; margin-top: 6px; }
-.bubbles span { max-width: 85%; padding: 7px 12px; border-radius: 14px; font-size: 14px; line-height: 1.35; }
+.bubbles span { max-width: 85%; padding: 7px 12px; border-radius: 8px; font-size: 14px; line-height: 1.35; }
 .bubbles .bubbleIn { background: var(--canvas); border-bottom-left-radius: 4px; }
 .bubbles .bubbleOut { justify-self: end; background: var(--navy); color: #fff; border-bottom-right-radius: 4px; }
 
@@ -314,7 +314,7 @@
 }
 
 /* Safety, a short version of /safety: one panel, three rows. */
-.safety { margin: 20px 0 0; padding: 0 20px; list-style: none; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.safety { margin: 20px 0 0; padding: 0 20px; list-style: none; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
 .safety li { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 4px 14px; align-items: start; padding: 18px 0; }
 .safety li + li { border-top: 1px solid var(--line); }
 .safetyIcon { grid-row: span 2; display: grid; place-items: center; padding-top: 1px; color: var(--ink); }
@@ -345,13 +345,13 @@
 .landing .heroSub { max-width: 40ch; margin-top: 12px; font-size: 16.5px; line-height: 1.5; }
 .landing .hero .perks { margin-top: 0; justify-content: center; }
 
-.finder { padding: 16px; border-radius: 20px; background: #fff; color: var(--ink); box-shadow: 0 2px 4px rgb(0 0 0 / .12), 0 24px 48px -20px rgb(0 0 0 / .6); }
+.finder { padding: 16px; border-radius: 8px; background: #fff; color: var(--ink); box-shadow: 0 2px 4px rgb(0 0 0 / .12), 0 24px 48px -20px rgb(0 0 0 / .6); }
 .landing .finderTitle { margin-bottom: 12px; font: 800 20px/1.1 var(--font-display), sans-serif; color: var(--ink); }
 .finderGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
 .field { display: grid; gap: 6px; min-width: 0; }
 .field > span:first-child { font-size: 13px; font-weight: 700; line-height: 1.2; color: var(--ink2); }
 .field select, .field input {
-  width: 100%; height: 48px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px;
+  width: 100%; height: 48px; padding: 0 12px; border: 1px solid var(--line); border-radius: 4px;
   background: hsl(var(--surface-elevated)); color: var(--ink); font: 500 16px var(--font-body), sans-serif;
   transition: border-color .15s var(--ease), background-color .15s var(--ease);
 }
@@ -420,4 +420,4 @@
 /* Cards are the shared listing card; a phone shows one to a row. */
 .afterHero .grid { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 640px) { .afterHero .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1024px) { .afterHero .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .afterHero .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

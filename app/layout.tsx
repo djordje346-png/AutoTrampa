@@ -1,32 +1,20 @@
 import './globals.css';
 import type { Metadata, Viewport } from 'next';
-import { Barlow, Barlow_Condensed, Figtree } from 'next/font/google';
+import { Figtree } from 'next/font/google';
 import AppShell from '@/components/AppShell';
 import ErrorReporter from '@/components/ErrorReporter';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 
 /**
- * Barlow takes its shapes from road signs and licence plates, which suits a
- * car-swap site. One family in two widths: Barlow for reading, Barlow
- * Condensed for headlines and the doplata figures.
+ * One family for the whole site: Figtree. Headlines use its heavy weights,
+ * reading text its regular ones (`--font-display` points here, see globals.css).
  */
-const body = Barlow({
+const body = Figtree({
   subsets: ['latin', 'latin-ext'],
-  weight: ['400', '500', '600', '700'],
   variable: '--font-body',
   display: 'swap',
 });
-
-const display = Barlow_Condensed({
-  subsets: ['latin', 'latin-ext'],
-  weight: ['600', '700', '800'],
-  variable: '--font-display',
-  display: 'swap',
-});
-
-/** Listing cards are set in Figtree, from the approved card sketch. */
-const card = Figtree({ subsets: ['latin', 'latin-ext'], variable: '--font-card', display: 'swap' });
 
 const title = 'Zamena automobila uz doplatu, trampa auta u Srbiji | AutoTrampa';
 const description =
@@ -86,7 +74,7 @@ const themeInitScript = `
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="sr" className={`${body.variable} ${display.variable} ${card.variable}`} suppressHydrationWarning>
+    <html lang="sr" className={`${body.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>

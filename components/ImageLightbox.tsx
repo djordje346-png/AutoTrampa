@@ -211,7 +211,7 @@ export function ImageLightbox({
 
       {images.length > 1 && (
         <div
-          className="absolute top-4 left-4 z-20 bg-white/10 backdrop-blur-sm rounded-full px-3 py-1"
+          className="absolute top-4 left-4 z-20 bg-white/10 backdrop-blur-sm rounded px-3 py-1"
           onClick={(e) => e.stopPropagation()}
         >
           <span className="text-xs font-bold text-white">

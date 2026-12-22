@@ -142,7 +142,7 @@ export default function SearchClient() {
             <button
               onClick={() => setFiltersOpen(true)}
               type="button"
-              className="flex min-h-[36px] flex-shrink-0 items-center gap-1.5 rounded-full border border-surface bg-elevated px-3 text-[13px] font-semibold text-app-secondary transition-colors hover:border-brand-500/40 dark:border-surface lg:hidden"
+              className="flex min-h-[36px] flex-shrink-0 items-center gap-1.5 rounded-lg border border-surface bg-elevated px-3 text-[13px] font-semibold text-app-secondary transition-colors hover:border-brand-500/40 dark:border-surface lg:hidden"
             >
               <SlidersHorizontal size={12} />
               Filteri

@@ -17,7 +17,7 @@ const config: Config = {
         'gradient-conic':
           'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
       },
-      // Barlow Condensed is already narrow: tight tracking only nudges it.
+      // Headlines only need a nudge of tight tracking.
       letterSpacing: {
         tighter: '-0.015em',
         tight: '-0.01em',
@@ -27,10 +27,17 @@ const config: Config = {
         heading: ['var(--font-display)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         display: ['var(--font-display)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
+      // One radius scale (AutoScout24's): 4px for fields and small labels, 8px for
+      // buttons, cards and panels. `full` is only for dots, counters, avatars and
+      // round icon buttons.
       borderRadius: {
-        lg: 'var(--radius)',
-        md: 'calc(var(--radius) - 2px)',
-        sm: 'calc(var(--radius) - 4px)',
+        sm: '4px',
+        DEFAULT: '4px',
+        md: '8px',
+        lg: '8px',
+        xl: '8px',
+        '2xl': '8px',
+        '3xl': '16px', // bottom sheets
       },
       colors: {
         background: 'hsl(var(--background))',

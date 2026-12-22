@@ -29,7 +29,7 @@ interface FilterGroupsProps {
 const FUEL_TYPES: FuelType[] = ['Diesel', 'Petrol', 'LPG', 'CNG', 'Hybrid', 'Electric'];
 
 const GROUP_TITLE = 'text-[11px] font-bold uppercase tracking-[0.08em] text-app-muted';
-const CHIP_BASE = 'control-focus rounded-full border px-2.5 py-1 text-[12px] font-semibold transition-colors';
+const CHIP_BASE = 'control-focus rounded-lg border px-2.5 py-1 text-[12px] font-semibold transition-colors';
 const CHIP_ON = 'border-control bg-control text-control-foreground hover:bg-control-hover';
 const CHIP_OFF = 'border-surface bg-elevated text-app-secondary hover:border-control/60 dark:border-surface';
 const NUM_INPUT =

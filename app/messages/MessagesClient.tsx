@@ -99,7 +99,7 @@ function MessageHistory({
             <div key={msg.id}>
               {showDay && (
                 <div className="my-4 flex justify-center">
-                  <span className="rounded-full bg-elevated px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-app-muted">
+                  <span className="rounded bg-elevated px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-app-muted">
                     {day}
                   </span>
                 </div>
@@ -321,7 +321,7 @@ function ConversationThread({
           maxLength={1000}
           placeholder="Napiši poruku..."
           aria-label="Poruka"
-          className="min-w-0 flex-1 rounded-full border border-surface bg-elevated px-4 py-2.5 text-sm text-app-primary transition-colors placeholder:text-app-muted focus:border-brand-500 focus:outline-none dark:border-surface dark:text-app-primary"
+          className="min-w-0 flex-1 rounded-lg border border-surface bg-elevated px-4 py-2.5 text-sm text-app-primary transition-colors placeholder:text-app-muted focus:border-brand-500 focus:outline-none dark:border-surface dark:text-app-primary"
         />
         <button
           onClick={onSend}

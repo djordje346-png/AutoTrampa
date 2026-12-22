@@ -114,7 +114,7 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
     : null;
 
   return (
-    <section className="relative mx-auto max-h-[calc(100dvh-2rem)] w-full max-w-[460px] overflow-y-auto overscroll-contain rounded-[1.75rem] border border-surface bg-card-surface text-app-primary shadow-2xl shadow-zinc-950/25 dark:border-surface dark:bg-card-surface dark:text-app-primary sm:max-h-[calc(100dvh-3rem)]">
+    <section className="relative mx-auto max-h-[calc(100dvh-2rem)] w-full max-w-[460px] overflow-y-auto overscroll-contain rounded-lg border border-surface bg-card-surface text-app-primary shadow-2xl shadow-zinc-950/25 dark:border-surface dark:bg-card-surface dark:text-app-primary sm:max-h-[calc(100dvh-3rem)]">
       <div className="p-5 sm:p-8">
         <div className="mb-5 flex justify-center sm:mb-6">
           <span className="inline-flex items-center gap-2" translate="no">
