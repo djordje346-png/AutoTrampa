@@ -46,8 +46,6 @@ export function FeedCardPhoto({ car, showDemoBadge = true }: FeedCardPhotoProps)
         </div>
       )}
 
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/10" aria-hidden="true" />
-
       {showDemoBadge && !car.ownerId && (
         <span className="pointer-events-none absolute left-3 top-3 z-10 rounded-full bg-black/70 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
           Demo

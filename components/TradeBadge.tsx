@@ -17,10 +17,17 @@ const TONE_STYLES = {
   },
 } as const;
 
+const SOFT = {
+  'they-add': 'bg-tone-positive-surface text-tone-positive',
+  'you-add': 'bg-tone-negative-surface text-tone-negative',
+  even: 'bg-tone-info-surface text-tone-info',
+} as const;
+
 interface TradeBadgeProps {
   trade: TradeLabel;
   compact?: boolean;
-  variant?: 'default' | 'photo' | 'card';
+  /** `soft` is the pale pill beside the price on a listing card. */
+  variant?: 'default' | 'photo' | 'card' | 'soft';
   className?: string;
 }
 
@@ -31,6 +38,14 @@ export default function TradeBadge({ trade, compact = false, variant = 'default'
   const label = compact ? trade.short : isPhotoBadge && trade.tone !== 'even'
     ? `${trade.tone === 'you-add' ? 'Doplata' : 'Dobijaš'} ${formatEuro(Math.abs(trade.diff))}`
     : trade.label;
+
+  if (variant === 'soft') {
+    return (
+      <span className={`max-w-full whitespace-nowrap rounded-md px-2.5 py-1.5 text-[13px] font-extrabold leading-none tabular-nums ${SOFT[trade.tone]} ${className}`}>
+        {trade.label}
+      </span>
+    );
+  }
 
   // The doplata is AutoTrampa's signature: always a small plate (square
   // corners, inner rule, condensed figures), the same on every screen.
