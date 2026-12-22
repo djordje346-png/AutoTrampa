@@ -254,7 +254,7 @@ export default function GarageClient() {
                       {brandLabel(car.brand)} {modelLabel(car.model)}
                     </Link>
                   </h2>
-                  <p className="text-[13px] leading-snug text-app-secondary tabular-nums">
+                  <p className="truncate text-[13px] leading-snug text-app-secondary tabular-nums">
                     {[car.year || null, formatKm(car.mileage), car.specs.fuelType ? fuelLabel(car.specs.fuelType) : null, car.city || null].filter(Boolean).join(' · ')}
                   </p>
                   <p className="text-[22px] font-extrabold leading-tight tabular-nums">{formatEuro(car.price)}</p>
