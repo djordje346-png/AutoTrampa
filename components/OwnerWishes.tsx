@@ -32,7 +32,7 @@ function rows(w: Wishes) {
   });
   const out: [string, string][] = [];
   if (w.money) out.push(['Doplata', MONEY[w.money]]);
-  if (bodies.length) out.push(['Karoserija', bodies.join(', ')]);
+  if (bodies.length) out.push(['Karoserija', bodies.length >= 9 ? 'Sve vrste' : bodies.join(', ')]);
   if (models.length) out.push(['Modeli', models.join(', ')]);
   if (w.radius_km != null && (out.length || w.radius_km !== DEFAULT_RADIUS)) {
     out.push(['Udaljenost', w.radius_km >= 550 ? 'Cela Srbija' : `Do ${w.radius_km} km`]);
