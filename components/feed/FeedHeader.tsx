@@ -119,7 +119,7 @@ export function FeedHeader({ feed }: { feed: FeedState }) {
                   disabled={!showTrade && key !== 'all'}
                   title={!showTrade && key !== 'all' ? 'Dodaj svoj auto da koristiš filtere doplate' : undefined}
                   onClick={() => { void setTradeDirection(key); }}
-                  className={`control-focus flex-shrink-0 rounded-full border px-3 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45 ${
+                  className={`control-focus flex-shrink-0 rounded-lg border px-3 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45 ${
                     preferences.tradePreference === key
                       ? 'border-control bg-control text-control-foreground hover:bg-control-hover'
                       : 'border-surface bg-elevated text-app-secondary hover:bg-hover-surface hover:border-control/40 hover:text-app-primary'

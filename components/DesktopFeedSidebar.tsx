@@ -195,7 +195,7 @@ export function DesktopFeedSidebar({
                 key={key}
                 onClick={() => onTradeChange(key)}
                 aria-pressed={tradeValue === key}
-                className={`control-focus min-h-8 rounded-full border px-2 py-1 text-[9px] font-semibold leading-tight transition-colors ${
+                className={`control-focus min-h-8 rounded-lg border px-2 py-1 text-[9px] font-semibold leading-tight transition-colors ${
                   tradeValue === key
                     ? 'border-control bg-control text-control-foreground hover:bg-control-hover'
                     : 'border-surface bg-elevated text-app-secondary hover:border-control/60 dark:border-surface dark:text-app-secondary'

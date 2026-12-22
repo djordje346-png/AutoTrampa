@@ -309,7 +309,7 @@ export default function SwapFinderClient() {
                 Karoserija
                 <span className="relative">
                   <select value={wanted ?? ''} onChange={(e) => { setWanted((e.target.value || null) as BodyType | null); setShown(PAGE); }}
-                    className="control-focus min-h-[40px] appearance-none rounded-full border border-surface bg-elevated pl-3.5 pr-8 text-[13px] font-semibold text-app-primary">
+                    className="control-focus min-h-[40px] appearance-none rounded border border-surface bg-elevated pl-3.5 pr-8 text-[13px] font-semibold text-app-primary">
                     <option value="">Bilo koja</option>
                     {WANTED.map((body) => <option key={body} value={body}>{body === 'MPV' ? 'Monovolumen' : BODY_LABELS[body]}</option>)}
                   </select>
@@ -325,7 +325,7 @@ export default function SwapFinderClient() {
                   const on = payLimit === limit;
                   return (
                     <button key={String(limit)} type="button" aria-pressed={on} onClick={() => { setPayLimit(limit); setShown(PAGE); }}
-                      className={`control-focus min-h-[40px] rounded-full border px-3.5 text-[13px] font-semibold transition-colors ${on ? 'border-control bg-control text-control-foreground' : 'border-surface bg-elevated text-app-secondary hover:bg-hover-surface'}`}>
+                      className={`control-focus min-h-[40px] rounded-lg border px-3.5 text-[13px] font-semibold transition-colors ${on ? 'border-control bg-control text-control-foreground' : 'border-surface bg-elevated text-app-secondary hover:bg-hover-surface'}`}>
                       {limit == null ? 'Bilo koliko' : `do ${formatEuro(limit)}`}
                     </button>
                   );

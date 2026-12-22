@@ -89,7 +89,7 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                   <div className="app-swipe-card relative w-full max-w-sm lg:max-w-2xl">
                     {/* Next card peeking behind */}
                     {swipeCars[swipeIndex + 1] && (
-                      <div className="absolute inset-0 overflow-hidden rounded-[14px] border border-surface bg-card-surface shadow-lg dark:border-surface dark:bg-card-surface" style={{ transform: 'translateY(10px) scale(0.95)', opacity: 0.5 }}>
+                      <div className="absolute inset-0 overflow-hidden rounded-lg border border-surface bg-card-surface shadow-lg dark:border-surface dark:bg-card-surface" style={{ transform: 'translateY(10px) scale(0.95)', opacity: 0.5 }}>
                         <div className="relative aspect-[4/3] w-full sm:aspect-[16/10]">
                           <img src={swipeCars[swipeIndex + 1].image} alt="" className="w-full h-full object-cover opacity-60" draggable={false} />
                         </div>
@@ -98,7 +98,7 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
 
                     {/* Active card */}
                     <div
-                      className="listing-card listing-card-minimal group/card relative w-full overflow-hidden rounded-[14px] border border-surface bg-card-surface shadow-xl select-none touch-pan-y dark:border-surface lg:max-w-2xl lg:touch-none"
+                      className="listing-card listing-card-minimal group/card relative w-full overflow-hidden rounded-lg border border-surface bg-card-surface shadow-xl select-none touch-pan-y dark:border-surface lg:max-w-2xl lg:touch-none"
                       style={{
                         transform: `translateX(${dragX}px) rotate(${dragX * 0.08}deg)`,
                         transition: isAnimating ? 'transform 0.3s ease-out, opacity 0.3s ease-out' : 'none',
@@ -117,7 +117,7 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
 
                         {!swipeCar.ownerId && <span className="pointer-events-none absolute bottom-3 left-3 text-[10px] font-bold uppercase tracking-wide text-white drop-shadow">Demo</span>}
                         {swipeIsSmartSwap && (
-                          <span className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-sm">
+                          <span className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-1 rounded bg-black/55 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-sm">
                             <Sparkles size={12} aria-hidden="true" />Dobro se poklapa
                           </span>
                         )}

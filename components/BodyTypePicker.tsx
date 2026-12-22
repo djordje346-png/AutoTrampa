@@ -19,7 +19,7 @@ interface BodyTypePickerProps {
 const LAYOUTS = {
   form: {
     group: 'flex gap-2 overflow-x-auto overscroll-x-contain px-1 pb-2 pt-1 [scrollbar-width:thin] lg:grid lg:grid-cols-9 lg:overflow-visible lg:px-0 lg:pb-0 lg:pt-0',
-    button: 'min-h-[44px] shrink-0 flex-row gap-2 rounded-full px-3 py-1.5 lg:min-h-[66px] lg:flex-col lg:gap-0.5 lg:rounded-xl lg:px-1 lg:py-1.5',
+    button: 'min-h-[44px] shrink-0 flex-row gap-2 rounded-lg px-3 py-1.5 lg:min-h-[66px] lg:flex-col lg:gap-0.5 lg:rounded-xl lg:px-1 lg:py-1.5',
     silhouette: 'h-5 w-[52px] shrink-0 lg:h-7 lg:w-[76px] lg:max-w-full',
     label: 'text-xs lg:flex lg:min-h-[24px] lg:items-center lg:justify-center lg:text-xs lg:leading-4',
     check: 'hidden lg:flex',

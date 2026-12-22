@@ -140,13 +140,13 @@ export default async function SeoLandingPage({ params }: PageProps) {
         <h2 id="jos" className="font-heading text-xl font-bold text-app-primary">{page.kind === 'city' ? 'Zamena automobila u drugim gradovima' : 'Zamena drugih marki'}</h2>
         <ul className="mt-3 flex flex-wrap gap-2">
           {related.filter(item => item.slug !== page.slug).map(item => (
-            <li key={item.slug}><Link href={`/zamena-auta/${item.slug}`} className="inline-flex min-h-[40px] items-center rounded-full border border-surface bg-card-surface px-4 text-sm font-medium text-app-secondary hover:bg-hover-surface hover:text-app-primary">{item.name}</Link></li>
+            <li key={item.slug}><Link href={`/zamena-auta/${item.slug}`} className="inline-flex min-h-[40px] items-center rounded-lg border border-surface bg-card-surface px-4 text-sm font-medium text-app-secondary hover:bg-hover-surface hover:text-app-primary">{item.name}</Link></li>
           ))}
         </ul>
         <h2 className="mt-8 font-heading text-xl font-bold text-app-primary">{page.kind === 'city' ? 'Zamena po marki' : 'Zamena po gradu'}</h2>
         <ul className="mt-3 flex flex-wrap gap-2">
           {other.map(item => (
-            <li key={item.slug}><Link href={`/zamena-auta/${item.slug}`} className="inline-flex min-h-[40px] items-center rounded-full border border-surface bg-card-surface px-4 text-sm font-medium text-app-secondary hover:bg-hover-surface hover:text-app-primary">{item.name}</Link></li>
+            <li key={item.slug}><Link href={`/zamena-auta/${item.slug}`} className="inline-flex min-h-[40px] items-center rounded-lg border border-surface bg-card-surface px-4 text-sm font-medium text-app-secondary hover:bg-hover-surface hover:text-app-primary">{item.name}</Link></li>
           ))}
         </ul>
       </section>

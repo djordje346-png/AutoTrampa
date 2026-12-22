@@ -71,7 +71,7 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
             </button>
           )}
         </div>
-        {!car.ownerId && <span className="pointer-events-none absolute bottom-2.5 left-3 z-20 rounded-[4px] bg-black/60 px-1.5 py-0.5 text-[12px] font-semibold text-white">Demo</span>}
+        {!car.ownerId && <span className="pointer-events-none absolute bottom-2.5 left-3 z-20 rounded bg-black/60 px-1.5 py-0.5 text-[12px] font-semibold text-white">Demo</span>}
       </div>
 
       <div className="relative flex min-w-0 flex-1 flex-col gap-1.5 p-3 [container-type:inline-size]">
@@ -82,7 +82,7 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
           {trade && <TradeBadge trade={trade} variant="soft" />}
         </div>
         {favoriteModel && (
-          <span className="mt-1 inline-flex w-fit items-center gap-1 rounded-[4px] bg-brand-500/15 px-1.5 py-1 text-[12px] font-semibold leading-none text-brand-text">
+          <span className="mt-1 inline-flex w-fit items-center gap-1 rounded bg-brand-500/15 px-1.5 py-1 text-[12px] font-semibold leading-none text-brand-text">
             <Star size={12} fill="currentColor" aria-hidden="true" />Omiljeni model
           </span>
         )}
@@ -91,20 +91,20 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
           <div className="relative z-20 mt-auto flex min-w-0 items-stretch gap-2 pt-2">
             {offerId ? (
               <Link href={`/messages?tab=offers&offer=${offerId}`} aria-label={`Pogledaj ponudu za ${title}`}
-                className="inline-flex h-11 min-w-0 flex-1 items-center justify-center rounded-[10px] border border-brand-500/40 bg-brand-500/10 px-3 text-[13px] font-semibold leading-none text-brand-text transition-colors hover:bg-brand-500/20">
+                className="inline-flex h-11 min-w-0 flex-1 items-center justify-center rounded-lg border border-brand-500/40 bg-brand-500/10 px-3 text-[13px] font-semibold leading-none text-brand-text transition-colors hover:bg-brand-500/20">
                 Pogledaj ponudu
               </Link>
             ) : onOffer ? (
               <button type="button" onClick={(event) => { event.preventDefault(); event.stopPropagation(); onOffer(car); }}
                 aria-label={`Ponudi zamenu za ${title}`}
-                className="inline-flex h-11 min-w-0 flex-1 items-center justify-center rounded-[10px] bg-brand-500 px-3 text-[13px] font-semibold leading-none text-on-accent transition-colors hover:bg-brand-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500">
+                className="inline-flex h-11 min-w-0 flex-1 items-center justify-center rounded-lg bg-brand-500 px-3 text-[13px] font-semibold leading-none text-on-accent transition-colors hover:bg-brand-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500">
                 Ponudi zamenu
               </button>
             ) : null}
             {onMessage && (
               <button type="button" disabled={messaging} aria-label={`Pošalji poruku za ${title}`} title="Pošalji poruku vlasniku"
                 onClick={(event) => { event.preventDefault(); event.stopPropagation(); onMessage(car); }}
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[10px] border border-surface text-app-secondary transition-colors hover:bg-hover-surface hover:text-app-primary disabled:opacity-50"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-surface text-app-secondary transition-colors hover:bg-hover-surface hover:text-app-primary disabled:opacity-50"
                 aria-busy={messaging}>
                 <MessageCircle size={18} aria-hidden="true" />
               </button>

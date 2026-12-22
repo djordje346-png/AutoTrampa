@@ -224,22 +224,22 @@ export default function GarageClient() {
               >
                 <img src={car.image} alt={`${brandLabel(car.brand)} ${modelLabel(car.model)}`} className="absolute inset-0 h-full w-full object-cover" />
                 {images.length > 1 && (
-                  <span className="absolute left-3 top-3 rounded-full bg-black/70 px-2 py-1 text-[10px] font-bold text-white backdrop-blur-sm">
+                  <span className="absolute left-3 top-3 rounded bg-black/70 px-2 py-1 text-[10px] font-bold text-white backdrop-blur-sm">
                     {images.length} slika
                   </span>
                 )}
                 {car.status === 'hidden' && (
-                  <span className="absolute bottom-3 left-3 rounded-full bg-black/70 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
+                  <span className="absolute bottom-3 left-3 rounded bg-black/70 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
                     Sakriven
                   </span>
                 )}
                 {car.status === 'traded' && (
-                  <span className="absolute bottom-3 left-3 rounded-full bg-black/70 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
+                  <span className="absolute bottom-3 left-3 rounded bg-black/70 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
                     Zamenjen
                   </span>
                 )}
                 {isSelected && (
-                  <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-brand-500 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-on-accent">
+                  <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded bg-brand-500 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-on-accent">
                     <Check size={11} strokeWidth={3} />
                     Aktivno
                   </span>
@@ -265,7 +265,7 @@ export default function GarageClient() {
                     <button
                       onClick={() => openEditForm(car)}
                       aria-label={`Izmeni oglas: ${carTitle(car)}`}
-                      className="inline-flex h-10 min-w-0 items-center justify-center gap-1.5 rounded-[10px] border border-brand-500/45 bg-brand-500/10 px-2 text-[12px] font-semibold text-brand-text transition-colors hover:bg-brand-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/60 focus-visible:ring-offset-2 dark:text-brand-500 sm:text-[13px]"
+                      className="inline-flex h-10 min-w-0 items-center justify-center gap-1.5 rounded-lg border border-brand-500/45 bg-brand-500/10 px-2 text-[12px] font-semibold text-brand-text transition-colors hover:bg-brand-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/60 focus-visible:ring-offset-2 dark:text-brand-500 sm:text-[13px]"
                     >
                       <Edit3 size={14} className="shrink-0" />
                       Izmeni oglas
@@ -273,7 +273,7 @@ export default function GarageClient() {
                     <button
                       onClick={() => setPendingDelete(car)}
                       aria-label={`Obriši ${brandLabel(car.brand)} ${modelLabel(car.model)} iz garaže`}
-                      className="inline-flex h-10 min-w-0 items-center justify-center gap-1.5 rounded-[10px] border border-tone-negative/30 bg-transparent px-2 text-[12px] font-medium text-tone-negative transition-colors hover:bg-tone-negative-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tone-negative focus-visible:ring-offset-2 sm:text-[13px]"
+                      className="inline-flex h-10 min-w-0 items-center justify-center gap-1.5 rounded-lg border border-tone-negative/30 bg-transparent px-2 text-[12px] font-medium text-tone-negative transition-colors hover:bg-tone-negative-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tone-negative focus-visible:ring-offset-2 sm:text-[13px]"
                     >
                       <Trash2 size={14} className="shrink-0" />
                       Obriši

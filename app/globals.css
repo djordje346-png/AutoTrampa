@@ -30,7 +30,7 @@
     --border: 215.29 34.69% 90.39%;
     --input: 215.29 34.69% 90.39%;
     --ring: 20.14 76.84% 37.25%;
-    --radius: 0.75rem;
+    --radius: 0.5rem;
 
     /* Denim blue denotes selections and switches with light labels. */
     --control: 26.03 90.43% 59.02%;
@@ -107,7 +107,7 @@
     --border: 215.38 31.2% 24.51%;
     --input: 215.38 31.2% 24.51%;
     --ring: 26.03 90.43% 59.02%;
-    --radius: 0.75rem;
+    --radius: 0.5rem;
 
     /* Denim blue denotes selections and switches with light labels. */
     --control: 26.03 90.43% 59.02%;
@@ -418,7 +418,7 @@
   /* Keep image compositing inside the same curve throughout hover zoom. */
   .listing-card { transform: translateZ(0); }
   /* Shared visual rhythm: consistent card border, radius and interactive focus. */
-  .listing-card { border-radius: 12px; }
+  .listing-card { border-radius: 8px; }
   /* Minimal listing: subtle navy depth, with no warm/orange corner glow. */
   .dark .listing-card-minimal > div:last-child {
     background-color: #141F32;
@@ -433,14 +433,14 @@
   .app-header-car {
     display: flex; align-items: center; gap: 6px; min-width: 0;
     width: fit-content; max-width: min(55vw, 240px); height: 44px; padding: 5px 8px;
-    border: 1px solid hsl(var(--border-brand-dark)); border-radius: 11px;
+    border: 1px solid hsl(var(--border-brand-dark)); border-radius: 8px;
     background: rgb(255 255 255 / .045); color: hsl(var(--text-brand-dark-primary));
   }
   .app-header-car:hover, .app-header-car[data-state=open] { background: rgb(255 255 255 / .09); }
   .app-header-car:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
   .app-header-car small { display: block; font-size: 8px; line-height: 1.25; letter-spacing: .08em; text-transform: uppercase; color: hsl(var(--text-brand-dark-secondary)); }
   .app-header-car strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; line-height: 1.5; }
-  .app-header-car-photo { display: none; width: 24px; height: 28px; flex-shrink: 0; align-items: center; justify-content: center; overflow: hidden; border-radius: 7px; }
+  .app-header-car-photo { display: none; width: 24px; height: 28px; flex-shrink: 0; align-items: center; justify-content: center; overflow: hidden; border-radius: 8px; }
   .app-header-car-photo img { width: 100%; height: 100%; object-fit: cover; }
   .app-header-car-empty { justify-content: center; font-size: 11px; font-weight: 600; color: hsl(var(--primary)); }
   .app-swipe-view { top: 64px; bottom: calc(65px + env(safe-area-inset-bottom, 0px)); z-index: 40; }
@@ -468,7 +468,7 @@
   }
   .app-header-icon {
     display: inline-flex; align-items: center; justify-content: center;
-    height: 36px; width: 32px; border-radius: 9px;
+    height: 36px; width: 32px; border-radius: 8px;
     color: hsl(var(--text-brand-dark-secondary));
   }
   .app-header-icon:hover, .app-header-icon[data-state=open] { background: rgb(255 255 255 / .06); }
@@ -493,7 +493,7 @@
     flex-shrink: 0;
     align-items: center;
     gap: 0.625rem;
-    border-radius: 0.75rem;
+    border-radius: 8px;
     color: hsl(var(--text-brand-dark-primary));
   }
   .carbon-nav-link, .carbon-header-cta {
@@ -504,7 +504,7 @@
     gap: 0.5rem;
     height: 2.75rem;
     padding: 0 0.75rem;
-    border-radius: 0.75rem;
+    border-radius: 8px;
     font-family: var(--font-display),  ui-sans-serif, system-ui, sans-serif;
     font-size: 15px;
     line-height: 1.25;
@@ -617,7 +617,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 0.75rem;
+  border-radius: 8px;
   background-color: hsl(var(--primary));
   padding: 0.75rem 1.5rem;
   color: hsl(var(--primary-foreground));
@@ -649,7 +649,7 @@
 }
 
 .btn-primary-compact {
-  border-radius: 0.75rem;
+  border-radius: 8px;
   padding: 0.5rem 0.75rem;
 }
 
@@ -689,7 +689,7 @@ button, a {
   .btn-primary,
   .btn-primary-compact,
   .carbon-header-cta {
-    border-radius: 12px;
+    border-radius: 8px;
     font-weight: 700;
     transition-property: transform, background-color, box-shadow;
     transition-duration: 200ms;
@@ -733,7 +733,7 @@ button, a {
 ) {
   /* One control radius for the whole site, the same 12px as the landing. Round
      icon buttons and pill chips keep their own rounded-full. */
-  border-radius: 12px !important;
+  border-radius: 8px !important;
 }
 
 /* Buttons with text keep a consistent premium visual rhythm.
@@ -762,7 +762,7 @@ button, a {
   height: 40px;
   min-height: 40px;
   padding-inline: 18px;
-  border-radius: 12px;
+  border-radius: 8px;
   font-size: 15px;
   line-height: 1;
   font-weight: 700;
@@ -783,10 +783,17 @@ button, a {
     font-size: 17px;
   }
   .carbon-header .carbon-menu-link + .carbon-menu-link { border-top: 1px solid hsl(var(--text-brand-dark-primary) / 0.06); border-radius: 0; }
-  .carbon-header .carbon-menu-link[aria-current] { border-radius: 12px; }
+  .carbon-header .carbon-menu-link[aria-current] { border-radius: 8px; }
   .carbon-header #public-mobile-menu .carbon-header-cta {
     min-height: 48px;
     font-size: 16px;
     width: 100%;
   }
+}
+
+/* Every form field shares one corner, whatever utility a screen put on it. */
+input:not([type='checkbox']):not([type='radio']):not([type='range']),
+select,
+textarea {
+  border-radius: 4px !important;
 }

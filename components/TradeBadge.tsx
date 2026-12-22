@@ -51,7 +51,7 @@ export default function TradeBadge({ trade, compact = false, variant = 'default'
   // corners, inner rule, condensed figures), the same on every screen.
   return (
     <span
-      className={`inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-[4px] font-display font-bold leading-none text-white shadow-[0_2px_8px_rgba(0,0,0,0.2)] ring-1 ring-inset ring-white/35 ${backgroundClass} ${
+      className={`inline-flex min-w-0 max-w-full items-center gap-1.5 rounded font-display font-bold leading-none text-white shadow-[0_2px_8px_rgba(0,0,0,0.2)] ring-1 ring-inset ring-white/35 ${backgroundClass} ${
         isPhotoBadge ? 'min-h-[28px] px-2.5 py-1 text-[15px]' : compact ? 'px-1.5 py-1 text-[12px]' : 'px-2.5 py-1.5 text-[14px]'
       } ${className}`}
       aria-label={trade.label}

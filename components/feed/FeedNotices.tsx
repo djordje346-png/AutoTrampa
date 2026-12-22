@@ -57,14 +57,14 @@ export function FeedNotices({ feed }: { feed: FeedState }) {
           <section className="app-container mt-3 space-y-3" aria-label="Filteri">
             <div className="min-w-0">
               <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide" aria-label="Brzi filteri">
-                <button type="button" onClick={() => setFiltersOpen(true)} aria-label={`Svi filteri${activeFilters > 0 ? ` (${activeFilters} aktivnih)` : ''}`} className={`control-focus inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-semibold transition-colors ${activeFilters > 0 ? 'border-control text-app-primary' : 'border-surface bg-elevated text-app-secondary'}`}>
+                <button type="button" onClick={() => setFiltersOpen(true)} aria-label={`Svi filteri${activeFilters > 0 ? ` (${activeFilters} aktivnih)` : ''}`} className={`control-focus inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${activeFilters > 0 ? 'border-control text-app-primary' : 'border-surface bg-elevated text-app-secondary'}`}>
                   <SlidersHorizontal size={13} aria-hidden="true" />Filteri
                   {activeFilters > 0 && <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-control px-1 text-[10px] font-bold text-control-foreground">{activeFilters}</span>}
                 </button>
                 {QUICK_FILTERS.map(({ key, label, isOn, toggle }) => {
                   const on = key === 'all' ? !QUICK_FILTERS.some((chip) => chip.key !== 'all' && chip.isOn(filters)) : isOn(filters);
                   return (
-                    <button key={key} type="button" aria-pressed={on} onClick={() => { updateFilters(toggle(filters)); setSwipeIndex(0); }} className={`control-focus shrink-0 rounded-full border px-3 py-2 text-xs font-semibold transition-colors ${on ? 'border-control bg-control text-control-foreground' : 'border-surface bg-elevated text-app-secondary dark:border-surface'}`}>{label}</button>
+                    <button key={key} type="button" aria-pressed={on} onClick={() => { updateFilters(toggle(filters)); setSwipeIndex(0); }} className={`control-focus shrink-0 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${on ? 'border-control bg-control text-control-foreground' : 'border-surface bg-elevated text-app-secondary dark:border-surface'}`}>{label}</button>
                   );
                 })}
               </div>
