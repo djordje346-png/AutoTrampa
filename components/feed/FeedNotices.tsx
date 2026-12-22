@@ -40,7 +40,7 @@ export function FeedNotices({ feed }: { feed: FeedState }) {
   return (
     <>
         {viewMode === 'grid' && isLoggedIn && selectedCar && (
-          <div className="app-container mt-4 hidden desktop:block">
+          <div className="app-container mt-6 hidden desktop:block">
             <DesktopFeedOverview
               cars={cars}
               selectedCar={selectedCar}
@@ -54,7 +54,7 @@ export function FeedNotices({ feed }: { feed: FeedState }) {
         )}
 
         {viewMode === 'grid' && authReady && isLoggedIn && (
-          <section className="app-container mt-3 space-y-3" aria-label="Filteri">
+          <section className="app-container mt-3 space-y-3 desktop:mt-5" aria-label="Filteri">
             <div className="min-w-0">
               <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide" aria-label="Brzi filteri">
                 <button type="button" onClick={() => setFiltersOpen(true)} aria-label={`Svi filteri${activeFilters > 0 ? ` (${activeFilters} aktivnih)` : ''}`} className={`control-focus inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${activeFilters > 0 ? 'border-control text-app-primary' : 'border-surface bg-elevated text-app-secondary'}`}>

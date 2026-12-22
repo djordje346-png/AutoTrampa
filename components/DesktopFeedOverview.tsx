@@ -52,35 +52,39 @@ export function DesktopFeedOverview({
   }, [carPickerOpen]);
 
   return (
-    <section className="relative z-20 flex min-w-0 items-center gap-3" aria-label="Tvoj auto za zamenu">
-      <div className="relative w-[360px] min-w-0" ref={carPickerRef}>
-        <button
-          type="button"
-          onClick={() => setCarPickerOpen((open) => !open)}
-          aria-expanded={carPickerOpen}
-          aria-label={`Izabrano vozilo: ${brandLabel(selectedCar.brand)} ${modelLabel(selectedCar.model)}. Promeni vozilo`}
-          className="control-focus flex h-16 w-full min-w-0 items-center gap-3 rounded-lg border border-surface bg-card-surface py-2 pl-2 pr-3 text-left transition-colors hover:border-brand-500/50"
-        >
-          <span className="h-12 w-16 flex-shrink-0 overflow-hidden rounded bg-elevated">
-            {selectedCar.image ? (
-              <img src={selectedCar.image} alt="" className="h-full w-full object-cover" />
-            ) : (
-              <span className="flex h-full items-center justify-center text-app-muted"><CarFront size={22} /></span>
-            )}
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-bold text-app-primary">
-              {brandLabel(selectedCar.brand)} {modelLabel(selectedCar.model)} {displayValue(selectedCar.generation)}
+    <section className="relative z-20 flex min-w-0 items-center justify-between gap-6" aria-label="Tvoj auto za zamenu">
+      <div className="relative min-w-0" ref={carPickerRef}>
+        <h1 className="min-w-0">
+          <button
+            type="button"
+            onClick={() => setCarPickerOpen((open) => !open)}
+            aria-expanded={carPickerOpen}
+            aria-label={`Zamene za ${brandLabel(selectedCar.brand)} ${modelLabel(selectedCar.model)}. Promeni vozilo`}
+            className="control-focus group flex min-w-0 items-center gap-4 rounded-lg text-left"
+          >
+            <span className="h-16 w-24 flex-shrink-0 overflow-hidden rounded-lg bg-elevated">
+              {selectedCar.image ? (
+                <img src={selectedCar.image} alt="" className="h-full w-full object-cover" />
+              ) : (
+                <span className="flex h-full items-center justify-center text-app-muted"><CarFront size={24} /></span>
+              )}
             </span>
-            <span className="mt-0.5 block truncate text-xs text-app-secondary">
-              {formatYear(selectedCar.year)} · {fuelLabel(selectedCar.specs.fuelType)} · {formatKm(selectedCar.mileage)}
+            <span className="min-w-0">
+              <span className="flex min-w-0 items-center gap-2">
+                <span className="truncate text-2xl font-extrabold leading-tight tracking-tight text-app-primary">
+                  Zamene za {brandLabel(selectedCar.brand)} {modelLabel(selectedCar.model)}
+                </span>
+                <ChevronDown size={22} className={`flex-shrink-0 text-app-muted transition-transform group-hover:text-brand-text ${carPickerOpen ? 'rotate-180' : ''}`} />
+              </span>
+              <span className="mt-1 block truncate text-sm font-normal text-app-secondary">
+                {[displayValue(selectedCar.generation), formatYear(selectedCar.year), fuelLabel(selectedCar.specs.fuelType), formatKm(selectedCar.mileage)].filter(Boolean).join(' · ')}
+              </span>
             </span>
-          </span>
-          <ChevronDown size={17} className={`flex-shrink-0 text-app-muted transition-transform ${carPickerOpen ? 'rotate-180' : ''}`} />
-        </button>
+          </button>
+        </h1>
 
         {carPickerOpen && (
-          <div className="absolute left-0 right-0 top-full z-50 mt-2 max-h-72 overflow-y-auto rounded-lg border border-surface bg-card-surface p-2 shadow-xl">
+          <div className="absolute left-0 top-full z-50 mt-2 w-80 max-h-72 overflow-y-auto rounded-lg border border-surface bg-card-surface p-2 shadow-xl">
             <p className="px-2 pb-1 pt-1 text-xs font-semibold text-app-secondary dark:text-app-secondary">Moja vozila</p>
             {cars.map((car) => {
               const active = car.id === selectedId;
@@ -123,16 +127,17 @@ export function DesktopFeedOverview({
         )}
       </div>
 
-      <MobilePreferences key={selectedCar.id} hasGarageCar compactTrigger />
-
-      <button
-        type="button"
-        onClick={onOpenSwipe}
-        className="control-focus ml-auto flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-brand-dark px-7 text-sm font-semibold text-brand-dark-primary transition-colors hover:bg-brand-dark/90"
-      >
-        <Sparkles size={17} />
-        Svajp
-      </button>
+      <div className="flex flex-shrink-0 items-center gap-2">
+        <MobilePreferences key={selectedCar.id} hasGarageCar compactTrigger triggerClassName="min-h-[44px] border border-surface bg-card-surface px-4 text-sm hover:border-brand-500/50" />
+        <button
+          type="button"
+          onClick={onOpenSwipe}
+          className="control-focus flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-brand-dark px-6 text-sm font-semibold text-brand-dark-primary transition-colors hover:bg-brand-dark/90"
+        >
+          <Sparkles size={17} />
+          Svajp
+        </button>
+      </div>
     </section>
   );
 }

@@ -38,7 +38,7 @@ export function FeedGrid({ feed }: { feed: FeedState }) {
 
             <div className="min-w-0 flex-1">
               <div className="mb-3 min-w-0">
-                <div className="flex min-w-0 items-start justify-between gap-3">
+                <div className={`flex min-w-0 items-start justify-between gap-3 ${isLoggedIn && selectedCar ? 'desktop:hidden' : ''}`}>
                   <div className="min-w-0 flex-1">
                     <h1 className="text-base font-bold leading-snug text-app-primary dark:text-app-primary sm:text-lg">
                       {activeCarName ? `Zamene za ${activeCarName}` : 'Istraži automobile'}
