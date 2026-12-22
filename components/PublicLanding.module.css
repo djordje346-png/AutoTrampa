@@ -69,8 +69,8 @@
 .btnGhost:hover { box-shadow: inset 0 0 0 2px #fff; }
 .btnNavy { background: var(--navy); color: #fff; }
 .btnNavy:hover { background: var(--navy-2); }
-.link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--orange-text); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; white-space: nowrap; }
-.link:hover { text-decoration-thickness: 2.5px; }
+.more { display: flex; width: 100%; max-width: 360px; margin: 24px auto 0; background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.more:hover { background: var(--ink); color: #fff; }
 .muted { margin-top: 24px; color: var(--muted); }
 
 .section { padding-block: 56px; scroll-margin-top: 80px; }
