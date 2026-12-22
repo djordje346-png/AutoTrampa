@@ -383,6 +383,8 @@
 .finderBtn { grid-column: 1 / -1; min-height: 52px; margin-top: 6px; gap: 8px; font-size: 17px; }
 .finderBtn:hover svg { transform: none; }
 .finderBtn:disabled { cursor: progress; opacity: .85; }
+.finderClear { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 2px 0 -8px; padding: 0; border: 0; background: none; font: 700 14px var(--font-body), sans-serif; color: var(--ink2); cursor: pointer; }
+.finderClear:hover { color: var(--ink); }
 .spin { animation: finderSpin .8s linear infinite; }
 @keyframes finderSpin { to { transform: rotate(360deg); } }
 .landing .finderNote, .landing .finderError { margin-top: 10px; font-size: 13px; line-height: 1.4; }
@@ -405,7 +407,9 @@
 .landing .bodyTile img { height: 56px; }
 .landing .bodyAllIcon { height: 56px; }
 @media (min-width: 900px) { .landing .bodies { grid-template-columns: repeat(7, minmax(0, 1fr)); } .landing .bodyTile img, .landing .bodyAllIcon { height: 68px; } }
-@media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .finderClear { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 2px 0 -8px; padding: 0; border: 0; background: none; font: 700 14px var(--font-body), sans-serif; color: var(--ink2); cursor: pointer; }
+.finderClear:hover { color: var(--ink); }
+.spin { animation: none; } }
 
 /* Phones: the hero ends and the first listings start on the same screen. */
 @media (max-width: 1023px) {

@@ -130,6 +130,13 @@ function QuickFinder({ cars, ready, onPrice }: { cars: Car[]; ready: boolean; on
     setPrice(String(saved.price));
   }, []);
 
+  const filled = Boolean(brand || year || price);
+  function clear() {
+    setBrand(''); setModel(''); setYear(''); setPrice(''); setError(null);
+    guestCarStore.set(null);
+    brandRef.current?.focus();
+  }
+
   function submit(e: React.FormEvent) {
     e.preventDefault();
     const value = Number(price);
@@ -139,6 +146,8 @@ function QuickFinder({ cars, ready, onPrice }: { cars: Car[]; ready: boolean; on
     setBusy(true);
     // No value typed: /zamena suggests one from similar listings.
     if (!price) {
+      // A different car without a value: the one saved earlier must not come back.
+      guestCarStore.set(null);
       const q = new URLSearchParams({ marka: brand, model, god: year, nepoznata: '1' });
       router.push(`/zamena?${q.toString()}`);
       return;
@@ -194,6 +203,7 @@ function QuickFinder({ cars, ready, onPrice }: { cars: Car[]; ready: boolean; on
             <span style={{ '--dot': 'hsl(var(--tone-negative))' } as React.CSSProperties}><b>{live.pay}</b> uz tvoju doplatu</span>
           </p>
         : <p id="finder-note" className={styles.finderNote}>Vrednost služi samo za poređenje i ne objavljuje se. Ako je ne znaš, ostavi prazno i predložićemo je.</p>}
+      {filled && <button type="button" className={styles.finderClear} onClick={clear}><X size={15} strokeWidth={2.4} aria-hidden="true" />Poništi unos</button>}
     </form>
   );
 }
