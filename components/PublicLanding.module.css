@@ -283,8 +283,17 @@
 .ctaInner { position: relative; display: grid; gap: 24px; padding-block: 56px; }
 .landing .cta h2 { max-width: 20ch; font-size: clamp(32px, 7vw, 48px); font-weight: 700; line-height: 1; color: var(--navy); }
 .landing .cta p { max-width: 40ch; margin-top: 12px; font-size: 18px; color: #3b1f08; }
-.ctaInner .btn { justify-self: start; }
-@media (min-width: 900px) { .ctaInner { grid-template-columns: minmax(0, 1fr) auto; align-items: end; padding-block: 72px; } }
+.ctaActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 24px; }
+.ctaLink { min-height: 48px; border: 0; background: none; color: var(--navy); font: 700 15px var(--font-body), sans-serif; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.cta .phone { margin: 0 auto; }
+/* The phone runs off the bottom edge of the band. */
+.cta { overflow: hidden; }
+.ctaInner { padding-block: 44px 0; }
+.cta .phone { margin-bottom: -60px; }
+@media (min-width: 900px) {
+  .ctaInner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 56px; padding-block: 56px 0; }
+  .cta .phone { zoom: 1.2; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .landing *, .landing *::before, .landing *::after { animation: none !important; transition: none !important; }
@@ -431,3 +440,9 @@
   .finderGrid { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; align-items: end; gap: 12px; }
   .finderBtn { grid-column: auto; min-height: 48px; margin-top: 0; padding-inline: 28px; }
 }
+
+/* Navy ends about halfway down the search form, the rest of it sits on the page. */
+.hero { --overlap: 172px; background: linear-gradient(180deg, var(--navy) 0%, var(--navy-2) 100%) top / 100% calc(100% - var(--overlap)) no-repeat, var(--canvas); }
+.landing .hero .heroInner { padding-bottom: 32px; }
+@media (min-width: 1024px) { .hero { --overlap: 102px; } }
+.landing .afterHero { padding-top: 24px; }
