@@ -263,7 +263,6 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
           <div className="app-container">
             <div className={styles.head}>
               <h2 id="listings-title" className={styles.h2}>Najnoviji oglasi</h2>
-              <Link href="/search" className={styles.link}>Svi oglasi</Link>
             </div>
             {!listingsReady && showcase.length === 0 ? (
               <p className={styles.muted} role="status">Oglasi se učitavaju…</p>
@@ -274,6 +273,9 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
             ) : (
               <p className={styles.muted}>Još nema oglasa. Budi prvi i dodaj svoj auto.</p>
             )}
+            <Link href="/search" className={`${styles.btn} ${styles.more}`}>
+              Pogledaj sve oglase<ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
+            </Link>
           </div>
         </section>
 
@@ -314,7 +316,6 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
           <div className="app-container">
             <div className={styles.head}>
               <h2 id="safety-title" className={styles.h2}>Bezbedna zamena</h2>
-              <Link href="/safety" className={styles.link}>Sve preporuke</Link>
             </div>
             <ul className={styles.safety}>
               {SAFETY_TIPS.map(({ Icon, title, text }) => (
@@ -325,6 +326,9 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
                 </li>
               ))}
             </ul>
+            <Link href="/safety" className={`${styles.btn} ${styles.more}`}>
+              Sve preporuke<ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
+            </Link>
           </div>
         </section>
 
