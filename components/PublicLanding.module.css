@@ -421,3 +421,13 @@
 .afterHero .grid { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 640px) { .afterHero .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1200px) { .afterHero .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Wide screens: the form is one row under the headline, not a box beside it. */
+@media (min-width: 1024px) {
+  .landing .heroInner { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block: 52px 56px; }
+  .landing .heroSub { max-width: 60ch; }
+  .landing .finderTitle { display: none; }
+  .finder { padding: 20px; }
+  .finderGrid { grid-template-columns: repeat(4, minmax(0, 1fr)) auto; align-items: end; gap: 12px; }
+  .finderBtn { grid-column: auto; min-height: 48px; margin-top: 0; padding-inline: 28px; }
+}
