@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowRight, Loader2, MapPin, Search, ShieldCheck, FileCheck, Handshake } from 'lucide-react';
+import { ArrowRight, Loader2, ShieldCheck, FileCheck, Handshake } from 'lucide-react';
 import type { BodyType, Car } from '@/types';
 import { useSearchPrefs, type SearchFilters } from '@/hooks/use-search-prefs';
 import { DesktopFooter } from '@/components/DesktopFooter';
@@ -11,6 +11,7 @@ import PublicHeader from '@/components/PublicHeader';
 import { cardCity } from '@/components/MarketplaceV13Card';
 import { formatEuro, formatKm } from '@/lib/cars';
 import { BRAND_NAMES, CAR_BRANDS, brandLabel, modelLabel } from '@/lib/car-brands';
+import { fuelLabel } from '@/lib/labels';
 import { guestCarStore } from '@/lib/guest-car';
 import { getTradeLabel } from '@/lib/trade';
 import { usePersistentStore } from '@/lib/persistent-store';
@@ -62,7 +63,7 @@ function swapWord(n: number) {
 }
 
 /** The first question every visitor has, answered right on the landing page. */
-function QuickFinder({ cars, ready }: { cars: Car[]; ready: boolean }) {
+function QuickFinder({ cars, ready, onPrice }: { cars: Car[]; ready: boolean; onPrice: (price: number) => void }) {
   const router = useRouter();
   const [brand, setBrand] = useState('');
   const [model, setModel] = useState('');
@@ -72,22 +73,8 @@ function QuickFinder({ cars, ready }: { cars: Car[]; ready: boolean }) {
   const [busy, setBusy] = useState(false);
   const models = brand ? CAR_BRANDS[brand] ?? [] : [];
   const brandRef = useRef<HTMLSelectElement>(null);
-  // Same split as /zamena, so the numbers here are the ones they will see there.
-  const live = useMemo(() => {
-    const value = Number(price);
-    if (!ready || !value || value < 300) return null;
-    const band = Math.max(1000, Math.round(value * 0.1));
-    const counts = { similar: 0, receive: 0, pay: 0 };
-    for (const car of cars) {
-      if (car.status && car.status !== 'active') continue;
-      const diff = car.price - value;
-      if (Math.abs(diff) <= band) counts.similar += 1;
-      else if (diff < 0) counts.receive += 1;
-      else counts.pay += 1;
-    }
-    return counts;
-  }, [cars, ready, price]);
   const modelRef = useRef<HTMLSelectElement>(null);
+  useEffect(() => { onPrice(Number(price) >= 300 ? Number(price) : 0); }, [price, onPrice]);
   const total = ready ? cars.filter(car => !car.status || car.status === 'active').length : 0;
   const priceRef = useRef<HTMLInputElement>(null);
 
@@ -139,33 +126,25 @@ function QuickFinder({ cars, ready }: { cars: Car[]; ready: boolean }) {
           </select>
         </label>
         <label className={styles.field}>
-          <span>Godište <i className={styles.optional}>(opciono)</i></span>
+          <span>Godište</span>
           <select value={year} onChange={e => setYear(e.target.value)}>
             <option value="">Izaberi</option>
             {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
           </select>
         </label>
         <label className={styles.field}>
-          <span>Vrednost <i className={styles.optional}>(otprilike)</i></span>
+          <span>Vrednost</span>
           <span className={styles.euro}>
-            <input ref={priceRef} inputMode="numeric" autoComplete="off" value={price} placeholder="npr. 7500" aria-invalid={error?.field === 'price'} aria-describedby={error?.field === 'price' ? 'finder-error' : 'finder-note'} onChange={e => { setPrice(e.target.value.replace(/[^\d]/g, '')); setError(null); }} />
+            <input ref={priceRef} inputMode="numeric" autoComplete="off" value={price} placeholder="npr. 7500" aria-invalid={error?.field === 'price'} aria-describedby={error?.field === 'price' ? 'finder-error' : undefined} onChange={e => { setPrice(e.target.value.replace(/[^\d]/g, '')); setError(null); }} />
             <i aria-hidden="true">€</i>
           </span>
         </label>
         <button type="submit" className={`${styles.btn} ${styles.btnNavy} ${styles.finderBtn}`} disabled={busy} aria-busy={busy}>
-          {busy ? <Loader2 size={18} strokeWidth={2.4} className={styles.spin} aria-hidden="true" /> : <Search size={18} strokeWidth={2.4} aria-hidden="true" />}
+          {busy && <Loader2 size={18} strokeWidth={2.4} className={styles.spin} aria-hidden="true" />}
           {busy ? 'Tražim zamene…' : total ? `Prikaži ${total} ${swapWord(total)}` : 'Prikaži zamene'}
         </button>
       </div>
-      {error
-        ? <p id="finder-error" role="alert" className={styles.finderError}>{error.text}</p>
-        : live
-        ? <p id="finder-note" className={styles.finderLive} aria-live="polite">
-            <span style={{ '--dot': 'hsl(var(--tone-info))' } as React.CSSProperties}><b>{live.similar}</b> slične vrednosti</span>
-            <span style={{ '--dot': 'hsl(var(--tone-positive))' } as React.CSSProperties}><b>{live.receive}</b> uz doplatu tebi</span>
-            <span style={{ '--dot': 'hsl(var(--tone-negative))' } as React.CSSProperties}><b>{live.pay}</b> uz tvoju doplatu</span>
-          </p>
-        : <p id="finder-note" className={styles.finderNote}>Vrednost služi samo za poređenje i ne objavljuje se. Ako je ne znaš, ostavi prazno i predložićemo je.</p>}
+      {error && <p id="finder-error" role="alert" className={styles.finderError}>{error.text}</p>}
     </form>
   );
 }
@@ -180,11 +159,12 @@ function LandingCard({ car, mine }: { car: Car; mine: { price: number } | null }
       </span>
       <span className={styles.cardBody}>
         <b className={styles.cardName}>{name}</b>
-        <span className={styles.cardMeta}>{[car.year || null, car.mileage ? formatKm(car.mileage) : null].filter(Boolean).join(' · ') || '\u00a0'}</span>
-        <span className={styles.cardCity}><MapPin size={12} aria-hidden="true" /><span>{cardCity(car.city) ?? 'Srbija'}</span></span>
+        <span className={styles.cardMeta}>{[car.year || null, car.mileage ? formatKm(car.mileage) : null, car.specs.fuelType ? fuelLabel(car.specs.fuelType) : null, cardCity(car.city)].filter(Boolean).join(' · ') || 'Srbija'}</span>
         <span className={styles.cardFoot}>
           <b className={styles.cardPrice}>{formatEuro(car.price)}</b>
-          {trade && <span className={`${styles.badge} ${styles[TRADE_CLASS[trade.tone]]}`}>{trade.label}</span>}
+          {trade
+            ? <span className={`${styles.badge} ${styles[TRADE_CLASS[trade.tone]]}`}>{trade.label}</span>
+            : <span className={`${styles.badge} ${styles.badgeNone}`}>Upiši vrednost za doplatu</span>}
         </span>
       </span>
     </Link>
@@ -194,6 +174,9 @@ function LandingCard({ car, mine }: { car: Car; mine: { price: number } | null }
 export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn, onRegister }: PublicLandingProps) {
   const router = useRouter();
   const [guestCar] = usePersistentStore(guestCarStore);
+  // The badges answer while the value is being typed, not only after a search.
+  const [typedPrice, setTypedPrice] = useState(0);
+  const mine = typedPrice ? { price: typedPrice } : guestCar;
   const { update, reset } = useSearchPrefs();
   const heroRef = useRef<HTMLElement>(null);
   const ctaRef = useRef<HTMLElement>(null);
@@ -237,9 +220,8 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
           <div className={`app-container ${styles.heroInner}`}>
             <div className={styles.heroText}>
               <h1 id="landing-title">Zameni auto za auto</h1>
-              <p className={styles.heroSub}>Uz doplatu ili bez. Upiši svoj auto.</p>
             </div>
-            <QuickFinder cars={cars} ready={listingsReady} />
+            <QuickFinder cars={cars} ready={listingsReady} onPrice={setTypedPrice} />
           </div>
         </section>
 
@@ -264,7 +246,7 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
               <p className={styles.muted} role="status">Oglasi se učitavaju…</p>
             ) : showcase.length ? (
               <div className={styles.grid}>
-                {showcase.map(car => <LandingCard key={car.id} car={car} mine={guestCar} />)}
+                {showcase.map(car => <LandingCard key={car.id} car={car} mine={mine} />)}
               </div>
             ) : (
               <p className={styles.muted}>Još nema oglasa. Budi prvi i dodaj svoj auto.</p>

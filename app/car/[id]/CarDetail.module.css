@@ -21,3 +21,17 @@
 
 @media (min-width: 1024px) { .photo { object-position: center 60%; } }
 
+
+/* Phones follow the sketch: a plain "Nazad" bar, the photo, one white sheet. */
+.backBar { display: none; }
+.compare { margin-bottom: 16px; }
+@media (max-width: 1023px) {
+  :global(body):has(.detail) :global(.carbon-header) { display: none; }
+  .detail > section:first-child { padding-top: 0; }
+  .backBar { display: flex; align-items: center; min-height: 56px; margin: 0 -16px; padding: env(safe-area-inset-top) 16px 0; background: hsl(var(--surface-brand-dark)); }
+  .backBar button { min-height: 44px; color: hsl(var(--text-brand-dark-primary)); font-weight: 600; }
+  .detail .top { margin: -16px -16px 0; border: 0; border-radius: 0; box-shadow: none; padding: 14px 16px; }
+  .compare { margin: 14px -16px 0; padding: 12px 16px; background: hsl(var(--surface-base)); }
+  .compare .breakdown { margin-top: 0; padding: 6px 14px; background: hsl(var(--surface-card)); }
+}
+@media (min-width: 640px) and (max-width: 1023px) { .backBar, .detail .top, .compare { margin-inline: -24px; } }

@@ -101,9 +101,9 @@ export function validateCarFormStep(
 ): Partial<Record<keyof CarFormType, string>> {
   const errors = validateCarForm(form);
   const keys: (keyof CarFormType)[] = step === 1
-    ? ['brand', 'model', 'year', 'bodyType', 'fuelType', 'transmission']
+    ? ['brand', 'model', 'year', 'mileage', 'fuelType', 'transmission', 'price']
     : step === 2
-      ? ['price', 'mileage', 'city']
+      ? ['bodyType', 'city']
       : [];
   return Object.fromEntries(keys.filter((key) => errors[key]).map((key) => [key, errors[key]])) as Partial<Record<keyof CarFormType, string>>;
 }

@@ -97,9 +97,7 @@ export default function CarFormComponent({
   function handleSave() {
     const errors = validateCarForm(form);
     if (Object.keys(errors).length > 0) {
-      const targetStep: FormStep = errors.brand || errors.model || errors.year || errors.bodyType || errors.fuelType || errors.transmission
-        ? 1
-        : 2;
+      const targetStep: FormStep = errors.bodyType || errors.city ? 2 : 1;
       setStep(targetStep);
       setValidatedStep(targetStep);
       setFocusRequest((current) => current + 1);
@@ -164,16 +162,12 @@ export default function CarFormComponent({
               <h2 className="text-lg font-bold tracking-tight text-app-primary dark:text-app-primary sm:text-xl">
                 {step === 1 ? 'Podaci o vozilu' : step === 2 ? 'Detalji oglasa' : 'Fotografije i oprema'}
               </h2>
-              <p className="mt-1 text-sm text-app-muted">
-                {step === 1
-                  ? 'Izaberite vozilo i unesite njegove osnovne karakteristike.'
-                  : step === 2
-                    ? 'Dodajte cenu, lokaciju i informacije za vaš oglas.'
-                    : 'Dodajte fotografije i označite opremu koju vozilo poseduje.'}
-              </p>
+              {step > 1 && <p className="mt-1 text-sm text-app-muted">
+                {step === 2 ? 'Karoserija, grad i kratak opis.' : 'Dodaj fotografije i označi opremu.'}
+              </p>}
             </div>
 
-            <div className="rounded-2xl border border-surface bg-card-surface p-3.5 dark:border-surface dark:bg-card-surface sm:p-4">
+            <div className="rounded-xl bg-card-surface p-3.5 sm:p-4">
               <CarFormFields
                 key={editingCar?.id ?? 'new-car-form'}
                 form={form}

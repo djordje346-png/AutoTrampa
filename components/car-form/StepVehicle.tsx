@@ -1,21 +1,35 @@
 'use client';
 
-import { ChevronDown } from 'lucide-react';
-import type { FuelType, Transmission } from '@/types';
 import { CAR_MAKES } from '@/lib/car-catalog';
 import { fuelLabel, transmissionLabel } from '@/lib/labels';
-import { BodyTypePicker } from '@/components/BodyTypePicker';
 import { VehicleCombobox } from '@/components/VehicleCombobox';
-import { inputClass, selectClass, errorRing, labelClass, FieldError } from '@/components/car-form/form-ui';
+import { inputClass, errorRing, labelClass, FieldError } from '@/components/car-form/form-ui';
 import type { StepProps } from '@/components/car-form/CarFormFields';
-import { FUEL_TYPES, TRANSMISSIONS } from '@/lib/car-form';
+import { FUEL_TYPES, TRANSMISSIONS, mileageHint } from '@/lib/car-form';
 
-/** Korak 1: marka, model, godište, karoserija, gorivo, menjač, motor. */
-export function StepVehicle({ form, errors, setManualModelSelected, update, updateBrand, modelOptions, hasEngineDetails, showManualModel }: StepProps) {
+function ChipGroup<T extends string>({ label, value, options, render, error, onPick }: { label: string; value: string; options: readonly T[]; render: (option: T) => string; error?: string; onPick: (value: T) => void }) {
+  return (
+    <fieldset className="min-w-0">
+      <legend className={labelClass}>{label}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((option) => (
+          <button key={option} type="button" aria-pressed={value === option} aria-invalid={Boolean(error)} onClick={() => onPick(option)}
+            className={`h-11 flex-1 whitespace-nowrap rounded-lg border px-3 text-sm ${value === option ? 'border-app-primary bg-brand-500 font-bold text-on-accent ring-1 ring-app-primary' : error ? 'border-tone-negative font-semibold' : 'border-surface bg-card-surface font-semibold'}`}>
+            {render(option)}
+          </button>
+        ))}
+      </div>
+      <FieldError message={error} />
+    </fieldset>
+  );
+}
+
+/** Korak 1: marka, model, godište, kilometraža, gorivo, menjač i vrednost. */
+export function StepVehicle({ form, setForm, errors, priceHint, setManualModelSelected, update, updateBrand, modelOptions, showManualModel }: StepProps) {
   return (
     <>
               <section>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 desktop:grid-cols-3 lg:gap-3">
+                <div className="grid grid-cols-1 gap-3">
                   <div>
                     <VehicleCombobox
                       id="car-brand"
@@ -71,8 +85,9 @@ export function StepVehicle({ form, errors, setManualModelSelected, update, upda
                     )}
                     <FieldError message={errors.model} />
                   </div>
+                  <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label htmlFor="car-year" className={labelClass}>Godište *</label>
+                    <label htmlFor="car-year" className={labelClass}>Godište</label>
                     <input
                       id="car-year"
                       required
@@ -85,36 +100,80 @@ export function StepVehicle({ form, errors, setManualModelSelected, update, upda
                     />
                     <FieldError message={errors.year} />
                   </div>
-                  <div>
-                    <label htmlFor="car-fuel" className={labelClass}>Gorivo *</label>
-                    <select
-                      id="car-fuel"
-                      required
-                      value={form.fuelType}
-                      onChange={(event) => update('fuelType', event.target.value as FuelType | '')}
-                      aria-invalid={Boolean(errors.fuelType)}
-                      className={`${selectClass} ${errors.fuelType ? errorRing : ''}`}
-                    >
-                      <option value="">Izaberi gorivo</option>
-                      {FUEL_TYPES.map((fuel) => <option key={fuel} value={fuel}>{fuelLabel(fuel)}</option>)}
-                    </select>
-                    <FieldError message={errors.fuelType} />
+              <div>
+                <label htmlFor="car-mileage" className={labelClass}>
+                  Kilometraža {form.mileageUnknown ? '(nepoznata)' : ''}
+                </label>
+
+                <div className="relative">
+                  <input
+                    id="car-mileage"
+                    required={!form.mileageUnknown}
+                    value={form.mileage}
+                    disabled={form.mileageUnknown}
+                    onChange={(e) =>
+                      update(
+                        'mileage',
+                        e.target.value.replace(/\D/g, ''),
+                      )
+                    }
+                    placeholder={form.mileageUnknown ? 'Nije navedena' : 'npr. 198000'}
+                    inputMode="numeric"
+                    aria-invalid={Boolean(errors.mileage)}
+                    className={`${inputClass} pr-14 disabled:cursor-not-allowed disabled:opacity-60 ${errors.mileage ? errorRing : ''}`}
+                  />
+
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-app-muted">
+                    KM
+                  </span>
+                </div>
+                <label className="mt-2 inline-flex cursor-pointer items-center gap-2 text-[11px] text-app-muted">
+                  <input
+                    type="checkbox"
+                    checked={form.mileageUnknown}
+                    onChange={(event) => setForm({ ...form, mileageUnknown: event.target.checked, mileage: event.target.checked ? '' : form.mileage })}
+                    className="h-4 w-4 rounded border-surface accent-brand-500"
+                  />
+                  Ne znam
+                </label>
+                <FieldError message={errors.mileage} />
+                {!errors.mileage && mileageHint(form) && <p className="mt-1 text-xs text-tone-warn" role="status">{mileageHint(form)}</p>}
+              </div>
                   </div>
-                  <div>
-                    <label htmlFor="car-transmission" className={labelClass}>Menjač *</label>
-                    <select
-                      id="car-transmission"
-                      required
-                      value={form.transmission}
-                      onChange={(event) => update('transmission', event.target.value as Transmission | '')}
-                      aria-invalid={Boolean(errors.transmission)}
-                      className={`${selectClass} ${errors.transmission ? errorRing : ''}`}
-                    >
-                      <option value="">Izaberi menjač</option>
-                      {TRANSMISSIONS.map((transmission) => <option key={transmission} value={transmission}>{transmissionLabel(transmission)}</option>)}
-                    </select>
-                    <FieldError message={errors.transmission} />
-                  </div>
+                  <ChipGroup label="Gorivo" value={form.fuelType} options={FUEL_TYPES} render={fuelLabel} error={errors.fuelType} onPick={(value) => update('fuelType', value)} />
+                  <ChipGroup label="Menjač" value={form.transmission} options={TRANSMISSIONS} render={transmissionLabel} error={errors.transmission} onPick={(value) => update('transmission', value)} />
+              <div>
+                <label htmlFor="car-price" className={labelClass}>
+                  Koliko vredi (€)
+                </label>
+
+                <div className="relative">
+                  <input
+                    id="car-price"
+                    required
+                    value={form.price}
+                    onChange={(e) =>
+                      update(
+                        'price',
+                        e.target.value.replace(/\D/g, ''),
+                      )
+                    }
+                    placeholder="npr. 6500"
+                    inputMode="numeric"
+                    aria-invalid={Boolean(errors.price)}
+                    className={`${inputClass} !text-lg font-bold pr-14 ${errors.price ? errorRing : ''}`}
+                  />
+
+                  <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-app-muted">
+                    €
+                  </span>
+                </div>
+                <FieldError message={errors.price} />
+                {!errors.price && priceHint && (
+                  <p className="mt-1.5 text-xs font-medium leading-relaxed text-tone-warn" aria-live="polite">{priceHint.message}</p>
+                )}
+                <p className="mt-1 text-[10px] leading-relaxed text-app-muted">Po ovome se računa doplata.</p>
+              </div>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center gap-x-1 text-[10px] text-app-muted">
                   <span>Podaci o vozilima:</span>
@@ -123,104 +182,6 @@ export function StepVehicle({ form, errors, setManualModelSelected, update, upda
                   <a href="/attribution/vehiclesdb-2026.10.3.md" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-brand-text">Licenca i izvori</a>
                 </div>
               </section>
-
-          {/* KAROSERIJA */}
-          <section className="border-t border-surface pt-4 dark:border-surface lg:pt-3">
-
-            <div className="mb-2.5">
-              <h2 id="car-body-type-label" className="text-base font-semibold text-app-primary dark:text-app-primary">
-                Tip karoserije *
-              </h2>
-
-              <p className="mt-0.5 text-xs text-app-muted">
-                Izaberite tip karoserije vozila.
-              </p>
-            </div>
-
-            <BodyTypePicker
-              value={form.bodyType}
-              onChange={(type) => update('bodyType', type)}
-              error={errors.bodyType}
-            />
-            <FieldError id="car-body-type-error" message={errors.bodyType} />
-          </section>
-
-          {/* MOTOR */}
-          <section className="border-t border-surface pt-4 dark:border-surface lg:pt-3">
-            <details>
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-app-secondary marker:hidden dark:text-app-secondary">
-                <span>Dodatne specifikacije motora <span className="font-normal text-app-muted">(opciono{hasEngineDetails ? ' · podaci uneti' : ''})</span></span>
-                <ChevronDown size={16} className="shrink-0 text-app-muted" />
-              </summary>
-              <p className="mb-3 mt-1 text-xs text-app-muted">Unesi snagu i zapreminu ako ih znaš.</p>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-
-              <div>
-                <label className={labelClass}>
-                  Motor
-                </label>
-
-                <input
-                  value={form.engine}
-                  onChange={(e) =>
-                    update('engine', e.target.value)
-                  }
-                  placeholder="M57D25"
-                  className={inputClass}
-                />
-              </div>
-
-              <div>
-                <label className={labelClass}>
-                  Zapremina
-                </label>
-
-                <input
-                  value={form.displacement}
-                  onChange={(e) =>
-                    update(
-                      'displacement',
-                      e.target.value,
-                    )
-                  }
-                  placeholder="2.5L"
-                  className={inputClass}
-                />
-              </div>
-
-              <div>
-                <label className={labelClass}>
-                  Snaga
-                </label>
-
-                <input
-                  value={form.power}
-                  onChange={(e) =>
-                    update('power', e.target.value)
-                  }
-                  placeholder="177 KS"
-                  className={inputClass}
-                />
-              </div>
-
-              <div>
-                <label className={labelClass}>
-                  Obrtni moment
-                </label>
-
-                <input
-                  value={form.torque}
-                  onChange={(e) =>
-                    update('torque', e.target.value)
-                  }
-                  placeholder="410 Nm"
-                  className={inputClass}
-                />
-              </div>
-
-            </div>
-            </details>
-          </section>
 
     </>
   );

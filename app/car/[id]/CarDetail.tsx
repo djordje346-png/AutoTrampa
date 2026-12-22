@@ -142,13 +142,13 @@ export default function CarDetail({ car: listing }: { car: Car }) {
   const condition = vehicleConditionLabel(car.condition);
 
   const specs = [
+    { label: 'Godište', value: car.year ? formatYear(car.year) : '' },
     { label: 'Kilometraža', value: car.mileage === null ? '' : formatKm(car.mileage) },
     { label: 'Gorivo', value: fuelLabel(car.specs.fuelType) },
     { label: 'Menjač', value: transmissionLabel(car.specs.transmission) },
-    { label: 'Godište', value: car.year ? formatYear(car.year) : '' },
     { label: 'Snaga', value: car.specs.power },
-    { label: 'Pogon', value: car.specs.drivetrain },
     { label: 'Karoserija', value: bodyLabel(car.bodyType) },
+    { label: 'Pogon', value: car.specs.drivetrain },
     { label: 'Boja', value: car.color },
   ].filter(({ value }) => knownValue(value));
 
@@ -245,7 +245,10 @@ export default function CarDetail({ car: listing }: { car: Car }) {
   return (
     <div className={`${styles.detail} pb-24 lg:pb-0`}>
       <section id="oglas" className="app-container py-4 sm:py-6">
-        <nav aria-label="Putanja oglasa" className="mb-4 flex min-w-0 items-center gap-2 text-xs text-app-muted">
+        <div className={styles.backBar}>
+          <button type="button" onClick={() => (window.history.length > 1 ? router.back() : router.push('/search'))}>Nazad</button>
+        </div>
+        <nav aria-label="Putanja oglasa" className="mb-4 hidden lg:flex min-w-0 items-center gap-2 text-xs text-app-muted">
           {fromSwap
             ? <Link href="/zamena" className="-my-2 shrink-0 py-2 font-semibold text-brand-text transition-colors hover:underline">← Nazad na zamene</Link>
             : <Link href="/search" className="-my-2 shrink-0 py-2 transition-colors hover:text-app-primary">Oglasi</Link>}
@@ -292,21 +295,25 @@ export default function CarDetail({ car: listing }: { car: Car }) {
             </div>}
           </div>
 
-          <section aria-label="Vozilo i ponuda za zamenu" className={`${CARD} ${styles.sidebar} min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start`}>
-            <div className="flex flex-wrap items-center gap-2">
+          <section aria-label="Vozilo i ponuda za zamenu" className={`${CARD} ${styles.sidebar} ${styles.top} min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-start`}>
+            <div className={`flex flex-wrap items-center gap-2 ${isOwner || traded || !car.ownerId ? 'mb-2' : 'hidden lg:flex'}`}>
               <span className="rounded-full bg-elevated px-3 py-1 text-[13px] font-semibold text-app-secondary">{isOwner ? 'Tvoj oglas' : 'Oglas za zamenu'}</span>
               {traded && <span className="rounded-full bg-tone-warn-surface px-3 py-1 text-[12px] font-semibold uppercase tracking-wide text-tone-warn">Zamenjen</span>}
               {!car.ownerId && <span className="text-xs text-app-muted">Demo oglas</span>}
             </div>
-            <h1 className="mt-3 break-words font-heading text-3xl font-bold leading-tight tracking-tight text-app-primary xl:text-4xl">{brandLabel(car.brand)} {modelLabel(car.model)}</h1>
-            <p className="mt-2 break-words text-sm leading-relaxed text-app-secondary">{[car.year ? formatYear(car.year) : '', knownValue(car.specs.power), car.specs.transmission ? transmissionLabel(car.specs.transmission) : '', car.bodyType ? bodyLabel(car.bodyType) : ''].filter(Boolean).join(' · ')}</p>
-            {subtitle && <p className="mt-1 break-words text-xs text-app-muted">{subtitle}</p>}
-            <div className="my-5 border-y border-surface py-4">
-              <p className="text-xs font-medium text-app-muted">Vrednost vozila</p>
+            <h1 className="break-words font-heading text-2xl lg:mt-3 lg:text-3xl font-bold leading-tight tracking-tight text-app-primary xl:text-4xl">{brandLabel(car.brand)} {modelLabel(car.model)}</h1>
+            <p className="mt-1 break-words text-sm text-app-secondary lg:hidden">{location}</p>
+            <p className="mt-2 hidden break-words text-sm leading-relaxed text-app-secondary lg:block">{[car.year ? formatYear(car.year) : '', knownValue(car.specs.power), car.specs.transmission ? transmissionLabel(car.specs.transmission) : '', car.bodyType ? bodyLabel(car.bodyType) : ''].filter(Boolean).join(' · ')}</p>
+            {subtitle && <p className="mt-1 hidden break-words lg:block text-xs text-app-muted">{subtitle}</p>}
+            <div className="mt-3 lg:my-5 lg:border-y lg:border-surface lg:py-4">
+              <p className="hidden lg:block text-xs font-medium text-app-muted">Vrednost vozila</p>
               <p className="mt-1 break-words font-heading text-[2rem] font-bold leading-tight tracking-tight tabular-nums text-app-primary sm:text-4xl">{formatEuro(car.price)}</p>
             </div>
-            {!isOwner && <div className="mb-4 border-b border-surface pb-4">
-              <h2 className="flex items-center gap-2 text-sm font-semibold text-app-primary"><ArrowLeftRight size={18} className="shrink-0 text-brand-text" aria-hidden="true" />Poređenje zamene</h2>
+            {specs.length > 0 && <dl className={`${styles.specs} lg:!hidden`}>
+              {specs.map(({ label, value }) => <div key={label} className={styles.spec}><dt className="text-[13px] text-app-muted">{label}</dt><dd className="break-words text-[15px] font-bold">{value}</dd></div>)}
+            </dl>}
+            {!isOwner && <div className={styles.compare}>
+              <h2 className="hidden lg:flex items-center gap-2 text-sm font-semibold text-app-primary"><ArrowLeftRight size={18} className="shrink-0 text-brand-text" aria-hidden="true" />Poređenje zamene</h2>
               {!authReady || (isLoggedIn && !garageMounted) ? <p role="status" className="mt-2 text-xs text-app-muted">Učitavanje tvog vozila…</p> : showTrade && tl && compareCar ? <>
                 <dl className={styles.breakdown}>
                   <div><dt>Ovaj auto</dt><dd>{formatEuro(car.price)}</dd></div>
@@ -345,7 +352,7 @@ export default function CarDetail({ car: listing }: { car: Car }) {
             </div>
           </section>
           <div className="min-w-0 space-y-4 lg:col-start-1 lg:row-start-2">
-            {specs.length > 0 && <section className={CARD}>
+            {specs.length > 0 && <section className={`${CARD} hidden lg:block`}>
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"><h2 className="text-lg font-semibold text-app-primary">Osnovne informacije</h2>{condition && <p className="text-xs text-app-secondary">Stanje: <span className="font-medium text-app-primary">{condition}</span></p>}</div>
               <dl className={styles.specs}>
                 {specs.map(({label,value}) => <div key={label} className={styles.spec}><div className="min-w-0"><dt className="text-[13px] leading-5 text-app-muted">{label}</dt><dd className="break-words text-base font-semibold leading-6 text-app-primary">{value}</dd></div></div>)}
@@ -362,7 +369,6 @@ export default function CarDetail({ car: listing }: { car: Car }) {
       </section>
       {authReady && !lightboxOpen && !offerOpen && !ownEditOpen && <div style={isLoggedIn && bottomNavHeight !== null ? { bottom: bottomNavHeight } : undefined} className={`fixed inset-x-0 z-40 border-t border-surface bg-card-surface px-4 py-3 shadow-[0_-10px_24px_-14px_rgb(11_22_40/0.4)] lg:hidden ${isLoggedIn ? 'bottom-[calc(72px+env(safe-area-inset-bottom))]' : 'bottom-0 pb-[calc(12px+env(safe-area-inset-bottom))]'}`}>
         <div className="mx-auto flex max-w-2xl items-center gap-3">
-          {isDemo && !isOwner ? null : showTrade && tl ? <div className="shrink-0 leading-tight"><p className="text-[12px] text-app-muted">{tl.tone === 'you-add' ? 'Doplaćuješ' : tl.tone === 'they-add' ? 'Dobijaš' : 'Razlika'}</p><p className={`font-heading text-lg font-bold tabular-nums ${TONE_TEXT[tl.tone]}`}>{tl.tone === 'even' ? 'Ravna' : formatEuro(Math.abs(tl.diff))}</p></div> : <p className="min-w-0 shrink-0 font-heading text-lg font-bold tabular-nums text-app-primary">{formatEuro(car.price)}</p>}
           {isOwner ? <button onClick={handleOwnListingEdit} disabled={!garageMounted} className="btn-primary min-h-[48px] min-w-0 flex-1 px-3 text-sm disabled:opacity-60"><Pencil size={17} aria-hidden="true" /><span className="truncate">{ownerActionLabel}</span></button> : isDemo ? <><p className="min-w-0 flex-1 text-[13px] leading-snug text-app-secondary">Demo oglas, ne prima ponude.</p><Link href="/search" className={`${CHIP} shrink-0 px-4`}>Pravi oglasi</Link></> : <button onClick={handleOfferClick} className="btn-primary min-h-[48px] min-w-0 flex-1 px-3 text-sm"><ArrowLeftRight size={18} className="shrink-0" aria-hidden="true" /><span className="truncate">Ponudi zamenu</span></button>}
           {!isOwner && !isDemo && <button onClick={() => void handleMessage()} disabled={openingChat} aria-label="Pošalji poruku vlasniku" className={`${CHIP} h-12 w-12 shrink-0 disabled:opacity-60`}><MessageCircle size={20} aria-hidden="true" /></button>}
         </div>

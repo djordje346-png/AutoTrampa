@@ -463,3 +463,23 @@
 .badgeEven { background: hsl(var(--tone-info-bg)); color: hsl(var(--tone-info)); }
 .badgeGet { background: hsl(var(--tone-positive-bg)); color: hsl(var(--tone-positive)); }
 .badgePay { background: hsl(var(--tone-negative-bg)); color: hsl(var(--tone-negative)); }
+
+/* Sizes taken from the approved sketch (artboard "Font A"). */
+@media (max-width: 1023px) {
+  .landing .heroInner { gap: 12px; padding-block: 18px 16px; }
+  .landing .hero h1 { font-size: 27px; font-weight: 700; }
+  .finder { padding: 12px; border-radius: 12px; box-shadow: none; }
+  .finderGrid { gap: 8px; }
+  .field { gap: 4px; }
+  .field > span:first-child { font-size: 12px; font-weight: 600; }
+  .field select, .field input { height: 44px; font-size: 15px; }
+  .finderBtn { min-height: 48px; margin-top: 0; }
+}
+.card { box-shadow: none; }
+.cardPhoto { aspect-ratio: auto; height: 190px; }
+.cardBody { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 12px; }
+.cardName { font-size: 17px; }
+.cardMeta { font-size: 13px; }
+.cardFoot { margin-top: 0; }
+.badge { padding: 6px 10px; }
+.badgeNone { background: hsl(var(--surface-elevated)); color: var(--ink2); font-weight: 600; }
