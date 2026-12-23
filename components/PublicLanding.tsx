@@ -348,12 +348,16 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
           <div className={`app-container ${styles.ctaInner}`}>
             <div>
               <h2 id="cta-title">Isprobaj svajp režim</h2>
-              <p>Prevuci desno ako ti se auto sviđa, levo da preskočiš. Kad dodaš svoj auto, uz svaki vidiš i doplatu.</p>
+              <ul className={styles.gestures}>
+                <li><span className={styles.gestureLike} aria-hidden="true"><Heart size={18} strokeWidth={2.8} /></span>Prevuci desno ako ti se auto sviđa</li>
+                <li><span className={styles.gestureSkip} aria-hidden="true"><X size={18} strokeWidth={2.8} /></span>Prevuci levo da preskočiš</li>
+              </ul>
+              <p>Kad dodaš svoj auto, uz svaki vidiš i doplatu.</p>
               <div className={styles.ctaActions}>
-                <button type="button" className={`${styles.btn} ${styles.btnNavy} ${styles.btnCompact}`} onClick={trySwipe}>
-                  Isprobaj svajp<ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
+                <button type="button" className={`${styles.btn} ${styles.btnNavy}`} onClick={trySwipe}>
+                  <Flame size={18} strokeWidth={2.4} aria-hidden="true" />Isprobaj svajp<ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
                 </button>
-                <button type="button" className={styles.ctaLink} onClick={onAddCar}>Dodaj svoj auto</button>
+                <button type="button" className={`${styles.btn} ${styles.ctaSecond}`} onClick={onAddCar}>Dodaj svoj auto</button>
               </div>
             </div>
             <SwipePhone />

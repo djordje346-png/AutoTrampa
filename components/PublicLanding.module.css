@@ -283,8 +283,18 @@
 .ctaInner { position: relative; display: grid; gap: 24px; padding-block: 56px; }
 .landing .cta h2 { max-width: 20ch; font-size: clamp(32px, 7vw, 48px); font-weight: 700; line-height: 1; color: var(--navy); }
 .landing .cta p { max-width: 40ch; margin-top: 12px; font-size: 18px; color: #3b1f08; }
-.ctaActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 24px; }
-.ctaLink { min-height: 48px; border: 0; background: none; color: var(--navy); font: 700 15px var(--font-body), sans-serif; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+/* The two gestures, in the same circles as the buttons on the phone. */
+.gestures { display: grid; gap: 10px; margin: 20px 0 0; padding: 0; list-style: none; }
+.gestures li { display: flex; align-items: center; gap: 12px; font-size: 17px; font-weight: 700; line-height: 1.3; color: var(--navy); }
+.gestures li > span { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border: 2px solid; border-radius: 50%; }
+.gestureLike { border-color: #16a34a; background: #dcfce7; color: #15803d; }
+.gestureSkip { border-color: #dc2626; background: #fee2e2; color: #b91c1c; }
+.landing .cta .gestures + p { margin-top: 16px; font-size: 16px; }
+.ctaActions { display: grid; gap: 10px; max-width: 360px; margin-top: 22px; }
+.ctaActions button { width: 100%; min-height: 52px; gap: 8px; }
+.ctaSecond { background: transparent; color: var(--navy); box-shadow: inset 0 0 0 2px var(--navy); }
+.ctaSecond:hover { background: var(--navy); color: #fff; }
+@media (min-width: 640px) { .ctaActions { display: flex; flex-wrap: wrap; max-width: none; } .ctaActions button { width: auto; } }
 .cta .phone { margin: 0 auto; }
 /* The phone runs off the bottom edge of the band. */
 .cta { overflow: hidden; }
