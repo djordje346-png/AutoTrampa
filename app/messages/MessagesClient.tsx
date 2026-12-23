@@ -1,36 +1,96 @@
 "use client";
 
-import {
-  useState,
-  useRef,
-  useEffect,
-  useCallback,
-  type RefObject,
-} from "react";
+import { useState, useRef, useEffect, type RefObject } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useOffers } from "@/hooks/use-offers";
-import { OffersInbox } from "@/components/OffersInbox";
-import { BottomSheet } from "@/components/BottomSheet";
-import { offerStatus, type TradeOffer } from "@/lib/trade-offers";
-import {
-  MessageCircle,
-  Send,
-  ArrowLeft,
-  Check,
-  Phone,
-  Archive,
-  ArrowLeftRight,
-  Search,
-  Inbox,
-} from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, Archive, CarFront, Check, Loader2, MessageCircle, Phone, Search, Send } from "lucide-react";
 import { toast } from "sonner";
+import { useOffers } from "@/hooks/use-offers";
 import { useMessages } from "@/hooks/use-messages";
 import type { ChatMessage, Conversation } from "@/hooks/use-messages";
 import { useAuth } from "@/hooks/use-auth";
 import { useContactPhone } from "@/hooks/use-contact-phone";
 import { contactPhoneMessage } from "@/lib/contact-phone";
+import { offerActive, offerStatus, type OfferCar, type TradeOffer } from "@/lib/trade-offers";
+import { brandLabel, modelLabel } from "@/lib/car-brands";
+import { BottomSheet } from "@/components/BottomSheet";
 import { SignedOutPage } from "@/components/SignedOut";
+
+/**
+ * One list, one row per deal. An offer and the talk about it are the same deal,
+ * so they share a row and a screen: the swap on top, the messages below.
+ */
+interface Deal {
+  key: string;
+  conversation: Conversation | null;
+  offer: TradeOffer | null;
+  name: string;
+  image: string;
+  summary: string;
+  preview: string;
+  updated: number;
+  unread: number;
+}
+
+const carName = (car: OfferCar) => `${brandLabel(car.brand)} ${modelLabel(car.model)}`;
+
+function buildDeals(conversations: Conversation[], offers: TradeOffer[], userId: string): Deal[] {
+  const used = new Set<string>();
+  const describe = (offer: TradeOffer) =>
+    offer.recipient_id === userId
+      ? `Nudi ${carName(offer.offered_car)} za tvoj ${carName(offer.target_car)}`
+      : `Ponudio si ${carName(offer.offered_car)} za ${carName(offer.target_car)}`;
+  const isNew = (offer: TradeOffer | null) =>
+    offer && offer.recipient_id === userId && !offer.recipient_read_at && offerActive(offer) ? 1 : 0;
+
+  const deals: Deal[] = conversations.map((conversation) => {
+    const linked = offers.filter((offer) => offer.conversation_id === conversation.id);
+    const offer = linked.find(offerActive) ?? linked[0] ?? null;
+    linked.forEach((item) => used.add(item.id));
+    const last = conversation.messages[conversation.messages.length - 1];
+    return {
+      key: conversation.id,
+      conversation,
+      offer,
+      name: conversation.ownerName,
+      image: conversation.carImage,
+      summary: offer ? describe(offer) : conversation.carTitle,
+      preview: last ? `${last.sender === "me" ? "Ti: " : ""}${last.text}` : "Još nema poruka",
+      updated: conversation.lastUpdated,
+      unread: conversation.unread + isNew(offer),
+    };
+  });
+  for (const offer of offers) {
+    if (used.has(offer.id)) continue;
+    const incoming = offer.recipient_id === userId;
+    deals.push({
+      key: offer.id,
+      conversation: null,
+      offer,
+      name: incoming ? offer.sender_name : offer.recipient_name,
+      image: (incoming ? offer.offered_car : offer.target_car).image ?? "",
+      summary: describe(offer),
+      preview: offer.note,
+      updated: new Date(offer.updated_at ?? offer.created_at).getTime(),
+      unread: isNew(offer),
+    });
+  }
+  return deals.sort((a, b) => b.updated - a.updated);
+}
+
+/** What the row says about where the deal stands. */
+function dealStatus(offer: TradeOffer, userId: string) {
+  if (offer.status === "pending" && offerActive(offer))
+    return offer.recipient_id === userId ? "Čeka tvoj odgovor" : "Čeka odgovor";
+  return offerStatus(offer);
+}
+
+function statusTone(offer: TradeOffer, userId: string) {
+  if (offer.status === "accepted") return "bg-tone-positive-surface text-tone-positive";
+  if (offer.status === "pending" && offerActive(offer) && offer.recipient_id === userId)
+    return "bg-brand-500/15 text-brand-text";
+  return "bg-elevated text-app-secondary";
+}
 
 function formatTime(ts: number): string {
   const diff = Date.now() - ts;
@@ -65,29 +125,30 @@ function formatDayLabel(ts: number): string {
 function MessageHistory({
   messages,
   scrollRef,
+  note,
 }: {
   messages: ChatMessage[];
   scrollRef: RefObject<HTMLDivElement>;
+  /** The note sent with the offer, shown where the talk starts. */
+  note?: { text: string; mine: boolean };
 }) {
   let lastDay = "";
 
   return (
     <div
       ref={scrollRef}
-      className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4"
+      className="min-h-0 flex-1 space-y-2.5 overflow-y-auto px-4 py-4"
     >
-      {messages.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-16 text-center">
-          <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-elevated">
-            <MessageCircle size={26} className="text-app-muted" />
+      {note && (
+        <div className={`flex ${note.mine ? "justify-end" : "justify-start"}`}>
+          <div className="max-w-[82%] rounded-2xl border border-surface bg-card-surface px-3.5 py-2">
+            <p className="text-xs font-semibold text-app-muted">Napomena uz ponudu</p>
+            <p className="mt-0.5 whitespace-pre-wrap break-words text-[15px] leading-snug text-app-primary">{note.text}</p>
           </div>
-          <p className="text-sm font-medium text-app-secondary dark:text-app-secondary">
-            Još nema poruka
-          </p>
-          <p className="mt-1 text-xs text-app-muted">
-            Pošalji prvu poruku ispod
-          </p>
         </div>
+      )}
+      {messages.length === 0 ? (
+        <p className="py-8 text-center text-sm text-app-muted">Još nema poruka. Napiši prvu.</p>
       ) : (
         messages.map((msg) => {
           const day = formatDayLabel(msg.timestamp);
@@ -124,7 +185,7 @@ function MessageHistory({
                         : "rounded-bl-md bg-elevated text-app-primary dark:text-app-primary"
                     }`}
                   >
-                    <p className="whitespace-pre-wrap break-words text-sm leading-snug">
+                    <p className="whitespace-pre-wrap break-words text-[15px] leading-snug">
                       {msg.text}
                     </p>
                     <div
@@ -146,192 +207,177 @@ function MessageHistory({
   );
 }
 
-function ConversationThread({
-  conversation,
-  contact,
-  input,
-  onInputChange,
-  sending,
-  onSend,
-  onArchive,
-  scrollRef,
-  offer,
-  onOffer,
-  fullScreen = false,
-  onBack,
+function SwapSide({ car, id, label }: { car: OfferCar; id: string | null; label: string }) {
+  const body = (
+    <>
+      <span className="flex h-11 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-elevated sm:h-12 sm:w-16">
+        {car.image ? <img src={car.image} alt="" className="h-full w-full object-cover" /> : <CarFront size={20} className="text-app-muted" />}
+      </span>
+      <span className="min-w-0">
+        <span className="block text-xs text-app-muted">{label}</span>
+        <span className="line-clamp-2 text-sm font-semibold leading-snug text-app-primary">{carName(car)}</span>
+        {car.year && <span className="block text-xs text-app-muted">{car.year}.</span>}
+      </span>
+    </>
+  );
+  return id ? (
+    <Link href={`/car/${id}`} className="control-focus flex min-w-0 items-center gap-2 rounded-lg">{body}</Link>
+  ) : (
+    <div className="flex min-w-0 items-center gap-2">{body}</div>
+  );
+}
+
+/** The swap this deal is about, with the one thing the user can do about it. */
+function SwapCard({ offer, userId, busy, onAccept, onDecline }: {
+  offer: TradeOffer;
+  userId: string;
+  busy: boolean;
+  onAccept: () => void;
+  onDecline: () => void;
+}) {
+  const received = offer.recipient_id === userId;
+  const active = offerActive(offer);
+  return (
+    <div className="mx-3 mt-3 shrink-0 rounded-xl border border-surface bg-card-surface p-3">
+      <div className="grid grid-cols-[minmax(0,1fr)_16px_minmax(0,1fr)] items-center gap-2">
+        <SwapSide car={offer.offered_car} id={offer.offered_car_id} label={received ? "Dobijaš" : "Daješ"} />
+        <ArrowLeftRight size={16} className="text-app-muted" aria-hidden="true" />
+        <SwapSide car={offer.target_car} id={offer.target_car_id} label={received ? "Daješ" : "Dobijaš"} />
+      </div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        <span className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${statusTone(offer, userId)}`}>{dealStatus(offer, userId)}</span>
+        {active && !received && (
+          <button type="button" onClick={onDecline} disabled={busy} className="control-focus min-h-[40px] rounded-lg px-2 text-sm font-semibold text-app-secondary underline underline-offset-4">
+            Povuci ponudu
+          </button>
+        )}
+
+        {!(active && !received) && <span className="text-xs text-app-muted">Doplata po dogovoru</span>}
+      </div>
+      {active && received && (
+        <div className="mt-3 flex gap-2">
+          {offer.status === "pending" && (
+            <button type="button" onClick={onAccept} disabled={busy} className="btn-primary min-h-[44px] flex-1 text-sm disabled:opacity-60">
+              {busy ? <Loader2 size={17} className="animate-spin" /> : <Check size={17} />} Prihvati
+            </button>
+          )}
+          <button type="button" onClick={onDecline} disabled={busy} className="control-focus min-h-[44px] flex-1 rounded-lg border border-surface px-4 text-sm font-semibold text-app-secondary hover:bg-hover-surface disabled:opacity-60">
+            Odbij
+          </button>
+        </div>
+      )}
+      {active && offer.status === "accepted" && (
+        <p className="mt-2 text-sm leading-relaxed text-app-secondary">
+          Dogovorite pregled i doplatu porukama. Kad zamenite, označite auto kao zamenjen u garaži.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function DealView({
+  deal, userId, busy, contact, input, onInputChange, sending, onSend, onStartChat, onArchive, onAccept, onDecline, scrollRef, onBack,
 }: {
-  conversation: Conversation;
+  deal: Deal;
+  userId: string;
+  busy: boolean;
   contact: ReturnType<typeof useContactPhone>;
   input: string;
   onInputChange: (value: string) => void;
   sending: boolean;
   onSend: () => void;
+  onStartChat: () => void;
   onArchive: () => void;
+  onAccept: () => void;
+  onDecline: () => void;
   scrollRef: RefObject<HTMLDivElement>;
-  offer?: TradeOffer;
-  onOffer?: () => void;
-  fullScreen?: boolean;
   onBack?: () => void;
 }) {
+  const { conversation, offer } = deal;
   const contactNote =
     contact.status === "hidden"
       ? "Broj telefona je privatan. Nastavite dogovor porukama."
       : contactPhoneMessage(contact.status);
+  const note = offer?.note ? { text: offer.note, mine: offer.sender_id === userId } : undefined;
 
   async function handleCall() {
     const current = await contact.dial();
-    const message = contactPhoneMessage(current.status);
+    const message = current.status === "hidden" ? contactNote ?? "Broj telefona je privatan." : contactPhoneMessage(current.status);
     if (message) toast.message(message);
   }
 
   return (
     <section
-      aria-label={`Razgovor sa ${conversation.ownerName}`}
-      className={
-        fullScreen
-          ? "fixed inset-0 z-[60] flex flex-col bg-app dark:bg-app"
-          : "flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-surface bg-card-surface shadow-sm dark:border-surface dark:bg-card-surface"
-      }
+      aria-label={`Razgovor sa ${deal.name}`}
+      className={onBack ? "fixed inset-0 z-[60] flex flex-col bg-app" : "flex h-full min-h-0 flex-col bg-app"}
     >
-      <header
-        className={`flex flex-shrink-0 items-center gap-3 border-b border-surface px-4 py-3 dark:border-surface ${fullScreen ? "safe-top" : ""}`}
-      >
+      <header className={`flex shrink-0 items-center gap-2 border-b border-surface bg-card-surface px-3 py-2.5 ${onBack ? "safe-top" : ""}`}>
         {onBack && (
-          <button
-            onClick={onBack}
-            aria-label="Nazad na razgovore"
-            className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-elevated text-app-secondary transition-colors hover:text-app-primary"
-          >
-            <ArrowLeft size={18} />
+          <button type="button" onClick={onBack} aria-label="Nazad na poruke" className="control-focus -ml-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-app-primary">
+            <ArrowLeft size={20} />
           </button>
         )}
-
-        <Link
-          href={`/car/${conversation.carId}`}
-          className="h-10 w-10 flex-shrink-0 overflow-hidden rounded-xl bg-elevated"
-          aria-label={`Otvori oglas ${conversation.carTitle}`}
-        >
-          <img
-            src={conversation.carImage}
-            alt=""
-            className="h-full w-full object-cover"
-          />
-        </Link>
-
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-bold text-app-primary dark:text-app-primary">
-            {conversation.ownerName}
-          </p>
-          <p className="truncate text-xs text-app-muted">
-            {conversation.carTitle}
-          </p>
-          {conversation.hasMatch && (
-            <p className="mt-1 text-[10px] font-semibold text-brand-text">
-              Obostrano interesovanje
-            </p>
-          )}
+        <div className="min-w-0 flex-1 px-1">
+          <p className="truncate text-base font-bold text-app-primary">{deal.name}</p>
+          {conversation?.hasMatch && <p className="text-xs font-semibold text-brand-text">Obostrano interesovanje</p>}
         </div>
-
-        {contact.href ? (
-          <a
-            href={contact.href}
-            onClick={(event) => {
-              event.preventDefault();
-              void handleCall();
-            }}
-            aria-label={`Pozovi ${conversation.ownerName}`}
-            className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-elevated text-app-secondary transition-colors hover:text-brand-text dark:text-app-secondary"
-          >
-            <Phone size={16} />
-          </a>
-        ) : (
-          <button
-            type="button"
-            onClick={() => void handleCall()}
-            aria-label="Proveri dostupnost broja telefona sagovornika"
-            title={contactNote ?? undefined}
-            className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-elevated text-app-secondary transition-colors hover:text-brand-text dark:text-app-secondary"
-          >
-            <Phone size={16} />
-          </button>
+        {conversation && (
+          <>
+            <button type="button" onClick={() => void handleCall()} aria-label={`Pozovi ${deal.name}`} className="control-focus flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-surface text-app-primary">
+              <Phone size={18} />
+            </button>
+            <button type="button" onClick={onArchive} aria-label="Arhiviraj razgovor" className="control-focus flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-app-muted">
+              <Archive size={18} />
+            </button>
+          </>
         )}
-        <button
-          onClick={onArchive}
-          aria-label="Arhiviraj razgovor"
-          className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-elevated text-app-secondary transition-colors hover:bg-tone-negative-surface hover:text-tone-negative dark:text-app-secondary"
-        >
-          <Archive size={16} />
-        </button>
       </header>
 
-      <div className="mx-4 mt-3 flex flex-shrink-0 items-center gap-3 rounded-xl border border-brand-500/30 bg-brand-500/10 px-3 py-2.5">
-        <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-brand-500/15 text-brand-text">
-          <ArrowLeftRight size={16} />
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-semibold uppercase tracking-wider text-app-muted">
-            {offer ? "Ponuda za zamenu" : "Razgovor o vozilu"}
-          </p>
-          <p className="truncate text-sm font-semibold text-app-primary dark:text-app-primary">
-            {offer
-              ? `Doplata po dogovoru · ${offerStatus(offer)}`
-              : "Doplata i uslovi po dogovoru"}
-          </p>
-        </div>
-        {offer && onOffer ? (
-          <button
-            onClick={onOffer}
-            className="min-h-[44px] shrink-0 rounded-lg px-2 text-xs font-semibold text-brand-text hover:bg-brand-500/10"
-          >
-            Pogledaj ponudu
-          </button>
-        ) : (
-          <Link
-            href={`/car/${conversation.carId}`}
-            className="flex min-h-[44px] shrink-0 items-center rounded-lg px-2 text-xs font-semibold text-brand-text hover:bg-brand-500/10"
-          >
-            Oglas
+      {offer ? (
+        <SwapCard offer={offer} userId={userId} busy={busy} onAccept={onAccept} onDecline={onDecline} />
+      ) : (
+        conversation && (
+          <Link href={`/car/${conversation.carId}`} className="control-focus mx-3 mt-3 flex shrink-0 items-center gap-3 rounded-xl border border-surface bg-card-surface p-3">
+            <span className="h-12 w-16 shrink-0 overflow-hidden rounded-lg bg-elevated">
+              {conversation.carImage && <img src={conversation.carImage} alt="" className="h-full w-full object-cover" />}
+            </span>
+            <span className="min-w-0 flex-1 truncate text-sm font-semibold text-app-primary">{conversation.carTitle}</span>
+            <span className="shrink-0 text-sm font-semibold text-brand-text">Oglas</span>
           </Link>
-        )}
-      </div>
-
-      {contactNote && (
-        <p
-          className="mx-4 mt-2 flex-shrink-0 text-[11px] leading-relaxed text-app-muted"
-          role="status"
-        >
-          {contactNote}
-        </p>
+        )
       )}
 
-      <MessageHistory messages={conversation.messages} scrollRef={scrollRef} />
+      <MessageHistory messages={conversation?.messages ?? []} scrollRef={scrollRef} note={note} />
 
-      <div
-        className={`flex flex-shrink-0 items-center gap-2 border-t border-surface bg-app px-4 py-3 dark:border-surface dark:bg-app ${fullScreen ? "safe-bottom" : ""}`}
-      >
-        <input
-          value={input}
-          onChange={(event) => onInputChange(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "Enter" && !event.shiftKey) {
-              event.preventDefault();
-              onSend();
-            }
-          }}
-          maxLength={1000}
-          placeholder="Napiši poruku..."
-          aria-label="Poruka"
-          className="min-w-0 flex-1 rounded-lg border border-surface bg-elevated px-4 py-2.5 text-sm text-app-primary transition-colors placeholder:text-app-muted focus:border-brand-500 focus:outline-none dark:border-surface dark:text-app-primary"
-        />
-        <button
-          onClick={onSend}
-          disabled={!input.trim() || sending}
-          aria-label="Pošalji poruku"
-          className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-brand-500 text-on-accent transition-all duration-200 hover:bg-brand-600 active:scale-90 disabled:cursor-not-allowed disabled:opacity-40"
-        >
-          <Send size={17} />
-        </button>
-      </div>
+      {conversation ? (
+        <div className={`flex shrink-0 items-center gap-2 border-t border-surface bg-card-surface px-3 py-3 ${onBack ? "safe-bottom" : ""}`}>
+          <input
+            value={input}
+            onChange={(event) => onInputChange(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                onSend();
+              }
+            }}
+            maxLength={1000}
+            placeholder="Napiši poruku..."
+            aria-label="Poruka"
+            className="control-focus min-h-[44px] min-w-0 flex-1 rounded-lg border border-surface bg-elevated px-4 text-[16px] text-app-primary placeholder:text-app-muted"
+          />
+          <button type="button" onClick={onSend} disabled={!input.trim() || sending} aria-label="Pošalji poruku" className="control-focus flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-brand-500 text-on-accent disabled:opacity-40">
+            <Send size={18} />
+          </button>
+        </div>
+      ) : (
+        offer && offerActive(offer) && (
+          <div className={`shrink-0 border-t border-surface bg-card-surface px-3 py-3 ${onBack ? "safe-bottom" : ""}`}>
+            <button type="button" onClick={onStartChat} disabled={busy} className="btn-primary flex min-h-[48px] w-full items-center justify-center gap-2 text-[15px] disabled:opacity-60">
+              <MessageCircle size={18} /> Pošalji poruku
+            </button>
+          </div>
+        )
+      )}
     </section>
   );
 }
@@ -339,95 +385,83 @@ function ConversationThread({
 export default function MessagesClient() {
   const router = useRouter();
   const params = useSearchParams();
-  const tab = params.get("tab") === "offers" ? "offers" : "conversations";
-  const activeId = params.get("conversation");
+  const conversationId = params.get("conversation");
   const offerId = params.get("offer");
-  const {
-    conversations,
-    sendMessage,
-    markRead,
-    deleteConversation,
-    totalUnread,
-    mounted,
-    error,
-    refresh,
-  } = useMessages({ poll: true });
+  const { conversations, sendMessage, markRead, deleteConversation, mounted, error, refresh } = useMessages({ poll: true });
   const {
     offers,
-    unread: offerUnread,
     mounted: offersReady,
     error: offerError,
     refresh: refreshOffers,
     updateOffer,
-    openConversation: openOfferConversation,
+    openConversation,
   } = useOffers({ poll: true });
   const { isLoggedIn, userId, mounted: authReady } = useAuth();
   const [input, setInput] = useState("");
   const [search, setSearch] = useState("");
   const [sending, setSending] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [desktop, setDesktop] = useState(false);
+  const [pendingArchive, setPendingArchive] = useState<Conversation | null>(null);
+  const [pendingCancel, setPendingCancel] = useState<TradeOffer | null>(null);
   const busyRef = useRef(false);
   const sendingRef = useRef(false);
-  const currentConversation = useRef(activeId);
-  currentConversation.current = activeId;
-  const [pendingArchive, setPendingArchive] = useState<Conversation | null>(
-    null,
-  );
   const scrollRef = useRef<HTMLDivElement>(null);
-  const mobileScrollRef = useRef<HTMLDivElement>(null);
-  const active = conversations.find((item) => item.id === activeId) ?? null;
-  const contact = useContactPhone(
-    active ? { conversationId: active.id } : null,
-  );
-  const activeOffer = offers.find(
-    (offer) => offer.conversation_id === activeId,
-  );
-  const filtered = conversations.filter((item) =>
-    `${item.ownerName} ${item.carTitle}`
-      .toLocaleLowerCase("sr")
-      .includes(search.toLocaleLowerCase("sr")),
-  );
+
+  const deals = userId ? buildDeals(conversations, offers, userId) : [];
+  const selected = conversationId
+    ? deals.find((deal) => deal.conversation?.id === conversationId)
+    : offerId
+      ? deals.find((deal) => deal.offer?.id === offerId)
+      : undefined;
+  // A wide screen has room for both, so the newest deal opens by itself.
+  const active = selected ?? (desktop && !conversationId && !offerId ? deals[0] : undefined);
+  const activeConversation = active?.conversation ?? null;
+  const contact = useContactPhone(activeConversation ? { conversationId: activeConversation.id } : null);
+  const currentConversation = useRef(activeConversation?.id);
+  currentConversation.current = activeConversation?.id;
+  const query = search.trim().toLocaleLowerCase("sr");
+  const shown = query ? deals.filter((deal) => `${deal.name} ${deal.summary}`.toLocaleLowerCase("sr").includes(query)) : deals;
 
   useEffect(() => {
+    const media = window.matchMedia("(min-width: 1200px)");
+    const update = () => setDesktop(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  useEffect(() => {
     setInput("");
-  }, [activeId, userId]);
-  const unreadConversationId = active && active.unread > 0 ? active.id : null;
+  }, [active?.key, userId]);
+  const unreadConversationId = activeConversation && activeConversation.unread > 0 ? activeConversation.id : null;
   useEffect(() => {
     if (unreadConversationId) void markRead(unreadConversationId);
   }, [unreadConversationId, markRead]);
+  const unreadOfferId =
+    active?.offer && active.offer.recipient_id === userId && !active.offer.recipient_read_at ? active.offer.id : null;
   useEffect(() => {
-    for (const element of [scrollRef.current, mobileScrollRef.current])
-      if (element) element.scrollTop = element.scrollHeight;
-  }, [active?.messages.length, activeId]);
+    if (unreadOfferId) void updateOffer(unreadOfferId, "read");
+  }, [unreadOfferId, updateOffer]);
   useEffect(() => {
-    if (!activeId || tab !== "conversations") return;
-    const media = window.matchMedia("(min-width: 1200px)");
+    if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+  }, [activeConversation?.messages.length, active?.key, desktop]);
+  const fullScreen = !desktop && Boolean(active);
+  useEffect(() => {
+    if (!fullScreen) return;
     const previous = document.body.style.overflow;
-    const sync = () => {
-      document.body.style.overflow = media.matches ? previous : "hidden";
-    };
-    sync();
-    media.addEventListener("change", sync);
+    document.body.style.overflow = "hidden";
     return () => {
-      media.removeEventListener("change", sync);
       document.body.style.overflow = previous;
     };
-  }, [activeId, tab]);
-  const readOffer = useCallback(
-    (id: string) => {
-      void updateOffer(id, "read");
-    },
-    [updateOffer],
-  );
+  }, [fullScreen]);
 
-  function navigateConversation(id: string | null) {
-    router.push(id ? `/messages?conversation=${id}` : "/messages", {
-      scroll: false,
-    });
-  }
+  const openDeal = (deal: Deal) =>
+    router.push(deal.conversation ? `/messages?conversation=${deal.conversation.id}` : `/messages?offer=${deal.offer!.id}`, { scroll: false });
+  const closeDeal = () => router.push("/messages", { scroll: false });
+
   async function handleSend() {
     const text = input.trim();
-    const id = activeId;
+    const id = activeConversation?.id;
     if (!text || !id || sendingRef.current) return;
     sendingRef.current = true;
     setSending(true);
@@ -440,344 +474,170 @@ export default function MessagesClient() {
     }
     if (currentConversation.current === id) setInput("");
   }
-  async function handleOfferMessage(offer: TradeOffer) {
+  async function runBusy(work: () => Promise<void>) {
     if (busyRef.current) return;
     busyRef.current = true;
     setBusy(true);
-    const result = await openOfferConversation(offer.id);
-    if (result.ok) {
+    await work();
+    busyRef.current = false;
+    setBusy(false);
+  }
+  const startChat = (offer: TradeOffer) =>
+    runBusy(async () => {
+      const result = await openConversation(offer.id);
+      if (!result.ok) return void toast.error(result.message);
       await refresh();
-      navigateConversation(result.id);
-    } else toast.error(result.message);
-    busyRef.current = false;
-    setBusy(false);
-  }
-  async function handleOfferAction(
-    offer: TradeOffer,
-    action: "accept" | "decline" | "withdraw",
-  ) {
-    if (busyRef.current) return;
-    busyRef.current = true;
-    setBusy(true);
-    const result = await updateOffer(offer.id, action);
-    if (!result.ok) toast.error(result.message);
-    else
+      router.replace(`/messages?conversation=${result.id}`, { scroll: false });
+    });
+  const offerAction = (offer: TradeOffer, action: "accept" | "decline" | "withdraw") =>
+    runBusy(async () => {
+      const result = await updateOffer(offer.id, action);
+      if (!result.ok) return void toast.error(result.message);
       toast.success(
-        action === "accept"
-          ? "Ponuda je prihvaćena."
-          : action === "decline"
-            ? "Ponuda je odbijena."
-            : "Ponuda je povučena.",
-        action === "accept"
-          ? { description: "Dogovorite detalje u porukama. Kad zamena bude gotova, označi auto kao zamenjen u garaži." }
-          : undefined,
+        action === "accept" ? "Ponuda je prihvaćena." : action === "decline" ? "Ponuda je odbijena." : "Ponuda je povučena.",
       );
-    busyRef.current = false;
-    setBusy(false);
-  }
-  async function archive() {
-    if (!pendingArchive || busyRef.current) return;
-    busyRef.current = true;
-    setBusy(true);
-    const ok = await deleteConversation(pendingArchive.id);
-    if (ok) {
-      if (activeId === pendingArchive.id) navigateConversation(null);
+    });
+  const archive = () =>
+    runBusy(async () => {
+      if (!pendingArchive) return;
+      if (!(await deleteConversation(pendingArchive.id))) return void toast.error("Razgovor nije arhiviran. Pokušaj ponovo.");
+      closeDeal();
       setPendingArchive(null);
       toast.success("Razgovor je arhiviran.");
-    } else toast.error("Razgovor nije arhiviran. Pokušaj ponovo.");
-    busyRef.current = false;
-    setBusy(false);
-  }
+    });
+
   if (authReady && !isLoggedIn)
     return (
       <SignedOutPage
-        heading="Poruke i ponude"
+        heading="Poruke"
         title="Tvoje ponude i razgovori"
         description="Prijavi se da vidiš ponude za svoje automobile i razgovaraš sa vlasnicima."
         reason="Prijavi se da otvoriš poruke i ponude"
       />
     );
-  const ready = authReady && (tab === "offers" ? offersReady : mounted);
-  const currentError = tab === "offers" ? offerError : error;
+  const ready = authReady && mounted && offersReady;
+  const currentError = error ?? offerError;
+  const view = active && userId && (
+    <DealView
+      deal={active}
+      userId={userId}
+      busy={busy}
+      contact={contact}
+      input={input}
+      onInputChange={setInput}
+      sending={sending}
+      onSend={() => void handleSend()}
+      onStartChat={() => active.offer && void startChat(active.offer)}
+      onArchive={() => setPendingArchive(activeConversation)}
+      onAccept={() => active.offer && void offerAction(active.offer, "accept")}
+      onDecline={() => setPendingCancel(active.offer)}
+      scrollRef={scrollRef}
+      onBack={desktop ? undefined : closeDeal}
+    />
+  );
+  const withdrawing = pendingCancel?.sender_id === userId;
+
   return (
     <section className="pb-6">
       <header className="app-page-header safe-top">
-        <div className="app-container pt-5">
-          <h1 className="app-page-title text-app-primary">
-            Poruke i ponude
-          </h1>
-          <p className="mt-2 text-sm text-app-secondary">
-            Ponude za automobile i dogovori sa vlasnicima.
-          </p>
-          <nav
-            aria-label="Poruke i ponude"
-            className="mt-5 flex gap-5 sm:gap-8"
-          >
-            {[
-              {
-                value: "conversations",
-                label: "Razgovori",
-                icon: MessageCircle,
-                count: totalUnread,
-              },
-              {
-                value: "offers",
-                label: "Ponude",
-                icon: ArrowLeftRight,
-                count: offerUnread,
-              },
-            ].map(({ value, label, icon: Icon, count }) => (
-              <Link
-                key={value}
-                href={value === "offers" ? "/messages?tab=offers" : "/messages"}
-                aria-current={tab === value ? "page" : undefined}
-                className={`flex min-h-[48px] items-center gap-2 border-b-[3px] px-1 text-sm font-semibold transition-colors sm:text-base ${tab === value ? "border-brand-500 text-app-primary" : "border-transparent text-app-muted hover:text-app-primary"}`}
-              >
-                <Icon size={19} aria-hidden="true" />
-                {label}
-                {count > 0 && (
-                  <span
-                    aria-label={`Novih: ${count}`}
-                    className="rounded-full bg-brand-500 px-2 py-0.5 text-xs font-bold text-on-accent"
-                  >
-                    {count}
-                  </span>
-                )}
-              </Link>
-            ))}
-          </nav>
+        <div className="app-container py-4">
+          <h1 className="app-page-title text-app-primary">Poruke</h1>
         </div>
       </header>
-      <div className="app-container pt-5">
+      <div className="app-container pt-3 desktop:pt-5">
         {currentError && (
-          <div
-            role="alert"
-            className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-surface bg-elevated p-4 text-sm text-app-primary"
-          >
+          <div role="alert" className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-surface bg-elevated p-4 text-sm text-app-primary">
             <p>{currentError}</p>
-            <button
-              onClick={() =>
-                void (tab === "offers" ? refreshOffers() : refresh())
-              }
-              className="min-h-[44px] px-3 font-semibold text-brand-text"
-            >
+            <button type="button" onClick={() => { void refresh(); void refreshOffers(); }} className="min-h-[44px] px-3 font-semibold text-brand-text">
               Pokušaj ponovo
             </button>
           </div>
         )}
         {!ready ? (
-          <div
-            role="status"
-            aria-label="Učitavanje"
-            className="h-80 animate-pulse rounded-2xl bg-card-surface"
-          />
-        ) : tab === "offers" && userId ? (
-          <OffersInbox
-            offers={offers}
-            userId={userId}
-            selectedId={offerId}
-            onSelect={(id) =>
-              router.replace(
-                id
-                  ? `/messages?tab=offers&offer=${id}`
-                  : "/messages?tab=offers",
-                { scroll: false },
-              )
-            }
-            onAction={handleOfferAction}
-            onMessage={handleOfferMessage}
-            onRead={readOffer}
-            busy={busy}
-          />
+          <div role="status" aria-label="Učitavanje" className="h-80 animate-pulse rounded-xl bg-card-surface" />
+        ) : !deals.length ? (
+          <div className="rounded-xl border border-surface bg-card-surface px-6 py-16 text-center">
+            <MessageCircle size={32} className="mx-auto mb-4 text-app-muted" />
+            <h2 className="text-lg font-semibold text-app-primary">Još nema poruka</h2>
+            <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-app-muted">
+              Ovde stižu ponude za tvoj auto i razgovori sa vlasnicima.
+            </p>
+            <Link href="/search" className="btn-primary mt-5 inline-flex min-h-[44px] items-center px-5 text-sm">Pogledaj oglase</Link>
+          </div>
         ) : (
-          <div className="overflow-hidden rounded-2xl border border-surface bg-card-surface desktop:grid desktop:h-[calc(100dvh-19rem)] desktop:min-h-[520px] desktop:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[330px_minmax(0,1fr)]">
-            <aside
-              aria-label="Razgovori"
-              className="min-h-0 overflow-y-auto border-surface desktop:border-r"
-            >
-              <label className="m-4 flex items-center gap-2 rounded-xl border border-surface bg-elevated px-3">
-                <Search size={17} className="shrink-0 text-app-muted" />
-                <input
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Pretraži razgovore"
-                  aria-label="Pretraži razgovore"
-                  className="min-h-[44px] w-full min-w-0 bg-transparent text-sm text-app-primary outline-none placeholder:text-app-muted"
-                />
-              </label>
-              {!filtered.length ? (
-                <div className="px-6 py-14 text-center">
-                  <MessageCircle
-                    size={30}
-                    className="mx-auto mb-4 text-app-muted"
-                  />
-                  <h2 className="font-semibold text-app-primary">
-                    {search ? "Nema rezultata pretrage" : "Još nema razgovora"}
-                  </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-app-muted">
-                    {search
-                      ? "Pokušaj sa drugim imenom ili automobilom."
-                      : "Otvori primljenu ponudu ili pošalji poruku sa oglasa."}
-                  </p>
-                  {!search && (
-                    <Link
-                      href="/messages?tab=offers"
-                      className="mt-5 inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-brand-text"
-                    >
-                      <Inbox size={17} />
-                      Pogledaj ponude
-                    </Link>
-                  )}
-                </div>
-              ) : (
-                filtered.map((item) => {
-                  const last = item.messages[item.messages.length - 1];
-                  return (
-                    <div
-                      key={item.id}
-                      className={`flex border-b border-surface last:border-b-0 ${activeId === item.id ? "bg-brand-500/10" : "hover:bg-hover-surface"}`}
-                    >
-                      <button
-                        onClick={() => navigateConversation(item.id)}
-                        aria-pressed={activeId === item.id}
-                        className="flex min-w-0 flex-1 gap-3 p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500"
-                      >
-                        <span className="h-12 w-14 shrink-0 overflow-hidden rounded-lg bg-elevated">
-                          {item.carImage && (
-                            <img
-                              src={item.carImage}
-                              alt=""
-                              className="h-full w-full object-cover"
-                            />
-                          )}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="flex justify-between gap-2">
-                            <span className="truncate text-sm font-semibold text-app-primary">
-                              {item.ownerName}
-                            </span>
-                            <time className="text-[11px] text-app-muted">
-                              {formatTime(item.lastUpdated)}
-                            </time>
-                          </span>
-                          <span className="mt-1 block truncate text-xs text-app-muted">
-                            {item.carTitle}
-                          </span>
-                          <span
-                            className={`mt-1 block truncate text-xs ${item.unread ? "font-semibold text-app-primary" : "text-app-secondary"}`}
-                          >
-                            {last
-                              ? `${last.sender === "me" ? "Ti: " : ""}${last.text}`
-                              : item.hasMatch
-                                ? "Obostrano interesovanje"
-                                : "Započni razgovor"}
-                          </span>
-                          {item.unread > 0 && (
-                            <span className="mt-2 inline-block rounded-full bg-brand-500 px-2 py-0.5 text-[10px] font-bold text-on-accent">
-                              Novih: {item.unread}
-                            </span>
-                          )}
-                        </span>
-                      </button>
-                      <button
-                        onClick={() => setPendingArchive(item)}
-                        aria-label={`Arhiviraj razgovor sa ${item.ownerName}`}
-                        className="my-2 mr-1 flex h-11 w-9 shrink-0 items-center justify-center rounded-lg text-app-muted hover:bg-elevated"
-                      >
-                        <Archive size={16} />
-                      </button>
-                    </div>
-                  );
-                })
+          <div className="overflow-hidden rounded-xl border border-surface bg-card-surface desktop:grid desktop:h-[calc(100dvh-13rem)] desktop:min-h-[560px] desktop:grid-cols-[380px_minmax(0,1fr)]">
+            <aside aria-label="Poruke" className="min-h-0 overflow-y-auto border-surface desktop:border-r">
+              {deals.length > 6 && (
+                <label className="m-3 flex items-center gap-2 rounded-lg border border-surface bg-elevated px-3">
+                  <Search size={17} className="shrink-0 text-app-muted" />
+                  <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Ime ili auto" aria-label="Pretraži poruke" className="min-h-[44px] w-full min-w-0 bg-transparent text-[16px] text-app-primary outline-none placeholder:text-app-muted" />
+                </label>
               )}
+              {!shown.length && <p className="px-4 py-10 text-center text-sm text-app-muted">Nema rezultata pretrage.</p>}
+              {shown.map((deal) => (
+                <button
+                  key={deal.key}
+                  type="button"
+                  onClick={() => openDeal(deal)}
+                  aria-current={active?.key === deal.key ? "true" : undefined}
+                  className={`flex w-full gap-3 border-b border-surface px-3 py-3.5 text-left last:border-b-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500 ${active?.key === deal.key ? "bg-brand-500/10" : "hover:bg-hover-surface"}`}
+                >
+                  <span className="flex h-16 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-elevated">
+                    {deal.image ? <img src={deal.image} alt="" className="h-full w-full object-cover" /> : <CarFront className="text-app-muted" />}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="flex items-center justify-between gap-2">
+                      <span className="truncate text-[15px] font-bold text-app-primary">{deal.name}</span>
+                      <time className="shrink-0 text-xs text-app-muted">{formatTime(deal.updated)}</time>
+                    </span>
+                    <span className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-app-secondary">{deal.summary}</span>
+                    <span className="mt-1.5 flex items-center justify-between gap-2">
+                      {deal.offer && (deal.offer.status !== "pending" || !deal.preview || !deal.conversation) ? (
+                        <span className={`rounded-md px-2 py-0.5 text-xs font-semibold ${statusTone(deal.offer, userId!)}`}>{dealStatus(deal.offer, userId!)}</span>
+                      ) : (
+                        <span className={`truncate text-[13px] ${deal.unread ? "font-semibold text-app-primary" : "text-app-muted"}`}>{deal.preview}</span>
+                      )}
+                      {deal.unread > 0 && (
+                        <span aria-label={`Novo: ${deal.unread}`} className="flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-brand-500 px-1.5 text-[11px] font-bold text-on-accent">{deal.unread}</span>
+                      )}
+                    </span>
+                  </span>
+                </button>
+              ))}
             </aside>
             <div className="hidden min-h-0 desktop:block">
-              {active ? (
-                <ConversationThread
-                  conversation={active}
-                  contact={contact}
-                  input={input}
-                  onInputChange={setInput}
-                  sending={sending}
-                  onSend={() => void handleSend()}
-                  onArchive={() => setPendingArchive(active)}
-                  scrollRef={scrollRef}
-                  offer={activeOffer}
-                  onOffer={
-                    activeOffer
-                      ? () =>
-                          router.push(
-                            `/messages?tab=offers&offer=${activeOffer.id}`,
-                          )
-                      : undefined
-                  }
-                />
-              ) : (
-                <div className="flex h-full flex-col items-center justify-center px-8 py-16 text-center">
-                  <MessageCircle size={34} className="mb-4 text-app-muted" />
-                  <h2 className="text-lg font-semibold text-app-primary">
-                    {activeId ? "Razgovor nije dostupan" : "Izaberi razgovor"}
-                  </h2>
-                  <p className="mt-2 max-w-sm text-sm leading-relaxed text-app-muted">
-                    {activeId
-                      ? "Razgovor je možda arhiviran ili vozilo više nije dostupno."
-                      : "Ovde dogovarate doplatu, pregled vozila i ostale detalje zamene."}
-                  </p>
-                </div>
-              )}
+              {desktop && (view || <p className="px-8 py-16 text-center text-sm text-app-muted">Ovaj razgovor više nije dostupan. Izaberi drugi iz liste.</p>)}
             </div>
           </div>
         )}
       </div>
-      {tab === "conversations" && active && (
-        <div className="desktop:hidden">
-          <ConversationThread
-            conversation={active}
-            contact={contact}
-            input={input}
-            onInputChange={setInput}
-            sending={sending}
-            onSend={() => void handleSend()}
-            onArchive={() => setPendingArchive(active)}
-            scrollRef={mobileScrollRef}
-            fullScreen
-            onBack={() => navigateConversation(null)}
-            offer={activeOffer}
-            onOffer={
-              activeOffer
-                ? () =>
-                    router.push(`/messages?tab=offers&offer=${activeOffer.id}`)
-                : undefined
-            }
-          />
-        </div>
-      )}
-      <BottomSheet
-        open={Boolean(pendingArchive)}
-        onClose={() => {
-          if (!busy) setPendingArchive(null);
-        }}
-        title="Arhivirati razgovor?"
-      >
+      {!desktop && view}
+      <BottomSheet open={Boolean(pendingCancel)} onClose={() => { if (!busy) setPendingCancel(null); }} title={withdrawing ? "Povući ponudu?" : "Odbiti ponudu?"}>
         <p className="text-sm leading-relaxed text-app-secondary">
-          Razgovor sa {pendingArchive?.ownerName} biće sakriven samo sa tvog
-          naloga. Ponude ostaju sačuvane.
+          {withdrawing ? "Druga strana će videti da ponuda više nije aktivna." : "Pošiljalac će videti da ti ova ponuda ne odgovara."} Poruke ostaju sačuvane.
         </p>
         <div className="mt-5 flex gap-3">
+          <button type="button" disabled={busy} onClick={() => setPendingCancel(null)} className="min-h-[44px] flex-1 rounded-lg bg-elevated text-sm font-semibold text-app-primary">Odustani</button>
           <button
+            type="button"
             disabled={busy}
-            onClick={() => setPendingArchive(null)}
-            className="min-h-[44px] flex-1 rounded-xl bg-elevated text-sm font-semibold text-app-primary"
-          >
-            Odustani
-          </button>
-          <button
-            disabled={busy}
-            onClick={() => void archive()}
+            onClick={async () => {
+              if (pendingCancel) await offerAction(pendingCancel, withdrawing ? "withdraw" : "decline");
+              setPendingCancel(null);
+            }}
             className="btn-primary flex-1 text-sm disabled:opacity-60"
           >
-            {busy ? "Arhiviram…" : "Arhiviraj"}
+            {withdrawing ? "Povuci ponudu" : "Odbij ponudu"}
           </button>
+        </div>
+      </BottomSheet>
+      <BottomSheet open={Boolean(pendingArchive)} onClose={() => { if (!busy) setPendingArchive(null); }} title="Arhivirati razgovor?">
+        <p className="text-sm leading-relaxed text-app-secondary">
+          Razgovor sa {pendingArchive?.ownerName} biće sakriven samo sa tvog naloga. Ponude ostaju sačuvane.
+        </p>
+        <div className="mt-5 flex gap-3">
+          <button type="button" disabled={busy} onClick={() => setPendingArchive(null)} className="min-h-[44px] flex-1 rounded-lg bg-elevated text-sm font-semibold text-app-primary">Odustani</button>
+          <button type="button" disabled={busy} onClick={() => void archive()} className="btn-primary flex-1 text-sm disabled:opacity-60">{busy ? "Arhiviram…" : "Arhiviraj"}</button>
         </div>
       </BottomSheet>
     </section>
