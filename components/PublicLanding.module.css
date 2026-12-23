@@ -226,17 +226,22 @@
 .phoneProgress { height: 2.5px; margin: 8px 12px 0; border-radius: 2px; background: #e1e6ee; }
 .phoneProgress i { display: block; width: 14%; height: 100%; border-radius: 2px; background: var(--orange); }
 .phoneDeck { position: relative; margin: 10px 18px 0 14px; }
-.phoneNext { position: absolute; inset: 0; overflow: hidden; border-radius: 10px; background: #fff; opacity: .5; transform: translateY(7px) scale(.94); }
-.phoneNext img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+.phoneDeck { display: grid; }
 .phoneCard {
-  position: relative; overflow: hidden; border: 1px solid #e1e6ee; border-radius: 8px; background: #fff;
-  box-shadow: 0 10px 18px -10px rgb(11 22 40 / .45); transform: translateX(4px) rotate(3deg); transform-origin: 50% 100%;
+  grid-area: 1 / 1; min-width: 0; overflow: hidden; border: 1px solid #e1e6ee; border-radius: 8px; background: #fff;
+  box-shadow: 0 10px 18px -10px rgb(11 22 40 / .45); transform-origin: 50% 100%;
 }
+/* Still picture (and reduced motion): the first car leans right, the next one waits behind it. */
+.cardLike { position: relative; z-index: 2; transform: translateX(4px) rotate(3deg); }
+.cardSkip { position: relative; z-index: 1; transform: translateY(8px) scale(.94); }
 .phonePhoto { position: relative; aspect-ratio: 4 / 3; }
 .phonePhoto img { width: 100%; height: 100%; object-fit: cover; }
 .phonePhoto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(0 0 0 / .18), transparent 40%, rgb(0 0 0 / .3)); }
 .phoneBadge { position: absolute; left: 6px; top: 6px; z-index: 1; display: flex; align-items: center; gap: 2px; padding: 2px 5px; border-radius: 4px; background: #15803d; color: #fff; font: 700 9px/1.2 var(--font-display), sans-serif; }
-.phoneLike { position: absolute; left: 12px; top: 34px; z-index: 1; padding: 1px 6px; border: 2.5px solid #16a34a; border-radius: 6px; color: #16a34a; font-size: 15px; font-weight: 900; transform: rotate(-12deg); }
+.phoneStamp { position: absolute; top: 34px; z-index: 1; padding: 1px 7px; border: 2.5px solid; border-radius: 6px; background: rgb(255 255 255 / .94); font-size: 14px; font-weight: 900; white-space: nowrap; }
+.cardLike .phoneStamp { left: 10px; color: #15803d; transform: rotate(-12deg); }
+.cardSkip .phoneStamp { right: 10px; color: #b91c1c; transform: rotate(12deg); opacity: 0; }
+.phoneBadgePay { background: #b91c1c; }
 .phoneBody { display: grid; gap: 2px; padding: 7px 8px 8px; }
 .phoneBody b { font: 700 11px/1.25 var(--font-display), sans-serif; }
 .phoneSub { font-size: 7.5px; color: #5b6779; }
@@ -250,6 +255,35 @@
 .phoneSkip { border-color: #dc2626; background: #fee2e2; color: #b91c1c; }
 .phoneHeart { border-color: #16a34a; background: #dcfce7; color: #15803d; }
 .phoneCount { min-width: 28px; color: #5b6779; font-size: 7.5px; font-weight: 600; text-align: center; }
+/* The swipe loop. The second card runs the same nine seconds, half a turn later. */
+.playing .cardLike { animation: swipeRight 9s cubic-bezier(.45, 0, .2, 1) infinite; }
+.playing .cardSkip { animation: swipeLeft 9s cubic-bezier(.45, 0, .2, 1) -4.5s infinite; }
+.playing .phoneStamp { animation: swipeStamp 9s ease-out infinite; }
+.playing .cardSkip .phoneStamp { animation-delay: -4.5s; }
+.playing .phoneHeart { animation: swipePress 9s cubic-bezier(.22, 1, .36, 1) infinite; }
+.playing .phoneSkip { animation: swipePress 9s cubic-bezier(.22, 1, .36, 1) -4.5s infinite; }
+@keyframes swipeRight {
+  0%, 14% { z-index: 2; opacity: 1; transform: none; }
+  24%, 34% { z-index: 2; opacity: 1; transform: translateX(22px) rotate(7deg); }
+  44% { z-index: 2; opacity: 1; transform: translateX(250px) rotate(20deg); }
+  44.1% { z-index: 1; opacity: 0; transform: translateY(8px) scale(.94); }
+  50%, 86% { z-index: 1; opacity: 1; transform: translateY(8px) scale(.94); }
+  94% { z-index: 1; }
+  94.1% { z-index: 2; }
+  96%, 100% { z-index: 2; opacity: 1; transform: none; }
+}
+@keyframes swipeLeft {
+  0%, 14% { z-index: 2; opacity: 1; transform: none; }
+  24%, 34% { z-index: 2; opacity: 1; transform: translateX(-22px) rotate(-7deg); }
+  44% { z-index: 2; opacity: 1; transform: translateX(-250px) rotate(-20deg); }
+  44.1% { z-index: 1; opacity: 0; transform: translateY(8px) scale(.94); }
+  50%, 86% { z-index: 1; opacity: 1; transform: translateY(8px) scale(.94); }
+  94% { z-index: 1; }
+  94.1% { z-index: 2; }
+  96%, 100% { z-index: 2; opacity: 1; transform: none; }
+}
+@keyframes swipeStamp { 0%, 15% { opacity: 0; scale: 1.35; } 23%, 44% { opacity: 1; scale: 1; } 45%, 100% { opacity: 0; scale: 1; } }
+@keyframes swipePress { 0%, 18%, 40%, 100% { transform: scale(1); box-shadow: 0 0 0 0 transparent; } 25%, 33% { transform: scale(1.18); box-shadow: 0 6px 14px -6px rgb(11 22 40 / .5); } }
 @media (min-width: 1080px) { .tileSwipe .phone { margin-top: auto; } .tileSwipe { align-content: stretch; grid-template-rows: auto auto 1fr; } }
 
 .matchPair { display: flex; align-items: center; margin-top: 6px; }
@@ -286,12 +320,11 @@
 .ctaActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 24px; }
 .ctaLink { min-height: 48px; border: 0; background: none; color: var(--navy); font: 700 15px var(--font-body), sans-serif; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
 .cta .phone { margin: 0 auto; }
-/* The phone runs off the bottom edge of the band. */
 .cta { overflow: hidden; }
 .ctaInner { padding-block: 44px 0; }
-.cta .phone { margin-bottom: -60px; }
+.cta .phone { margin-bottom: 36px; }
 @media (min-width: 900px) {
-  .ctaInner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 56px; padding-block: 56px 0; }
+  .ctaInner { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 56px; padding-block: 48px 12px; }
   .cta .phone { zoom: 1.2; }
 }
 

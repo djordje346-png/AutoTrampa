@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowDownLeft, ArrowRight, ChevronRight, FileCheck, Flame, Handshake, Heart, LayoutGrid, Loader2, Search, ShieldCheck, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowDownLeft, ArrowRight, ChevronRight, FileCheck, Flame, Handshake, Heart, LayoutGrid, Loader2, Search, ShieldCheck, SlidersHorizontal, X, ArrowUpRight } from 'lucide-react';
 import type { BodyType, Car } from '@/types';
 import { useAuth } from '@/hooks/use-auth';
 import { useSearchPrefs, type SearchFilters } from '@/hooks/use-search-prefs';
@@ -53,9 +53,26 @@ const SAFETY_TIPS = [
 ];
 
 /** A phone showing the app's real swipe screen, mid-swipe to the right. Illustrative data. */
+const SWIPE_DEMO = [
+  { key: 'like', img: 'mazda-6', name: 'Mazda 6', sub: 'Karavan · Dizel', facts: ['2014', '205.500 km', 'Manuelni', 'Novi Sad'], price: '9.700 €', badge: 'Doplata tebi 800 €', receive: true, stamp: 'SVIĐA MI SE' },
+  { key: 'skip', img: 'volvo-v60', name: 'Volvo V60', sub: 'Karavan · Benzin', facts: ['2015', '145.000 km', 'Manuelni', 'Beograd'], price: '12.500 €', badge: 'Tvoja doplata 2.000 €', receive: false, stamp: 'PRESKOČI' },
+];
+
+/** A short loop that shows the gesture: one car is liked to the right, the next skipped to the left. */
 function SwipePhone() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [playing, setPlaying] = useState(false);
+
+  // Nothing moves while the phone is out of sight.
+  useEffect(() => {
+    if (!ref.current || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => setPlaying(entry.isIntersecting), { threshold: 0.35 });
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className={styles.phone} role="img" aria-label="Telefon sa otvorenim Svajp režimom: Mazda 6 sa oznakom Doplata tebi 800 €, dugmad Preskoči i Sviđa mi se">
+    <div ref={ref} className={`${styles.phone} ${playing ? styles.playing : ''}`} role="img" aria-label="Primer Svajp režima: prevlačenjem udesno označavaš da ti se auto sviđa, ulevo ga preskačeš, a uz svaki auto vidiš doplatu">
       <div className={styles.phoneScreen} aria-hidden="true">
         <div className={styles.phoneStatus}><span>9:41</span><span className={styles.phoneIsland} /><span className={styles.phoneBars}><i /><i /><i /></span></div>
         <div className={styles.phoneHeader}>
@@ -64,20 +81,23 @@ function SwipePhone() {
         </div>
         <div className={styles.phoneProgress}><i /></div>
         <div className={styles.phoneDeck}>
-          <div className={styles.phoneNext}><img src="/images/demo/volvo-v60.webp" alt="" loading="lazy" /></div>
-          <div className={styles.phoneCard}>
-            <div className={styles.phonePhoto}>
-              <img src="/images/demo/mazda-6.webp" alt="" loading="lazy" />
-              <span className={styles.phoneBadge}><ArrowDownLeft size={9} strokeWidth={3} />Doplata tebi 800 €</span>
-              <span className={styles.phoneLike}>SVIĐA MI SE</span>
+          {SWIPE_DEMO.map(car => (
+            <div key={car.key} className={`${styles.phoneCard} ${car.key === 'like' ? styles.cardLike : styles.cardSkip}`}>
+              <div className={styles.phonePhoto}>
+                <img src={`/images/demo/${car.img}.webp`} alt="" loading="lazy" />
+                <span className={`${styles.phoneBadge} ${car.receive ? '' : styles.phoneBadgePay}`}>
+                  {car.receive ? <ArrowDownLeft size={9} strokeWidth={3} /> : <ArrowUpRight size={9} strokeWidth={3} />}{car.badge}
+                </span>
+                <span className={styles.phoneStamp}>{car.stamp}</span>
+              </div>
+              <div className={styles.phoneBody}>
+                <b>{car.name}</b>
+                <span className={styles.phoneSub}>{car.sub}</span>
+                <span className={styles.phoneFacts}>{car.facts.map(f => <span key={f}>{f}</span>)}</span>
+                <span className={styles.phonePrice}><strong>{car.price}</strong><em>Pogledaj oglas<ChevronRight size={8} /></em></span>
+              </div>
             </div>
-            <div className={styles.phoneBody}>
-              <b>Mazda 6</b>
-              <span className={styles.phoneSub}>Karavan · Dizel</span>
-              <span className={styles.phoneFacts}><span>2014</span><span>205.500 km</span><span>Manuelni</span><span>Novi Sad</span></span>
-              <span className={styles.phonePrice}><strong>9.700 €</strong><em>Pogledaj oglas<ChevronRight size={8} /></em></span>
-            </div>
-          </div>
+          ))}
         </div>
         <div className={styles.phoneActions}>
           <span className={styles.phoneSkip}><X size={16} strokeWidth={3} /></span>
