@@ -20,6 +20,8 @@ import CarForm from '@/components/CarForm';
 import { MobilePreferences } from '@/components/MobilePreferences';
 import { brandLabel, modelLabel } from '@/lib/car-brands';
 
+const ACTION = 'control-focus flex min-h-[44px] min-w-0 items-center justify-center gap-1.5 rounded-lg border border-surface bg-elevated px-2 text-[13px] font-semibold text-app-primary transition-colors hover:bg-hover-surface';
+
 export default function GarageClient() {
   const router = useRouter();
   const params = useSearchParams();
@@ -159,7 +161,7 @@ export default function GarageClient() {
           <button
             onClick={openAddForm}
             aria-disabled={!canAddCar}
-              className={`btn-primary btn-primary-compact flex-shrink-0 text-xs ${
+              className={`btn-primary btn-primary-compact min-h-[44px] flex-shrink-0 text-sm ${
               canAddCar ? 'bg-brand-500 hover:bg-brand-600' : 'bg-brand-500/40'
             }`}
           >
@@ -262,59 +264,45 @@ export default function GarageClient() {
                 </div>
 
                 <div className="mt-3 border-t border-surface pt-3 sm:mt-auto">
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      onClick={() => openEditForm(car)}
-                      aria-label={`Izmeni oglas: ${carTitle(car)}`}
-                      className="inline-flex h-10 min-w-0 items-center justify-center gap-1.5 rounded-lg border border-brand-500/45 bg-brand-500/10 px-2 text-[12px] font-semibold text-brand-text transition-colors hover:bg-brand-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/60 focus-visible:ring-offset-2 dark:text-brand-500 sm:text-[13px]"
-                    >
-                      <Edit3 size={14} className="shrink-0" />
-                      Izmeni oglas
-                    </button>
-                    <button
-                      onClick={() => setPendingDelete(car)}
-                      aria-label={`Obriši ${brandLabel(car.brand)} ${modelLabel(car.model)} iz garaže`}
-                      className="inline-flex h-10 min-w-0 items-center justify-center gap-1.5 rounded-lg border border-tone-negative/30 bg-transparent px-2 text-[12px] font-medium text-tone-negative transition-colors hover:bg-tone-negative-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-tone-negative focus-visible:ring-offset-2 sm:text-[13px]"
-                    >
-                      <Trash2 size={14} className="shrink-0" />
-                      Obriši
-                    </button>
-                  </div>
-
-                  {(car.status ?? 'active') === 'active' && (
-                    <ShareListing car={car} className="mt-2 flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-surface bg-elevated px-4 text-xs font-semibold text-app-secondary transition-colors hover:bg-hover-surface" />
-                  )}
-
-                  <button type="button" onClick={() => { selectCar(car.id); setPreferencesCarId(car.id); }}
-                    className="mt-2 flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-brand-500/35 bg-brand-500/10 px-4 text-xs font-semibold text-brand-text transition-colors hover:bg-brand-500/15">
-                    <Settings2 size={15} /> Uslovi zamene
+                  <button
+                    onClick={() => openEditForm(car)}
+                    aria-label={`Izmeni oglas: ${carTitle(car)}`}
+                    className="btn-primary min-h-[44px] w-full text-sm"
+                  >
+                    <Edit3 size={15} className="shrink-0" />
+                    Izmeni oglas
                   </button>
 
-                  {car.status === 'hidden' ? (
-                    <p className="mt-2 rounded-xl border border-surface bg-elevated px-4 py-3 text-xs leading-relaxed text-app-secondary">
+                  {car.status === 'hidden' && (
+                    <p className="mt-2 rounded-lg border border-surface bg-elevated px-4 py-3 text-xs leading-relaxed text-app-secondary">
                       Oglas je privremeno sakriven jer ga je prijavilo više korisnika. Drugi ga ne vide dok ga ne pregledamo. Za pitanja piši na {LEGAL.email}.
                     </p>
-                  ) : (
-                  <button
-                    type="button"
-                    disabled={statusBusyId === car.id}
-                    onClick={() => void toggleTraded(car)}
-                    className="mt-2 flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-surface bg-elevated px-4 text-xs font-semibold text-app-secondary transition-colors hover:bg-hover-surface disabled:opacity-60"
-                  >
-                    <Repeat size={15} />
-                    {car.status === 'traded' ? 'Vrati oglas među aktivne' : 'Označi kao zamenjen'}
-                  </button>
                   )}
 
-                  {!isSelected && (
-                    <button
-                      onClick={() => selectCar(car.id)}
-                      className="mt-2 flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl border border-brand-500/35 bg-brand-500/10 px-4 text-sm font-semibold text-brand-text transition-colors hover:bg-brand-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/60 focus-visible:ring-offset-2"
-                    >
-                      <Check size={15} className="shrink-0" />
-                      Postavi kao aktivno
+                  <div className="mt-2 grid grid-cols-2 gap-2">
+                    <button type="button" onClick={() => { selectCar(car.id); setPreferencesCarId(car.id); }} className={ACTION}>
+                      <Settings2 size={15} className="shrink-0" />Uslovi zamene
                     </button>
-                  )}
+                    {(car.status ?? 'active') === 'active' && <ShareListing car={car} label="Podeli" className={ACTION} />}
+                    {car.status !== 'hidden' && (
+                      <button type="button" disabled={statusBusyId === car.id} onClick={() => void toggleTraded(car)} className={`${ACTION} disabled:opacity-60`}>
+                        <Repeat size={15} className="shrink-0" />{car.status === 'traded' ? 'Vrati oglas' : 'Označi zamenjen'}
+                      </button>
+                    )}
+                    {!isSelected && (
+                      <button type="button" onClick={() => selectCar(car.id)} className={ACTION}>
+                        <Check size={15} className="shrink-0" />Postavi aktivno
+                      </button>
+                    )}
+                  </div>
+
+                  <button
+                    onClick={() => setPendingDelete(car)}
+                    aria-label={`Obriši ${brandLabel(car.brand)} ${modelLabel(car.model)} iz garaže`}
+                    className="control-focus mx-auto mt-1 flex min-h-[40px] items-center gap-1.5 rounded-lg px-3 text-xs font-semibold text-tone-negative hover:underline"
+                  >
+                    <Trash2 size={14} className="shrink-0" />Obriši oglas
+                  </button>
                 </div>
               </div>
             </article>

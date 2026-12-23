@@ -24,7 +24,7 @@ import { useMarketplace } from '@/hooks/use-marketplace';
 import { displayValue } from '@/lib/car-row';
 import { BottomSheet } from '@/components/BottomSheet';
 import SearchPanel from '@/components/SearchPanel';
-import { FilterSheetBody, FilterSidebar } from '@/components/FilterPanel';
+import { FilterSheetBody } from '@/components/FilterPanel';
 import { TradeOfferSheet } from '@/components/TradeOfferSheet';
 import TradeBadge from '@/components/TradeBadge';
 import MarketplaceV13Card from '@/components/MarketplaceV13Card';
@@ -120,32 +120,13 @@ export default function SearchClient() {
           )}
         </div>
 
-        <div className="relative hidden lg:block">
-          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-app-muted" />
-          <input
-            value={filters.query}
-            onChange={e => updateFilters({ query: e.target.value })}
-            placeholder="Marka, model, grad..."
-            className="w-full bg-elevated border border-surface dark:border-surface rounded-xl pl-9 pr-9 py-2.5 text-sm text-app-primary dark:text-app-primary placeholder:text-app-muted focus:outline-none focus:border-brand-500 transition-colors"
-          />
-          {filters.query && (
-            <button
-              onClick={() => updateFilters({ query: '' })}
-              aria-label="Obriši pretragu"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-app-muted hover:text-app-secondary dark:text-app-secondary transition-colors"
-            >
-              <X size={15} />
-            </button>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2 lg:mt-3">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setPanelOpen(open => !open)}
             aria-expanded={panelOpen}
             aria-controls="search-panel"
-            className="control-focus flex min-h-[44px] min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-surface bg-elevated px-2.5 text-[13px] font-semibold text-app-primary lg:hidden"
+            className="control-focus flex min-h-[44px] min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-surface bg-elevated px-2.5 text-[13px] font-semibold text-app-primary lg:max-w-[420px]"
           >
             <Search size={16} className="shrink-0 text-brand-text" aria-hidden="true" />
             <span className="truncate">Pretraga i filteri</span>
@@ -173,7 +154,7 @@ export default function SearchClient() {
         {panelOpen && (
           <SearchPanel
             id="search-panel"
-            className="mt-2 lg:hidden"
+            className="mt-2"
             filters={filters}
             update={updateFilters}
             count={results.length}
@@ -220,19 +201,8 @@ export default function SearchClient() {
         )}
       </div>
 
-      <div className="app-container flex flex-col gap-5 pt-3 lg:flex-row lg:items-start">
-        {/* Filters are open to everyone; trade-only filters need a car of your own. */}
-        {(
-          <FilterSidebar
-            filters={filters}
-            update={updateFilters}
-            onReset={resetFilters}
-            showTrade={showTrade}
-            className="w-full lg:sticky lg:top-40 lg:w-64 lg:flex-shrink-0"
-          />
-        )}
-
-        <div id="listing-results" className="grid min-w-0 flex-1 scroll-mt-24 grid-cols-1 gap-4 pb-4 sm:grid-cols-2 desktop:grid-cols-3 desktop:gap-5">
+      <div className="app-container flex flex-col gap-5 pt-3">
+        <div id="listing-results" className="grid min-w-0 flex-1 scroll-mt-24 grid-cols-1 gap-4 pb-4 sm:grid-cols-2 lg:grid-cols-3 desktop:gap-5">
         {displayCars.length === 0 ? (
           <div className="col-span-full flex flex-col items-center justify-center py-20 text-center">
             <div className="w-16 h-16 rounded-full bg-elevated flex items-center justify-center mb-4">

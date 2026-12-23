@@ -188,24 +188,33 @@ export default function SwapFinderClient() {
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <label className="flex flex-col gap-1.5 text-sm font-semibold text-app-primary">
                 Marka
-                <select value={brand} onChange={(e) => { setBrand(e.target.value); setModel(''); }} className="control-focus min-h-[48px] rounded-xl border border-surface bg-elevated px-3 text-[15px] font-normal text-app-primary">
+                <span className="relative">
+                  <select value={brand} onChange={(e) => { setBrand(e.target.value); setModel(''); }} className="control-focus min-h-[48px] w-full appearance-none rounded-xl border border-surface bg-elevated pl-3 pr-9 text-[15px] font-normal text-app-primary">
                   <option value="">Izaberi marku</option>
                   {BRAND_NAMES.map((b) => <option key={b} value={b}>{brandLabel(b)}</option>)}
                 </select>
+                  <ChevronDown size={15} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-app-muted" />
+                </span>
               </label>
               <label className="flex flex-col gap-1.5 text-sm font-semibold text-app-primary">
                 Model
-                <select value={model} onChange={(e) => setModel(e.target.value)} disabled={!brand} className="control-focus min-h-[48px] rounded-xl border border-surface bg-elevated px-3 text-[15px] font-normal text-app-primary disabled:opacity-50">
+                <span className="relative">
+                  <select value={model} onChange={(e) => setModel(e.target.value)} disabled={!brand} className="control-focus min-h-[48px] w-full appearance-none rounded-xl border border-surface bg-elevated pl-3 pr-9 text-[15px] font-normal text-app-primary disabled:opacity-50">
                   <option value="">{brand ? 'Izaberi model' : 'Prvo izaberi marku'}</option>
                   {models.map((m) => <option key={m} value={m}>{modelLabel(m)}</option>)}
                 </select>
+                  <ChevronDown size={15} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-app-muted" />
+                </span>
               </label>
               <label className="flex flex-col gap-1.5 text-sm font-semibold text-app-primary">
                 <span>Godište <span className="font-normal text-app-muted">(opciono)</span></span>
-                <select value={year} onChange={(e) => setYear(e.target.value)} className="control-focus min-h-[48px] rounded-xl border border-surface bg-elevated px-3 text-[15px] font-normal text-app-primary">
+                <span className="relative">
+                  <select value={year} onChange={(e) => setYear(e.target.value)} className="control-focus min-h-[48px] w-full appearance-none rounded-xl border border-surface bg-elevated pl-3 pr-9 text-[15px] font-normal text-app-primary">
                   <option value="">Izaberi</option>
                   {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
                 </select>
+                  <ChevronDown size={15} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-app-muted" />
+                </span>
               </label>
               <label className="flex flex-col gap-1.5 text-sm font-semibold text-app-primary">
                 Koliko vredi, otprilike

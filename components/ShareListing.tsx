@@ -8,7 +8,7 @@ import { BottomSheet } from '@/components/BottomSheet';
 import { renderShareImage, shareText, shareTitle, wishLine, type ShareCar } from '@/lib/share-card';
 
 /** A picture and ready-made text the owner can post in a Facebook swap group. */
-export function ShareListing({ car, className }: { car: ShareCar; className: string }) {
+export function ShareListing({ car, className, label = 'Podeli u Facebook grupe' }: { car: ShareCar; className: string; label?: string }) {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const [file, setFile] = useState<File | null>(null);
@@ -73,7 +73,7 @@ export function ShareListing({ car, className }: { car: ShareCar; className: str
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} className={className}>
-        <Share2 size={16} className="shrink-0" aria-hidden="true" />Podeli u Facebook grupe
+        <Share2 size={16} className="shrink-0" aria-hidden="true" />{label}
       </button>
       {/* Portal: a transformed card would otherwise trap the fixed sheet inside itself. */}
       {open && createPortal(<BottomSheet open={open} onClose={close} title="Podeli u Facebook grupe">

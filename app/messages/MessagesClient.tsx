@@ -539,10 +539,12 @@ export default function MessagesClient() {
         {!ready ? (
           <div role="status" aria-label="Učitavanje" className="h-80 animate-pulse rounded-xl bg-card-surface" />
         ) : !deals.length ? (
-          <div className="rounded-xl border border-surface bg-card-surface px-6 py-16 text-center">
-            <MessageCircle size={32} className="mx-auto mb-4 text-app-muted" />
-            <h2 className="text-lg font-semibold text-app-primary">Još nema poruka</h2>
-            <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-app-muted">
+          <div className="flex flex-col items-center px-6 py-24 text-center">
+            <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-elevated">
+              <MessageCircle size={32} className="text-app-muted" />
+            </div>
+            <h2 className="text-base font-bold text-app-primary">Još nema poruka</h2>
+            <p className="mt-2 max-w-xs text-sm leading-relaxed text-app-secondary">
               Ovde stižu ponude za tvoj auto i razgovori sa vlasnicima.
             </p>
             <Link href="/search" className="btn-primary mt-5 inline-flex min-h-[44px] items-center px-5 text-sm">Pogledaj oglase</Link>

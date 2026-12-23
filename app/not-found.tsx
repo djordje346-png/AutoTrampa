@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Compass, ArrowLeft } from 'lucide-react';
+import { Compass } from 'lucide-react';
 
 export default function NotFound() {
   return (
@@ -8,16 +8,15 @@ export default function NotFound() {
         <Compass size={34} className="text-app-muted" />
       </div>
       <p className="text-4xl font-black tracking-tight text-brand-text">404</p>
-      <h1 className="mt-2 text-lg font-bold text-app-primary dark:text-app-primary">Stranica nije pronađena</h1>
+      <h1 className="app-page-title mt-3 text-app-primary">Stranica nije pronađena</h1>
       <p className="mt-2 max-w-xs text-sm leading-relaxed text-app-secondary dark:text-app-secondary">
         Oglas je možda uklonjen ili adresa nije ispravna.
       </p>
       <Link
-        href="/"
+        href="/search"
         className="btn-primary mt-6 text-sm"
       >
-        <ArrowLeft size={16} />
-        Nazad na Početnu
+        Pogledaj oglase
       </Link>
     </div>
   );
