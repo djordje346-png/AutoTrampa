@@ -348,11 +348,7 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
           <div className={`app-container ${styles.ctaInner}`}>
             <div>
               <h2 id="cta-title">Isprobaj svajp režim</h2>
-              <ul className={styles.gestures}>
-                <li><span className={styles.gestureLike} aria-hidden="true"><Heart size={18} strokeWidth={2.8} /></span>Prevuci desno ako ti se auto sviđa</li>
-                <li><span className={styles.gestureSkip} aria-hidden="true"><X size={18} strokeWidth={2.8} /></span>Prevuci levo da preskočiš</li>
-              </ul>
-              <p>Kad dodaš svoj auto, uz svaki vidiš i doplatu.</p>
+              <p>Listaj automobile jedan po jedan i označi one koji ti se sviđaju. Kad se i vlasniku svidi tvoj auto, imate poklapanje i možete da dogovorite zamenu.</p>
               <div className={styles.ctaActions}>
                 <button type="button" className={`${styles.btn} ${styles.btnNavy}`} onClick={trySwipe}>
                   <Flame size={18} strokeWidth={2.4} aria-hidden="true" />Isprobaj svajp<ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" />
