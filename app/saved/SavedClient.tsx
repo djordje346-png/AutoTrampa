@@ -3,25 +3,33 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Heart, X, ArrowRight, TriangleAlert } from 'lucide-react';
+import { Heart, ArrowRight, TriangleAlert } from 'lucide-react';
 import { toast } from 'sonner';
-import { getTradeLabel } from '@/lib/trade';
+import { getTradeLabel, type TradeTone } from '@/lib/trade';
 import { useSaved } from '@/hooks/use-saved';
 import { useGarage } from '@/hooks/use-garage';
 import { useAuth } from '@/hooks/use-auth';
 import { useActiveOfferIds } from '@/hooks/use-offers';
 import { useMarketplace } from '@/hooks/use-marketplace';
 import { TradeOfferSheet } from '@/components/TradeOfferSheet';
-import MarketplaceV13Card from '@/components/MarketplaceV13Card';
-import { useListingMessage } from '@/hooks/use-listing-message';
+import { SavedRow } from '@/components/SavedRow';
 import { Car } from '@/types';
 import { brandLabel, modelLabel } from '@/lib/car-brands';
+
+type Filter = 'all' | TradeTone;
+
+const FILTERS: { value: Filter; label: string }[] = [
+  { value: 'all', label: 'Sve' },
+  { value: 'they-add', label: 'Doplata tebi' },
+  { value: 'even', label: 'Ravna' },
+  { value: 'you-add', label: 'Ti doplaćuješ' },
+];
 
 export default function SavedClient() {
   const { saved: savedIds, remove: removeSaved, save, clear, mounted } = useSaved();
   const { selectedCar } = useGarage();
   const activeOfferIds = useActiveOfferIds(selectedCar?.id);
-  const { openMessage, messagingId } = useListingMessage();
+  const [filter, setFilter] = useState<Filter>('all');
   const { cars: marketplaceCars } = useMarketplace();
   const { isLoggedIn, mounted: authReady, requireAuth } = useAuth();
   const [confirmClear, setConfirmClear] = useState(false);
@@ -40,6 +48,12 @@ export default function SavedClient() {
    * primary action. Same guards as everywhere else: sign in first, then a car
    * of your own, otherwise say why instead of doing nothing.
    */
+  const rows = savedCars.map((car) => ({ car, trade: showTrade ? getTradeLabel(selectedCar!, car) : null }));
+  const countOf = (value: Filter) => (value === 'all' ? rows.length : rows.filter((row) => row.trade?.tone === value).length);
+  // A filter whose last listing was just removed falls back to the whole list.
+  const active: Filter = showTrade && countOf(filter) > 0 ? filter : 'all';
+  const visibleRows = active === 'all' ? rows : rows.filter((row) => row.trade?.tone === active);
+
   function openOffer(car: Car) {
     const continueToOffer = () => setOfferCar(car);
     if (!requireAuth('Prijavi se da pošalješ ponudu za zamenu', continueToOffer)) return;
@@ -99,18 +113,20 @@ export default function SavedClient() {
                 : `${savedCars.length} ${savedCars.length === 1 ? 'oglas' : 'oglasa'}`}
             </p>
           </div>
-          {savedCars.length > 0 && (
-            <button
-              onClick={() => setConfirmClear(true)}
-              className="flex-shrink-0 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-app-muted transition-colors hover:bg-tone-negative-surface hover:text-tone-negative"
-            >
-              Obriši sve
-            </button>
-          )}
         </div>
+        {showTrade && savedCars.length > 1 && (
+          <div role="group" aria-label="Filter po doplati" className="app-container scrollbar-hide flex gap-1.5 overflow-x-auto pb-3">
+            {FILTERS.filter((option) => countOf(option.value) > 0).map((option) => (
+              <button key={option.value} type="button" aria-pressed={active === option.value} onClick={() => setFilter(option.value)}
+                className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-lg border px-2.5 text-[13px] font-semibold ${active === option.value ? 'border-transparent bg-brand-500 text-on-accent' : 'border-surface bg-card-surface text-app-secondary'}`}>
+                {option.label} <span className="tabular-nums">{countOf(option.value)}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </header>
 
-      <div className="app-container mt-3 grid grid-cols-1 gap-4 pb-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+      <div className="app-container mt-3 grid grid-cols-1 gap-2.5 pb-4 md:grid-cols-2 lg:gap-3">
         {savedCars.length === 0 ? (
           <div className="col-span-full flex flex-col items-center justify-center py-24 text-center">
             <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-elevated">
@@ -130,32 +146,15 @@ export default function SavedClient() {
             </Link>
           </div>
         ) : (
-          savedCars.map(car => {
-            const tl = showTrade ? getTradeLabel(selectedCar!, car) : null;
-            return (
-              <MarketplaceV13Card
-                key={car.id}
-                minimalHome
-                showQuickActions
-                car={car}
-                trade={tl}
-                onMessage={isLoggedIn ? (listing) => { void openMessage(listing); } : undefined}
-                messaging={messagingId === car.id}
-                offerId={activeOfferIds.get(car.id)}
-                onOffer={openOffer}
-                photoActions={
-                  <button
-                    type="button"
-                    onClick={(event) => { event.preventDefault(); event.stopPropagation(); remove(car); }}
-                    aria-label={`Ukloni ${brandLabel(car.brand)} ${modelLabel(car.model)} iz sačuvanih`}
-                    className="listing-overlay-button pointer-events-auto"
-                  >
-                    <X size={16} aria-hidden="true" />
-                  </button>
-                }
-              />
-            );
-          })
+          <>
+            {visibleRows.map(({ car, trade }) => (
+              <SavedRow key={car.id} car={car} trade={trade} offerId={activeOfferIds.get(car.id)} onOffer={openOffer} onRemove={remove} />
+            ))}
+            <button type="button" onClick={() => setConfirmClear(true)}
+              className="col-span-full mx-auto mt-2 min-h-[44px] rounded-lg px-4 text-[13px] font-semibold text-app-muted hover:text-tone-negative">
+              Obriši sve sačuvane
+            </button>
+          </>
         )}
       </div>
 

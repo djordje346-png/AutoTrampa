@@ -33,7 +33,7 @@ const MOBILE_NAV_ITEMS = [
 function Badge({ count, desktop = false }: { count: number; desktop?: boolean }) {
   if (count <= 0) return null;
   return (
-    <span aria-hidden="true" className={desktop ? 'ml-0.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-white/10 px-1 text-[10px] font-semibold leading-none text-brand-dark-primary tabular-nums' : 'absolute -right-1 top-0 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand-500 px-1 text-[10px] font-bold leading-none text-on-accent ring-2 ring-[hsl(var(--surface-brand-dark))]'}>
+    <span aria-hidden="true" className={desktop ? 'ml-0.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-white/10 px-1 text-[10px] font-semibold leading-none text-brand-dark-primary tabular-nums' : 'absolute -right-3 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand-500 px-1 text-[10px] font-bold leading-none text-on-accent ring-2 ring-[hsl(var(--surface-brand-dark))]'}>
       {count > 9 ? '9+' : count}
     </span>
   );
