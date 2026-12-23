@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Search, MapPin, Gauge, Fuel, SlidersHorizontal, X, ArrowRight, HeartHandshake, ArrowLeftRight, TrendingUp, ArrowUp, ArrowDown } from 'lucide-react';
+import { Search, MapPin, Gauge, Fuel, ChevronDown, X, ArrowRight, HeartHandshake, ArrowLeftRight, TrendingUp, ArrowUp, ArrowDown } from 'lucide-react';
 import { toast } from 'sonner';
 import { carTitle, formatEuro, formatKm } from '@/lib/cars';
 import { getTradeLabel } from '@/lib/trade';
@@ -23,6 +23,7 @@ import { usePreferences } from '@/hooks/use-preferences';
 import { useMarketplace } from '@/hooks/use-marketplace';
 import { displayValue } from '@/lib/car-row';
 import { BottomSheet } from '@/components/BottomSheet';
+import SearchPanel from '@/components/SearchPanel';
 import { FilterSheetBody, FilterSidebar } from '@/components/FilterPanel';
 import { TradeOfferSheet } from '@/components/TradeOfferSheet';
 import TradeBadge from '@/components/TradeBadge';
@@ -54,6 +55,7 @@ export default function SearchClient() {
   const { preferences, mounted: preferencesMounted } = usePreferences();
   const [offerCar, setOfferCar] = useState<Car | null>(null);
   const router = useRouter();
+  const [panelOpen, setPanelOpen] = useState(false);
 
   /**
    * A stored "best trade" ordering must not survive signing out or emptying the
@@ -118,7 +120,7 @@ export default function SearchClient() {
           )}
         </div>
 
-        <div className="relative">
+        <div className="relative hidden lg:block">
           <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-app-muted" />
           <input
             value={filters.query}
@@ -137,38 +139,48 @@ export default function SearchClient() {
           )}
         </div>
 
-        <div className="mt-3 flex items-center gap-2 overflow-x-auto scrollbar-hide pb-0.5">
-          {(
-            <button
-              onClick={() => setFiltersOpen(true)}
-              type="button"
-              className="flex min-h-[36px] flex-shrink-0 items-center gap-1.5 rounded-lg border border-surface bg-elevated px-3 text-[13px] font-semibold text-app-secondary transition-colors hover:border-brand-500/40 dark:border-surface lg:hidden"
-            >
-              <SlidersHorizontal size={12} />
-              Filteri
-              {countActiveFilters(filters) > 0 && (
-                <span className="rounded-full bg-control px-1.5 text-[10px] font-bold text-control-foreground">
-                  {countActiveFilters(filters)}
-                </span>
-              )}
-            </button>
-          )}
+        <div className="flex items-center gap-2 lg:mt-3">
+          <button
+            type="button"
+            onClick={() => setPanelOpen(open => !open)}
+            aria-expanded={panelOpen}
+            aria-controls="search-panel"
+            className="control-focus flex min-h-[44px] min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-surface bg-elevated px-2.5 text-[13px] font-semibold text-app-primary lg:hidden"
+          >
+            <Search size={16} className="shrink-0 text-brand-text" aria-hidden="true" />
+            <span className="truncate">Pretraga i filteri</span>
+            {countActiveFilters(filters, true) > 0 && (
+              <span className="rounded-full bg-control px-1.5 text-[11px] font-bold text-control-foreground">{countActiveFilters(filters, true)}</span>
+            )}
+            <ChevronDown size={16} className={`ml-auto hidden shrink-0 text-app-muted transition-transform min-[380px]:block ${panelOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+          </button>
 
-          <label className="ml-auto flex flex-shrink-0 items-center gap-2 text-[13px] font-semibold text-app-secondary">
-            Sortiraj
+          <label className="ml-auto flex min-w-0 flex-shrink-0 items-center gap-2 text-[13px] font-semibold text-app-secondary">
+            <span className="sr-only lg:not-sr-only">Sortiraj</span>
             <select
               value={filters.sortBy === 'trade' && !badgeCar ? 'newest' : filters.sortBy}
               onChange={(e) => updateFilters({ sortBy: e.target.value as typeof filters.sortBy })}
-              className="control-focus min-h-[40px] rounded-lg border border-surface bg-elevated px-2.5 text-[14px] font-semibold text-app-primary"
+              className="control-focus min-h-[44px] w-[124px] rounded-lg lg:min-h-[40px] lg:w-auto border border-surface bg-elevated px-2.5 text-[14px] font-semibold text-app-primary"
             >
-              {badgeCar && <option value="trade">Najbolja zamena</option>}
-              <option value="newest">Najnoviji oglasi</option>
-              <option value="price-asc">Cena: od najniže</option>
-              <option value="price-desc">Cena: od najviše</option>
-              <option value="year-desc">Godište: najnovije</option>
+              {badgeCar && <option value="trade">Najbliže</option>}
+              <option value="newest">Najnoviji</option>
+              <option value="price-asc">Najjeftiniji</option>
+              <option value="price-desc">Najskuplji</option>
+              <option value="year-desc">Mlađi auto</option>
             </select>
           </label>
         </div>
+        {panelOpen && (
+          <SearchPanel
+            id="search-panel"
+            filters={filters}
+            update={updateFilters}
+            count={results.length}
+            askForCar={authReady && !badgeCar && !showTrade}
+            onAllFilters={() => { setPanelOpen(false); setFiltersOpen(true); }}
+            onClose={() => setPanelOpen(false)}
+          />
+        )}
         </div>
       </header>
 
