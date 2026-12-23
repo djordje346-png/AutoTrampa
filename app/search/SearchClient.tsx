@@ -173,6 +173,7 @@ export default function SearchClient() {
         {panelOpen && (
           <SearchPanel
             id="search-panel"
+            className="mt-2 lg:hidden"
             filters={filters}
             update={updateFilters}
             count={results.length}

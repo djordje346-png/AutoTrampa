@@ -13,7 +13,7 @@ const CHIP = 'control-focus min-h-[40px] shrink-0 rounded-full border px-4 text-
 const chip = (on: boolean) => `${CHIP} ${on ? 'border-control bg-control text-control-foreground' : 'border-surface bg-card-surface text-app-secondary'}`;
 const FIELD = 'control-focus min-h-[44px] w-full min-w-0 rounded-lg border border-surface bg-card-surface px-3 text-[16px] text-app-primary placeholder:text-app-muted';
 const TITLE = 'mb-1.5 text-[13px] font-bold text-app-primary';
-const ROW = 'scrollbar-hide -mx-3 flex gap-2 overflow-x-auto px-3 py-0.5';
+const ROW = 'scrollbar-hide -mx-3 flex gap-2 overflow-x-auto px-3 py-0.5 lg:flex-wrap';
 
 interface SearchPanelProps {
   id: string;
@@ -24,14 +24,16 @@ interface SearchPanelProps {
   askForCar: boolean;
   onAllFilters: () => void;
   onClose: () => void;
+  onReset?: () => void;
+  className?: string;
 }
 
 /** The quick filters that unfold under "Pretraga i filteri" on a phone. */
-export default function SearchPanel({ id, filters, update, count, askForCar, onAllFilters, onClose }: SearchPanelProps) {
+export default function SearchPanel({ id, filters, update, count, askForCar, onAllFilters, onClose, onReset, className = '' }: SearchPanelProps) {
   const euros = (raw: string) => (raw === '' ? null : Math.max(0, Number(raw)));
 
   return (
-    <div id={id} className="mt-2 max-h-[65vh] space-y-4 overflow-y-auto overscroll-contain rounded-xl border border-surface bg-elevated p-3 lg:hidden">
+    <div id={id} className={`max-h-[65vh] space-y-4 overflow-y-auto overscroll-contain rounded-xl border border-surface bg-elevated p-3 ${className}`}>
       <div className="relative">
         <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-app-muted" aria-hidden="true" />
         <input value={filters.query} onChange={e => update({ query: e.target.value })} aria-label="Pretraga po marki, modelu ili gradu" placeholder="Marka, model, grad..." className={`${FIELD} !pl-10 !pr-10`} />
@@ -78,6 +80,9 @@ export default function SearchPanel({ id, filters, update, count, askForCar, onA
         <button type="button" onClick={onClose} className="btn-primary flex min-h-[48px] w-full items-center justify-center text-[15px]">
           Prikaži {count} {count % 10 === 1 && count % 100 !== 11 ? 'oglas' : 'oglasa'}
         </button>
+        {onReset && (
+          <button type="button" onClick={onReset} className="control-focus flex min-h-[40px] w-full items-center justify-center rounded-lg text-[13px] font-semibold text-app-secondary">Poništi filtere</button>
+        )}
         {askForCar && (
           <Link href="/zamena" className="control-focus flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg text-[13px] font-semibold text-app-primary">
             Upiši svoj auto i vidi doplatu<ArrowRight size={14} aria-hidden="true" />

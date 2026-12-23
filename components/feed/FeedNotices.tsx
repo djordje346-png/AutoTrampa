@@ -2,55 +2,12 @@
 
 import { SlidersHorizontal } from 'lucide-react';
 import { DesktopFeedOverview } from '@/components/DesktopFeedOverview';
+import { FeedSearch } from '@/components/feed/FeedSearch';
 import type { FeedState } from '@/components/feed/use-feed-state';
-import type { SearchFilters } from '@/hooks/use-search-prefs';
-
-/** Newer = this model year or later. */
-const NEWER_FROM_YEAR = 2015;
-
-/**
- * Quick filters are shortcuts for the real search filters, so they are
- * counted, saved and cleared like any other filter. "Svi oglasi" clears the
- * filters the chips stand for.
- */
-const QUICK_FILTERS: {
-  key: string;
-  label: string;
-  isOn: (filters: SearchFilters) => boolean;
-  toggle: (filters: SearchFilters) => Partial<SearchFilters>;
-}[] = [
-  {
-    key: 'all', label: 'Svi oglasi', isOn: () => false,
-    toggle: () => ({ fuelType: null, automaticOnly: false, bodyType: null, yearMin: null }),
-  },
-  { key: 'diesel', label: 'Dizel', isOn: (f) => f.fuelType === 'Diesel', toggle: (f) => ({ fuelType: f.fuelType === 'Diesel' ? null : 'Diesel' }) },
-  { key: 'petrol', label: 'Benzin', isOn: (f) => f.fuelType === 'Petrol', toggle: (f) => ({ fuelType: f.fuelType === 'Petrol' ? null : 'Petrol' }) },
-  { key: 'automatic', label: 'Automatik', isOn: (f) => f.automaticOnly, toggle: (f) => ({ automaticOnly: !f.automaticOnly }) },
-  { key: 'suv', label: 'SUV', isOn: (f) => f.bodyType === 'SUV', toggle: (f) => ({ bodyType: f.bodyType === 'SUV' ? null : 'SUV' }) },
-  {
-    key: 'newer', label: 'Noviji', isOn: (f) => f.yearMin != null && f.yearMin >= NEWER_FROM_YEAR,
-    toggle: (f) => ({ yearMin: f.yearMin != null && f.yearMin >= NEWER_FROM_YEAR ? null : NEWER_FROM_YEAR }),
-  },
-];
 
 /** Prompts above the grid: smart swaps, add-your-car, sign-in and no-results states. */
 export function FeedNotices({ feed }: { feed: FeedState }) {
-  const { marketplaceReady, cars, selectedCar, selectedId, selectCar, canAddCar, isLoggedIn, authReady, requireAuth, viewMode, setSwipeIndex, filters, updateFilters, outsidePreferenceCars, resetFilters, setFiltersOpen, filteredCars, alternativeCars, handleAddListing, enterSwipeMode, activeFilters } = feed;
-
-  const chips = (
-            <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide" aria-label="Brzi filteri">
-              <button type="button" onClick={() => setFiltersOpen(true)} aria-label={`Svi filteri${activeFilters > 0 ? ` (${activeFilters} aktivnih)` : ''}`} className={`control-focus inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${activeFilters > 0 ? 'border-control text-app-primary' : 'border-surface bg-elevated text-app-secondary'}`}>
-                <SlidersHorizontal size={13} aria-hidden="true" />Filteri
-                {activeFilters > 0 && <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-control px-1 text-[10px] font-bold text-control-foreground">{activeFilters}</span>}
-              </button>
-              {QUICK_FILTERS.map(({ key, label, isOn, toggle }) => {
-                const on = key === 'all' ? !QUICK_FILTERS.some((chip) => chip.key !== 'all' && chip.isOn(filters)) : isOn(filters);
-                return (
-                  <button key={key} type="button" aria-pressed={on} onClick={() => { updateFilters(toggle(filters)); setSwipeIndex(0); }} className={`control-focus shrink-0 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${on ? 'border-control bg-control text-control-foreground' : 'border-surface bg-elevated text-app-secondary dark:border-surface'}`}>{label}</button>
-                );
-              })}
-            </div>
-  );
+  const { marketplaceReady, cars, selectedCar, selectedId, selectCar, canAddCar, isLoggedIn, authReady, requireAuth, viewMode, setSwipeIndex, outsidePreferenceCars, resetFilters, filteredCars, alternativeCars, handleAddListing, enterSwipeMode } = feed;
 
   return (
     <>
@@ -65,16 +22,14 @@ export function FeedNotices({ feed }: { feed: FeedState }) {
               onAddCar={handleAddListing}
               onOpenSwipe={() => enterSwipeMode()}
             >
-              {chips}
+              <FeedSearch feed={feed} />
             </DesktopFeedOverview>
           </div>
         )}
 
         {viewMode === 'grid' && authReady && isLoggedIn && (
           <section className={`app-container mt-3 space-y-3 ${selectedCar ? 'desktop:hidden' : ''}`} aria-label="Filteri">
-            <div className="min-w-0">
-              {chips}
-            </div>
+            <FeedSearch feed={feed} />
           </section>
         )}
 

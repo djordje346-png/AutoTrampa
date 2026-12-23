@@ -61,8 +61,8 @@ Two different questions, kept apart on purpose:
 
 - **Search filters** (`use-search-prefs`, localStorage, shared by the feed, Pretraga and swipe):
   what the user is looking at right now: brand, model, fuel, body, gearbox, price, year,
-  displacement, sort. The quick chips in the feed (Dizel, Benzin, Automatik, SUV, Noviji) are only
-  shortcuts that set these fields, so they are counted, saved and cleared like the rest.
+  displacement, sort. The feed and Pretraga on a phone unfold the same quick filters (`SearchPanel`)
+  under "Pretraga i filteri"; they set these fields, so they are counted, saved and cleared like the rest.
 - **Car preferences** (`use-preferences`, Supabase `car_swap_preferences`, **one row per garage
   car**): what the user would accept for the car they are offering: budget / no top-up / minimum
   cash received, trade direction, plus softer wishes (radius, body styles, favourite models).
