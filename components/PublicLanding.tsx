@@ -94,6 +94,10 @@ function SwipePhone() {
 // Eleven brands and "Sve marke" fill the grid evenly: 3 across on a phone, 6 on a desktop.
 const BRAND_TILES = SEO_BRANDS.filter(brand => brand.slug !== 'toyota' && brand.slug !== 'mazda').slice(0, 11);
 
+// Files in public/brands come from Simple Icons; the marks belong to their makers. A brand
+// without a file shows its name alone.
+const BRAND_LOGOS = new Set(['volkswagen', 'audi', 'bmw', 'opel', 'skoda', 'peugeot', 'renault', 'ford', 'fiat', 'citroen']);
+
 function QuickFinder({ cars, ready, onPrice }: { cars: Car[]; ready: boolean; onPrice: (price: number) => void }) {
   const router = useRouter();
   const [brand, setBrand] = useState('');
@@ -315,7 +319,10 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
             <h2 id="brands-title" className={`${styles.h3} ${styles.brandsTitle}`}>Pretraži po marki</h2>
             <ul className={styles.brands} aria-labelledby="brands-title">
               {BRAND_TILES.map(brand => (
-                <li key={brand.slug}><Link href={`/zamena-auta/${brand.slug}`} className={styles.brandTile}>{brand.name}</Link></li>
+                <li key={brand.slug}><Link href={`/zamena-auta/${brand.slug}`} className={styles.brandTile}>
+                  {BRAND_LOGOS.has(brand.slug) && <img src={`/brands/${brand.slug}.svg`} alt="" width={28} height={28} loading="lazy" />}
+                  {brand.name}
+                </Link></li>
               ))}
               <li><Link href="/zamena-auta" className={`${styles.brandTile} ${styles.brandAll}`}>Sve marke<ArrowRight size={15} strokeWidth={2.4} aria-hidden="true" /></Link></li>
             </ul>
