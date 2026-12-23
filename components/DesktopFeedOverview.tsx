@@ -17,7 +17,7 @@ interface DesktopFeedOverviewProps {
   canAddCar: boolean;
   onAddCar: () => void;
   onOpenSwipe: () => void;
-  /** Quick filter chips, shown in the same row. */
+  /** The search and filter bar, shown in the same row. */
   children?: ReactNode;
 }
 
