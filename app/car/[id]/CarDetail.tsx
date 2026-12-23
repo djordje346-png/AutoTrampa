@@ -321,7 +321,7 @@ export default function CarDetail({ car: listing }: { car: Car }) {
                 <p className="mt-2 text-[12px] leading-relaxed text-app-muted">Orijentaciona razlika oglašenih vrednosti. Konačnu doplatu dogovarate direktno.{comparingGuest && <> Za slanje ponude <Link href="/garage" className="font-semibold text-brand-text hover:underline">dodaj svoj auto besplatno</Link>.</>}</p>
               </> : <>
                 <p className="mt-2 text-xs leading-relaxed text-app-secondary">Upiši svoj auto da vidiš kolika je doplata za ovaj.</p>
-                {!isLoggedIn && <Link href="/zamena" className="mt-3 inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-brand-text"><ArrowLeftRight size={16} aria-hidden="true" />Šta mogu da dobijem za svoj auto</Link>}
+                {!isLoggedIn && <Link href="/zamena" className="mt-1 inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-brand-text">Upiši svoj auto<ChevronRight size={16} aria-hidden="true" /></Link>}
                 {isLoggedIn ? <Link href="/garage" className="mt-3 inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-secondary-accent"><Plus size={16} aria-hidden="true" />Dodaj auto u garažu</Link> : null}
               </>}
             </div>}

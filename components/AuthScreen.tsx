@@ -102,7 +102,7 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
     return `${inputBase} ${extra} ${errors[field] ? inputBad : inputOk}`;
   }
 
-  const title = tab === 'login' ? 'Prijavi se' : 'Napravi nalog za 30 sekundi';
+  const title = tab === 'login' ? 'Uđi u svoj nalog' : 'Napravi nalog za 30 sekundi';
   const subtitle = tab === 'login'
     ? 'Prijavi se i nastavi sa pretragom zamene.'
     : 'Napravi nalog i poveži se sa vlasnicima koji traže zamenu.';
@@ -150,7 +150,7 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
                   : 'text-app-secondary hover:bg-card-surface hover:text-app-primary dark:text-app-secondary dark:hover:bg-elevated dark:hover:text-white'
               }`}
             >
-              {key === 'login' ? 'Prijavi se' : 'Registruj se'}
+              {key === 'login' ? 'Prijava' : 'Registracija'}
             </button>
           ))}
         </div>
@@ -272,18 +272,7 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
           </p>
         )}
 
-        <p className="mt-5 text-center text-sm text-app-secondary dark:text-app-secondary">
-          {tab === 'login' ? 'Nemaš nalog? ' : 'Već imaš nalog? '}
-          <button
-            type="button"
-            onClick={() => switchTab(tab === 'login' ? 'register' : 'login')}
-            className="min-h-[40px] rounded-md px-1 font-semibold text-brand-text transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-          >
-            {tab === 'login' ? 'Registruj se' : 'Prijavi se'}
-          </button>
-        </p>
-
-        <p className="mx-auto mt-3 max-w-sm text-center text-[11px] leading-relaxed text-app-muted dark:text-app-secondary">
+        <p className="mx-auto mt-5 max-w-sm text-center text-[11px] leading-relaxed text-app-muted dark:text-app-secondary">
           Registracijom prihvataš{' '}
           <Link href={LEGAL.termsPath} target="_blank" rel="noopener noreferrer" className="rounded underline underline-offset-2 hover:text-app-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500">Uslove korišćenja<span className="sr-only"> (otvara se u novoj kartici)</span></Link>
           {' '}i potvrđuješ da poznaješ{' '}

@@ -8,12 +8,14 @@ import BrandLockup from '@/components/BrandLockup';
 
 interface PublicHeaderProps {
   landing?: boolean;
+  /** Phones keep the bottom bar instead (personal screens seen by a guest). */
+  desktopOnly?: boolean;
   onAddCar: () => void;
   onSignIn: () => void;
   onRegister: () => void;
 }
 
-export default function PublicHeader({ onAddCar, onSignIn, onRegister, landing = false }: PublicHeaderProps) {
+export default function PublicHeader({ onAddCar, onSignIn, onRegister, landing = false, desktopOnly = false }: PublicHeaderProps) {
   const pathname = useAppPathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
@@ -58,7 +60,7 @@ export default function PublicHeader({ onAddCar, onSignIn, onRegister, landing =
   }
 
   return (
-    <header ref={headerRef} className="carbon-header sticky top-0 z-50">
+    <header ref={headerRef} className={`carbon-header sticky top-0 z-50 ${desktopOnly ? 'hidden lg:block' : ''}`}>
       <div className="app-container flex h-[63px] items-center justify-between gap-3 lg:grid lg:h-[71px] lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-3">
         <div className="flex min-w-0 items-center">
           <Link href="/" aria-label="AutoTrampa — početna" className="carbon-brand">
@@ -104,7 +106,7 @@ export default function PublicHeader({ onAddCar, onSignIn, onRegister, landing =
               <Link href="/search" aria-current={isSearch ? 'page' : undefined} onClick={closeMenu} className="carbon-nav-link carbon-menu-link">Oglasi</Link>
               <Link href="/safety" aria-current={pathname === '/safety' ? 'page' : undefined} onClick={closeMenu} className="carbon-nav-link carbon-menu-link">Bezbedna zamena</Link>
               <button type="button" onClick={() => { closeMenu(); onSignIn(); }} className="carbon-nav-link carbon-menu-link">Prijavi se</button>
-              <button type="button" onClick={() => { closeMenu(); (landing ? onAddCar : onRegister)(); }} className="carbon-header-cta mt-4 w-full">{landing ? 'Dodaj auto' : 'Registruj se'}</button>
+              {!landing && <button type="button" onClick={() => { closeMenu(); onRegister(); }} className="carbon-header-cta mt-4 w-full">Registruj se</button>}
             </div>
           </nav>
         </>

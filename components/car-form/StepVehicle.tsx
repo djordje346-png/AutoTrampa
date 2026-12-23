@@ -87,40 +87,40 @@ export function StepVehicle({ form, errors, setManualModelSelected, update, upda
                   </div>
                   <div>
                     <label htmlFor="car-fuel" className={labelClass}>Gorivo *</label>
+                    <div className="relative">
                     <select
                       id="car-fuel"
                       required
                       value={form.fuelType}
                       onChange={(event) => update('fuelType', event.target.value as FuelType | '')}
                       aria-invalid={Boolean(errors.fuelType)}
-                      className={`${selectClass} ${errors.fuelType ? errorRing : ''}`}
+                      className={`${selectClass} appearance-none pr-9 ${errors.fuelType ? errorRing : ''}`}
                     >
                       <option value="">Izaberi gorivo</option>
                       {FUEL_TYPES.map((fuel) => <option key={fuel} value={fuel}>{fuelLabel(fuel)}</option>)}
                     </select>
+                    <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-app-muted" aria-hidden="true" />
+                    </div>
                     <FieldError message={errors.fuelType} />
                   </div>
                   <div>
                     <label htmlFor="car-transmission" className={labelClass}>Menjač *</label>
+                    <div className="relative">
                     <select
                       id="car-transmission"
                       required
                       value={form.transmission}
                       onChange={(event) => update('transmission', event.target.value as Transmission | '')}
                       aria-invalid={Boolean(errors.transmission)}
-                      className={`${selectClass} ${errors.transmission ? errorRing : ''}`}
+                      className={`${selectClass} appearance-none pr-9 ${errors.transmission ? errorRing : ''}`}
                     >
                       <option value="">Izaberi menjač</option>
                       {TRANSMISSIONS.map((transmission) => <option key={transmission} value={transmission}>{transmissionLabel(transmission)}</option>)}
                     </select>
+                    <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-app-muted" aria-hidden="true" />
+                    </div>
                     <FieldError message={errors.transmission} />
                   </div>
-                </div>
-                <div className="mt-3 flex flex-wrap items-center gap-x-1 text-[10px] text-app-muted">
-                  <span>Podaci o vozilima:</span>
-                  <a href="https://vehiclesdb.com" target="_blank" rel="noreferrer" className="font-medium underline underline-offset-2 hover:text-brand-text">VehiclesDB</a>
-                  <span aria-hidden="true">·</span>
-                  <a href="/attribution/vehiclesdb-2026.10.3.md" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-brand-text">Licenca i izvori</a>
                 </div>
               </section>
 
@@ -221,6 +221,13 @@ export function StepVehicle({ form, errors, setManualModelSelected, update, upda
             </div>
             </details>
           </section>
+
+                <div className="flex flex-wrap items-center gap-x-1 text-[10px] text-app-muted">
+                  <span>Podaci o vozilima:</span>
+                  <a href="https://vehiclesdb.com" target="_blank" rel="noreferrer" className="font-medium underline underline-offset-2 hover:text-brand-text">VehiclesDB</a>
+                  <span aria-hidden="true">·</span>
+                  <a href="/attribution/vehiclesdb-2026.10.3.md" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-brand-text">Licenca i izvori</a>
+                </div>
 
     </>
   );

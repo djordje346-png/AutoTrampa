@@ -188,8 +188,8 @@ export default function ProfileClient() {
       </div>
 
       <Group title="Zamena">
-        <Link href="/messages?tab=offers" className={rowClass}>
-          <RowBody icon={<Inbox size={18} />} title="Moje ponude" detail="Primljene i poslate ponude za zamenu" />
+        <Link href="/messages" className={rowClass}>
+          <RowBody icon={<Inbox size={18} />} title="Poruke" detail="Ponude za zamenu i razgovori" />
         </Link>
         <Link href="/garage" className={rowClass}>
           <RowBody

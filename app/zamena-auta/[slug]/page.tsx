@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     title,
     description,
     alternates: { canonical: `/zamena-auta/${page.slug}` },
-    openGraph: { title, description, url: `/zamena-auta/${page.slug}`, type: 'website' },
+    openGraph: { title, description, url: `/zamena-auta/${page.slug}`, type: 'website', images: '/opengraph-image.png' },
   };
 }
 

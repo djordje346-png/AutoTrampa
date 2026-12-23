@@ -114,11 +114,11 @@ export default function SavedClient() {
       <div className="app-container mt-3 grid grid-cols-1 gap-4 pb-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
         {savedCars.length === 0 ? (
           <div className="col-span-full flex flex-col items-center justify-center py-24 text-center">
-            <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-elevated/60">
-              <Heart size={36} className="text-app-muted" />
+            <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-full bg-elevated">
+              <Heart size={32} className="text-app-muted" />
             </div>
-            <p className="text-base font-semibold text-app-secondary dark:text-app-secondary">Nema sačuvanih oglasa</p>
-            <p className="mt-2 max-w-xs text-sm leading-relaxed text-app-muted">
+            <h2 className="text-base font-bold text-app-primary">Nema sačuvanih oglasa</h2>
+            <p className="mt-2 max-w-xs text-sm leading-relaxed text-app-secondary">
               Pritisni <Heart size={13} className="mx-0.5 inline text-secondary-accent" /> ikonu na bilo kom
               oglasu da ga sačuvaš ovde.
             </p>
@@ -126,7 +126,7 @@ export default function SavedClient() {
               href="/"
               className="btn-primary mt-6 text-sm"
             >
-              Pregledaj oglase
+              Pogledaj oglase
               <ArrowRight size={15} />
             </Link>
           </div>

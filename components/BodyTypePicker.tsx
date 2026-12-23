@@ -4,7 +4,9 @@ import { useEffect, useRef } from 'react';
 import { Check } from 'lucide-react';
 import type { BodyType } from '@/types';
 import { BODY_TYPES } from '@/lib/body-types';
-import { BodyTypeSilhouette } from '@/components/BodyTypeSilhouette';
+
+/** Types with a cut-out photo in public/images/body; the rest show their name only. */
+const PHOTOS: BodyType[] = ['Sedan', 'Hatchback', 'Caravan', 'SUV', 'Coupe', 'MPV'];
 
 interface BodyTypePickerProps {
   value: BodyType | '';
@@ -120,7 +122,7 @@ export function BodyTypePicker({
                 <Check size={9} strokeWidth={3} />
               </span>
             )}
-            <BodyTypeSilhouette type={type} className={layout.silhouette} />
+            {PHOTOS.includes(type) && <img src={`/images/body/${type.toLowerCase()}.webp`} alt="" className={`${layout.silhouette} object-contain`} />}
             <span className={`max-w-full font-medium ${layout.label}`}>{label}</span>
           </button>
         );
