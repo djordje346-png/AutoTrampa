@@ -2,12 +2,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowLeftRight, CheckCircle, CarFront, MapPin } from "lucide-react";
 import TradeBadge from "@/components/TradeBadge";
 import { formatEuro } from "@/lib/cars";
 import { BottomSheet } from "@/components/BottomSheet";
 import { useGarage } from "@/hooks/use-garage";
-import { sendTradeOffer } from "@/lib/trade-offers";
+import { useAuth } from "@/hooks/use-auth";
+import { sendTradeOffer, startOfferChat } from "@/lib/trade-offers";
 import { getTradeLabel } from "@/lib/trade";
 import { brandLabel, modelLabel } from "@/lib/car-brands";
 import type { Car, MyGarageCar } from "@/types";
@@ -28,6 +30,8 @@ interface TradeOfferSheetProps {
 
 export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
   const { cars } = useGarage();
+  const { userId } = useAuth();
+  const router = useRouter();
   const [chosenId, setChosenId] = useState("");
   const [message, setMessage] = useState("");
   // The cash gap is what a trampa is negotiated over: start from the listed
@@ -112,14 +116,31 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
           : `Predlažem da ti doplatiš ${formatEuro(proposed ?? 0)}.`;
     const note = [gapLine, message.trim()].filter(Boolean).join("\n\n").slice(0, 500);
     const response = await sendTradeOffer(targetId, offered.id, note);
-    busy.current = false;
-    if (listing.current !== targetId) return;
-    setPending(false);
     if (!response.ok) {
+      busy.current = false;
+      if (listing.current !== targetId) return;
+      setPending(false);
       setError(response.message);
       return;
     }
-    setResult(response);
+    const name = (item: Car | MyGarageCar) =>
+      `${brandLabel(item.brand)} ${modelLabel(item.model)}${item.year ? ` (${item.year})` : ""}`;
+    const chatId = userId
+      ? await startOfferChat(
+          response.id,
+          userId,
+          response.alreadyExists ? null : `Nudim svoj ${name(offered)} za tvoj ${name(car)}.\n\n${note}`,
+        )
+      : null;
+    busy.current = false;
+    if (listing.current !== targetId) return;
+    setPending(false);
+    if (!chatId) {
+      setResult(response);
+      return;
+    }
+    onClose();
+    router.push(`/messages?conversation=${chatId}`);
   }
   return (
     <BottomSheet
@@ -140,7 +161,7 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
               : `${car.owner.name || "Vlasnik"} dobija obaveštenje i tvoju predloženu doplatu. Odgovor stiže u Poruke, a mi ti javljamo i mejlom.`}
           </p>
           <Link
-            href={`/messages?tab=offers&offer=${result.id}`}
+            href={`/messages?offer=${result.id}`}
             onClick={onClose}
             className="btn-primary mt-6 w-full text-sm"
           >

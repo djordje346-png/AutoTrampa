@@ -103,6 +103,15 @@ async function handleMessage(db: SupabaseClient, id: string) {
   const recipientId = message.sender_id === conversation.buyer_id ? conversation.seller_id : conversation.buyer_id;
   if (!recipientId || recipientId === message.sender_id) return 'no recipient';
 
+  // A new offer writes a message too; its own e-mail already says it.
+  const { count: freshOffers } = await db
+    .from('trade_offers')
+    .select('id', { count: 'exact', head: true })
+    .eq('conversation_id', conversation.id)
+    .eq('sender_id', message.sender_id)
+    .gte('created_at', new Date(Date.now() - 2 * 60_000).toISOString());
+  if (freshOffers && message.body.startsWith('Nudim svoj ')) return 'covered by offer e-mail';
+
   // One e-mail per conversation per half hour is enough to bring someone back.
   const since = new Date(Date.now() - MESSAGE_THROTTLE_MINUTES * 60_000).toISOString();
   const { count } = await db
