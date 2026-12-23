@@ -35,7 +35,7 @@ ${lines.map(line => `<p style="margin:0 0 10px;font-size:15px;line-height:1.5;co
 export function offerCreatedEmail(offerId: string, senderName: string, offered: OfferCarSummary, target: OfferCarSummary, note: string): EmailContent {
   const lines = [`${senderName || 'Jedan korisnik'} nudi ${carName(offered)} u zamenu za tvoj ${carName(target)}.`];
   if (note.trim()) lines.push(`Poruka uz ponudu: „${note.trim().slice(0, 300)}“`);
-  lines.push('Ponudu možeš da prihvatiš ili odbiješ na AutoTrampi.');
+  lines.push('Odgovori porukom na AutoTrampi.');
   return { ...layout('Nova ponuda za zamenu', lines, { label: 'Pogledaj ponudu', path: `/messages?tab=offers&offer=${offerId}` }), subject: `Nova ponuda za tvoj ${carName(target)}` };
 }
 

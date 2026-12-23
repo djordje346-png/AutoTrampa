@@ -65,6 +65,25 @@ export function notifyOffersChanged() {
   if (typeof window !== "undefined")
     window.dispatchEvent(new Event("autotrampa:offers"));
 }
+/**
+ * Opens the chat for a fresh offer and writes the offer into it, so the owner
+ * reads it as an ordinary message. An existing offer gets no second message.
+ */
+export async function startOfferChat(offerId: string, senderId: string, body: string | null) {
+  try {
+    const { data, error } = await getSupabase().rpc("open_offer_conversation", { p_offer_id: offerId });
+    if (error || !UUID_RE.test(data ?? "")) return null;
+    if (body) {
+      const sent = await getSupabase().from("messages").insert({ conversation_id: data, sender_id: senderId, body: body.slice(0, 1000) });
+      if (sent.error) return null;
+    }
+    notifyOffersChanged();
+    window.dispatchEvent(new Event("autotrampa:messages"));
+    return data as string;
+  } catch {
+    return null;
+  }
+}
 export async function sendTradeOffer(
   targetId: string,
   offeredId: string,

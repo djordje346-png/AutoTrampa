@@ -29,6 +29,7 @@ import CarForm from '@/components/CarForm';
 import styles from './CarDetail.module.css';
 import { brandLabel, modelLabel } from '@/lib/car-brands';
 import OwnerWishes from '@/components/OwnerWishes';
+import { OfferCount } from '@/components/OfferCount';
 
 /** Shared card chrome, so every block on the page has the same padding. */
 const CARD = 'rounded-2xl border border-surface bg-card-surface p-5 shadow-sm dark:border-surface dark:bg-card-surface';
@@ -305,6 +306,7 @@ export default function CarDetail({ car: listing }: { car: Car }) {
             <div className="my-5 border-y border-surface py-4">
               <p className="text-xs font-medium text-app-muted">Vrednost vozila</p>
               <p className="mt-1 break-words font-heading text-[2rem] font-bold leading-tight tracking-tight tabular-nums text-app-primary sm:text-4xl">{formatEuro(car.price)}</p>
+              <OfferCount carId={car.id} />
             </div>
             {!isOwner && <div className="mb-4 border-b border-surface pb-4">
               <h2 className="flex items-center gap-2 text-sm font-semibold text-app-primary"><ArrowLeftRight size={18} className="shrink-0 text-brand-text" aria-hidden="true" />Poređenje zamene</h2>

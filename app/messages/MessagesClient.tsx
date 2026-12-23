@@ -57,7 +57,7 @@ function buildDeals(conversations: Conversation[], offers: TradeOffer[], userId:
       summary: offer ? describe(offer) : conversation.carTitle,
       preview: last ? `${last.sender === "me" ? "Ti: " : ""}${last.text}` : "Još nema poruka",
       updated: conversation.lastUpdated,
-      unread: conversation.unread + isNew(offer),
+      unread: Math.max(conversation.unread, isNew(offer)),
     };
   });
   for (const offer of offers) {
@@ -228,12 +228,11 @@ function SwapSide({ car, id, label }: { car: OfferCar; id: string | null; label:
 }
 
 /** The swap this deal is about, with the one thing the user can do about it. */
-function SwapCard({ offer, userId, busy, onAccept, onDecline }: {
+function SwapCard({ offer, userId, busy, onWithdraw }: {
   offer: TradeOffer;
   userId: string;
   busy: boolean;
-  onAccept: () => void;
-  onDecline: () => void;
+  onWithdraw: () => void;
 }) {
   const received = offer.recipient_id === userId;
   const active = offerActive(offer);
@@ -247,25 +246,13 @@ function SwapCard({ offer, userId, busy, onAccept, onDecline }: {
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <span className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${statusTone(offer, userId)}`}>{dealStatus(offer, userId)}</span>
         {active && !received && (
-          <button type="button" onClick={onDecline} disabled={busy} className="control-focus min-h-[40px] rounded-lg px-2 text-sm font-semibold text-app-secondary underline underline-offset-4">
+          <button type="button" onClick={onWithdraw} disabled={busy} className="control-focus min-h-[40px] rounded-lg px-2 text-sm font-semibold text-app-secondary underline underline-offset-4">
             Povuci ponudu
           </button>
         )}
 
         {!(active && !received) && <span className="text-xs text-app-muted">Doplata po dogovoru</span>}
       </div>
-      {active && received && (
-        <div className="mt-3 flex gap-2">
-          {offer.status === "pending" && (
-            <button type="button" onClick={onAccept} disabled={busy} className="btn-primary min-h-[44px] flex-1 text-sm disabled:opacity-60">
-              {busy ? <Loader2 size={17} className="animate-spin" /> : <Check size={17} />} Prihvati
-            </button>
-          )}
-          <button type="button" onClick={onDecline} disabled={busy} className="control-focus min-h-[44px] flex-1 rounded-lg border border-surface px-4 text-sm font-semibold text-app-secondary hover:bg-hover-surface disabled:opacity-60">
-            Odbij
-          </button>
-        </div>
-      )}
       {active && offer.status === "accepted" && (
         <p className="mt-2 text-sm leading-relaxed text-app-secondary">
           Dogovorite pregled i doplatu porukama. Kad zamenite, označite auto kao zamenjen u garaži.
@@ -276,7 +263,7 @@ function SwapCard({ offer, userId, busy, onAccept, onDecline }: {
 }
 
 function DealView({
-  deal, userId, busy, contact, input, onInputChange, sending, onSend, onStartChat, onArchive, onAccept, onDecline, scrollRef, onBack,
+  deal, userId, busy, contact, input, onInputChange, sending, onSend, onStartChat, onArchive, onWithdraw, scrollRef, onBack,
 }: {
   deal: Deal;
   userId: string;
@@ -288,8 +275,7 @@ function DealView({
   onSend: () => void;
   onStartChat: () => void;
   onArchive: () => void;
-  onAccept: () => void;
-  onDecline: () => void;
+  onWithdraw: () => void;
   scrollRef: RefObject<HTMLDivElement>;
   onBack?: () => void;
 }) {
@@ -298,7 +284,8 @@ function DealView({
     contact.status === "hidden"
       ? "Broj telefona je privatan. Nastavite dogovor porukama."
       : contactPhoneMessage(contact.status);
-  const note = offer?.note ? { text: offer.note, mine: offer.sender_id === userId } : undefined;
+  // A new offer already writes its note into the chat.
+  const note = offer?.note && !conversation?.messages.some((message) => message.text.includes(offer.note)) ? { text: offer.note, mine: offer.sender_id === userId } : undefined;
 
   async function handleCall() {
     const current = await contact.dial();
@@ -334,7 +321,7 @@ function DealView({
       </header>
 
       {offer ? (
-        <SwapCard offer={offer} userId={userId} busy={busy} onAccept={onAccept} onDecline={onDecline} />
+        <SwapCard offer={offer} userId={userId} busy={busy} onWithdraw={onWithdraw} />
       ) : (
         conversation && (
           <Link href={`/car/${conversation.carId}`} className="control-focus mx-3 mt-3 flex shrink-0 items-center gap-3 rounded-xl border border-surface bg-card-surface p-3">
@@ -489,13 +476,11 @@ export default function MessagesClient() {
       await refresh();
       router.replace(`/messages?conversation=${result.id}`, { scroll: false });
     });
-  const offerAction = (offer: TradeOffer, action: "accept" | "decline" | "withdraw") =>
+  const withdraw = (offer: TradeOffer) =>
     runBusy(async () => {
-      const result = await updateOffer(offer.id, action);
+      const result = await updateOffer(offer.id, "withdraw");
       if (!result.ok) return void toast.error(result.message);
-      toast.success(
-        action === "accept" ? "Ponuda je prihvaćena." : action === "decline" ? "Ponuda je odbijena." : "Ponuda je povučena.",
-      );
+      toast.success("Ponuda je povučena.");
     });
   const archive = () =>
     runBusy(async () => {
@@ -529,13 +514,11 @@ export default function MessagesClient() {
       onSend={() => void handleSend()}
       onStartChat={() => active.offer && void startChat(active.offer)}
       onArchive={() => setPendingArchive(activeConversation)}
-      onAccept={() => active.offer && void offerAction(active.offer, "accept")}
-      onDecline={() => setPendingCancel(active.offer)}
+      onWithdraw={() => setPendingCancel(active.offer)}
       scrollRef={scrollRef}
       onBack={desktop ? undefined : closeDeal}
     />
   );
-  const withdrawing = pendingCancel?.sender_id === userId;
 
   return (
     <section className="pb-6">
@@ -612,9 +595,9 @@ export default function MessagesClient() {
         )}
       </div>
       {!desktop && view}
-      <BottomSheet open={Boolean(pendingCancel)} onClose={() => { if (!busy) setPendingCancel(null); }} title={withdrawing ? "Povući ponudu?" : "Odbiti ponudu?"}>
+      <BottomSheet open={Boolean(pendingCancel)} onClose={() => { if (!busy) setPendingCancel(null); }} title="Povući ponudu?">
         <p className="text-sm leading-relaxed text-app-secondary">
-          {withdrawing ? "Druga strana će videti da ponuda više nije aktivna." : "Pošiljalac će videti da ti ova ponuda ne odgovara."} Poruke ostaju sačuvane.
+          Druga strana će videti da ponuda više nije aktivna. Poruke ostaju sačuvane.
         </p>
         <div className="mt-5 flex gap-3">
           <button type="button" disabled={busy} onClick={() => setPendingCancel(null)} className="min-h-[44px] flex-1 rounded-lg bg-elevated text-sm font-semibold text-app-primary">Odustani</button>
@@ -622,12 +605,12 @@ export default function MessagesClient() {
             type="button"
             disabled={busy}
             onClick={async () => {
-              if (pendingCancel) await offerAction(pendingCancel, withdrawing ? "withdraw" : "decline");
+              if (pendingCancel) await withdraw(pendingCancel);
               setPendingCancel(null);
             }}
             className="btn-primary flex-1 text-sm disabled:opacity-60"
           >
-            {withdrawing ? "Povuci ponudu" : "Odbij ponudu"}
+            Povuci ponudu
           </button>
         </div>
       </BottomSheet>

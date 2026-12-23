@@ -226,7 +226,9 @@ adds car display/image fields and configures Storage. Don't reintroduce public p
 the profile table contains phone numbers.
 
 **Trade lifecycle** (`20261208010000_trade_lifecycle_reports_limits.sql`): `cars.status` is
-`active` or `traded`. Marketplace queries (`use-marketplace`, `fetchRecentListings`) select only
+`active` or `traded`. In the UI an offer is a message: `startOfferChat` writes it into the chat, there
+are no accept/decline buttons (the statuses remain for old offers), and listings show only the number
+of active offers (`get_offer_count`). Marketplace queries (`use-marketplace`, `fetchRecentListings`) select only
 active cars; a traded car keeps its `/car/[id]` page with a "Zamenjen" notice and takes no offers.
 Owners toggle it in Garaža (`setCarStatus`); a trigger closes that car's pending offers. Offers go
 `pending` → `accepted` / `declined` / `withdrawn`; an accepted offer can still open its chat.
