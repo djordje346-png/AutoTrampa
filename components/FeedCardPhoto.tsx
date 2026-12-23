@@ -5,6 +5,11 @@ import { CarFront, ChevronLeft, ChevronRight, ImageOff } from 'lucide-react';
 import { carTitle } from '@/lib/cars';
 import { getCarImages, type Car } from '@/types';
 
+/** Uploaded photos have a resized copy; if that fails (e.g. quota), the original is used. */
+function smaller(src: string, width: number) {
+  return `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=70`;
+}
+
 interface FeedCardPhotoProps {
   car: Car;
   showDemoBadge?: boolean;
@@ -18,6 +23,8 @@ export function FeedCardPhoto({ car, showDemoBadge = true }: FeedCardPhotoProps)
   const title = carTitle(car);
   const hasMultipleImages = images.length > 1;
   const image = images[activeIndex];
+  const [fullSize, setFullSize] = useState<string | null>(null);
+  const resize = Boolean(image?.includes('.supabase.co/storage/v1/object/public/car-images/')) && fullSize !== image;
 
   function changeImage(direction: -1 | 1) {
     if (!hasMultipleImages) return;
@@ -30,11 +37,13 @@ export function FeedCardPhoto({ car, showDemoBadge = true }: FeedCardPhotoProps)
       {image && !imageFailed ? (
         <img
           key={image}
-          src={image}
+          src={resize ? smaller(image, 828) : image}
+          srcSet={resize ? `${smaller(image, 640)} 640w, ${smaller(image, 828)} 828w` : undefined}
+          sizes={resize ? '(min-width: 1200px) 400px, (min-width: 640px) 50vw, 100vw' : undefined}
           alt={`${title}, fotografija ${activeIndex + 1}`}
           loading="lazy"
           decoding="async"
-          onError={() => setImageFailed(true)}
+          onError={() => (resize ? setFullSize(image) : setImageFailed(true))}
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out desktop:group-hover/card:scale-[1.025]"
         />
       ) : (

@@ -106,7 +106,7 @@ export default function PublicHeader({ onAddCar, onSignIn, onRegister, landing =
               <Link href="/search" aria-current={isSearch ? 'page' : undefined} onClick={closeMenu} className="carbon-nav-link carbon-menu-link">Oglasi</Link>
               <Link href="/safety" aria-current={pathname === '/safety' ? 'page' : undefined} onClick={closeMenu} className="carbon-nav-link carbon-menu-link">Bezbedna zamena</Link>
               <button type="button" onClick={() => { closeMenu(); onSignIn(); }} className="carbon-nav-link carbon-menu-link">Prijavi se</button>
-              <button type="button" onClick={() => { closeMenu(); (landing ? onAddCar : onRegister)(); }} className="carbon-header-cta mt-4 w-full">{landing ? 'Dodaj auto' : 'Registruj se'}</button>
+              {!landing && <button type="button" onClick={() => { closeMenu(); onRegister(); }} className="carbon-header-cta mt-4 w-full">Registruj se</button>}
             </div>
           </nav>
         </>

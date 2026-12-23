@@ -17,9 +17,12 @@ const nextConfig = {
   eslint: {
     ignoreDuringBuilds: false,
   },
-  // Listing photos come from arbitrary Supabase projects and the demo seed uses
-  // remote Pexels URLs, so the optimizer has nothing to normalize here.
-  images: { unoptimized: true },
+  // Only feed cards ask the optimizer for smaller copies of uploaded photos
+  // (see FeedCardPhoto); everything else uses the original file.
+  images: {
+    remotePatterns: [{ protocol: 'https', hostname: '*.supabase.co', pathname: '/storage/v1/object/public/car-images/**' }],
+    minimumCacheTTL: 60 * 60 * 24 * 31,
+  },
 };
 
 module.exports = nextConfig;
