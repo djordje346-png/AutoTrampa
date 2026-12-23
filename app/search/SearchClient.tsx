@@ -136,7 +136,7 @@ export default function SearchClient() {
             <select
               value={filters.sortBy === 'trade' && !badgeCar ? 'newest' : filters.sortBy}
               onChange={(e) => updateFilters({ sortBy: e.target.value as typeof filters.sortBy })}
-              className="control-focus min-h-[44px] w-[124px] rounded-lg lg:min-h-[40px] lg:w-auto border border-surface bg-elevated px-2.5 text-[14px] font-semibold text-app-primary"
+              className="control-focus min-h-[44px] w-[156px] rounded-lg lg:min-h-[40px] lg:w-auto border border-surface bg-elevated px-2 text-[13px] font-semibold text-app-primary"
             >
               {badgeCar && <option value="trade">Najbliža zamena</option>}
               <option value="newest">Najnoviji</option>

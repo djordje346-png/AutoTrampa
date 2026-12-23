@@ -270,7 +270,7 @@ export default function SwapFinderClient() {
             {error && <p role="alert" className="mt-2 text-[13px] font-semibold text-tone-negative">{error}</p>}
 
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              <button type="submit" className="btn-primary inline-flex min-h-[48px] items-center gap-2 px-6">
+              <button type="submit" className="btn-primary inline-flex min-h-[48px] w-full items-center justify-center gap-2 px-6 sm:w-auto">
                 <Search size={18} aria-hidden="true" />Pokaži zamene
               </button>
               {editing && myCar && <button type="button" onClick={() => { setEditing(false); setBrand(''); setUnknownValue(false); setError(null); }} className="control-focus min-h-[48px] rounded-xl px-4 text-sm font-semibold text-app-secondary hover:bg-hover-surface">Nazad na {brandLabel(myCar.brand)} {modelLabel(myCar.model)}</button>}

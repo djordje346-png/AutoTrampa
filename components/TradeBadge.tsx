@@ -1,5 +1,4 @@
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight } from 'lucide-react';
-import { formatEuro } from '@/lib/cars';
 import type { TradeLabel } from '@/lib/trade';
 
 const TONE_STYLES = {
@@ -35,9 +34,7 @@ interface TradeBadgeProps {
 export default function TradeBadge({ trade, compact = false, variant = 'default', className = '' }: TradeBadgeProps) {
   const { Icon, backgroundClass } = TONE_STYLES[trade.tone];
   const isPhotoBadge = variant === 'card' || variant === 'photo';
-  const label = compact ? trade.short : isPhotoBadge && trade.tone !== 'even'
-    ? `${trade.tone === 'you-add' ? 'Doplata' : 'Dobijaš'} ${formatEuro(Math.abs(trade.diff))}`
-    : trade.label;
+  const label = compact ? trade.short : trade.label;
 
   if (variant === 'soft') {
     return (

@@ -257,8 +257,8 @@ export default function GarageClient() {
                     </button>)}
                     {(car.status ?? 'active') === 'active' && <ShareListing car={car} label="Podeli" className={ACTION} />}
                     {car.status !== 'hidden' && (
-                      <button type="button" disabled={statusBusyId === car.id} onClick={() => void toggleTraded(car)} className={`${ACTION} disabled:opacity-60`}>
-                        <Repeat size={15} className="shrink-0" />{car.status === 'traded' ? 'Vrati oglas' : 'Označi zamenjen'}
+                      <button type="button" disabled={statusBusyId === car.id} onClick={() => void toggleTraded(car)} className={`${ACTION} disabled:opacity-60 ${isActiveCar(car) ? 'col-span-2' : ''}`}>
+                        <Repeat size={15} className="shrink-0" />{car.status === 'traded' ? 'Vrati oglas' : 'Označi kao zamenjen'}
                       </button>
                     )}
                     {!isSelected && isActiveCar(car) && (

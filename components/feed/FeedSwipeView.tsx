@@ -2,13 +2,13 @@
 
 import Link from 'next/link';
 import { Heart, HeartHandshake, Sparkles, Compass, ArrowLeft, ChevronRight, X, CircleCheck as CheckCircle, MapPin, Gauge, CalendarDays, Settings2, Flame, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { brandLabel, modelLabel } from '@/lib/car-brands';
 import { carTitle, formatEuro, formatKm, formatYear } from '@/lib/cars';
 import { transmissionLabel } from '@/lib/labels';
 import { carSubtitle } from '@/lib/car-row';
 import { toast } from 'sonner';
 import TradeBadge from '@/components/TradeBadge';
 import type { FeedState } from '@/components/feed/use-feed-state';
-import { brandLabel, modelLabel } from '@/lib/car-brands';
 
 /** Mobile swipe mode: card stack, drag gestures and like/skip actions. */
 export function FeedSwipeView({ feed }: { feed: FeedState }) {
@@ -147,7 +147,7 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                       {/* Same information hierarchy as the main feed; swipe controls remain below the card. */}
                       <div className="relative flex min-w-0 flex-col px-4 pb-4 pt-3.5 sm:px-[18px] sm:pb-[18px]">
                         <h2 title={carTitle(swipeCar)} className="truncate font-heading text-[19px] font-bold leading-[1.3] tracking-tight text-app-primary sm:text-[20px]">
-                          {carTitle(swipeCar)}
+                          {brandLabel(swipeCar.brand)} {modelLabel(swipeCar.model)}
                         </h2>
                         {carSubtitle(swipeCar) && (
                           <p className="mt-1 truncate text-[12px] leading-[1.5] text-app-secondary">{carSubtitle(swipeCar)}</p>
