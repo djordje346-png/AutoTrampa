@@ -32,7 +32,6 @@ import { useListingMessage } from '@/hooks/use-listing-message';
 import ListingPagination from '@/components/ListingPagination';
 import { LISTINGS_PER_PAGE, useListingPagination } from '@/hooks/use-listing-pagination';
 import { Car } from '@/types';
-import { requestPhoneAction } from '@/hooks/use-phone-gate';
 import { brandLabel, modelLabel } from '@/lib/car-brands';
 
 export default function SearchClient() {
@@ -98,7 +97,7 @@ export default function SearchClient() {
   const pagination = useListingPagination(displayCars, JSON.stringify([filters, selectedCar?.id, selectedCar?.price, selectedCar?.city, preferences.budget, preferences.noTopUp, preferences.radius, preferences.bodyPrefs, preferences.favoriteModels, preferences.prioritizeFavoriteModels, preferences.tradePreference, userId]), marketplaceReady && filtersMounted && mounted && preferencesMounted);
 
   function openOffer(car: Car) {
-    const continueToOffer = () => requestPhoneAction(() => setOfferCar(car));
+    const continueToOffer = () => setOfferCar(car);
     if (!requireAuth('Prijavi se da pošalješ ponudu za zamenu', continueToOffer)) return;
     continueToOffer();
   }

@@ -192,6 +192,10 @@ async function prepareCar(car: MyGarageCar, userId: string) {
   return { row: carToRow(savedCar, userId), car: savedCar, images, uploaded };
 }
 
+export function isActiveCar(car: MyGarageCar) {
+  return (car.status ?? 'active') === 'active';
+}
+
 export function useActiveGarageCarId() {
   const [selectedId] = usePersistentStore(selectedStore);
   return selectedId || null;
@@ -257,7 +261,7 @@ export function useGarage() {
 
   const addCar = useCallback(async (car: MyGarageCar): Promise<GarageResult> => {
     if (!userId) return { ok: false, error: 'unauthorized' };
-    if (cars.length >= GARAGE_LIMIT) return { ok: false, error: 'limit' };
+    if (cars.filter((item) => item.status !== 'traded').length >= GARAGE_LIMIT) return { ok: false, error: 'limit' };
     let uploaded: string[] = [];
     try {
       const prepared = await prepareCar(car, userId);
@@ -348,6 +352,9 @@ export function useGarage() {
   /** Marks a car traded (it leaves the marketplace, its pending offers close) or active again. */
   const setCarStatus = useCallback(async (id: string, status: 'active' | 'traded'): Promise<GarageResult> => {
     if (!userId) return { ok: false, error: 'unauthorized' };
+    if (status === 'active' && cars.filter((item) => item.id !== id && item.status !== 'traded').length >= GARAGE_LIMIT) {
+      return { ok: false, error: 'limit' };
+    }
     try {
       const { data, error } = await getSupabase()
         .from('cars')
@@ -368,7 +375,7 @@ export function useGarage() {
       reportGarageFailure('set car status', error);
       return { ok: false, error: classifyGarageError(error) };
     }
-  }, [userId]);
+  }, [userId, cars]);
 
   const removeCar = useCallback(async (id: string): Promise<GarageResult> => {
     if (!userId) return { ok: false, error: 'unauthorized' };
@@ -401,6 +408,8 @@ export function useGarage() {
 
   const mounted = !loading && selectedReady;
   const visibleCars = cars.map((car) => withOwnerProfile(car, userId));
+  // A traded or hidden car cannot be offered, so it is never "my car".
+  const usableCars = visibleCars.filter(isActiveCar);
   /**
    * Null when the garage is empty. It must NOT fall back to a demo car: the
    * trade maths (`other.price - myCar.price`) would then be computed against a
@@ -408,7 +417,14 @@ export function useGarage() {
    * "Tvoja doplata 2.000 €" derived from nothing. Every consumer has to say
    * "add your car" instead.
    */
-  const selectedCar = visibleCars.find((car) => car.id === selectedId) ?? visibleCars[0] ?? null;
+  const selectedCar = usableCars.find((car) => car.id === selectedId) ?? usableCars[0] ?? null;
+  // Preferences are read by the stored id, so it has to follow the car shown.
+  const fallbackId = selectedCar && selectedCar.id !== selectedId ? selectedCar.id : null;
+  useEffect(() => {
+    if (fallbackId) selectedStore.set(fallbackId);
+  }, [fallbackId]);
+  // A traded car no longer takes one of the places in the garage.
+  const usedSlots = cars.filter((car) => car.status !== 'traded').length;
 
   return {
     cars: visibleCars,
@@ -419,8 +435,9 @@ export function useGarage() {
     updateCar,
     removeCar,
     setCarStatus,
-    canAddCar: cars.length < GARAGE_LIMIT,
-    remainingSlots: Math.max(0, GARAGE_LIMIT - cars.length),
+    usedSlots,
+    canAddCar: usedSlots < GARAGE_LIMIT,
+    remainingSlots: Math.max(0, GARAGE_LIMIT - usedSlots),
     limit: GARAGE_LIMIT,
     mounted,
     /**

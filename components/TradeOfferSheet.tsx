@@ -7,7 +7,7 @@ import { ArrowLeftRight, CheckCircle, CarFront, MapPin } from "lucide-react";
 import TradeBadge from "@/components/TradeBadge";
 import { formatEuro } from "@/lib/cars";
 import { BottomSheet } from "@/components/BottomSheet";
-import { useGarage } from "@/hooks/use-garage";
+import { isActiveCar, useGarage } from "@/hooks/use-garage";
 import { useAuth } from "@/hooks/use-auth";
 import { sendTradeOffer, startOfferChat } from "@/lib/trade-offers";
 import { getTradeLabel } from "@/lib/trade";
@@ -29,7 +29,8 @@ interface TradeOfferSheetProps {
 }
 
 export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
-  const { cars } = useGarage();
+  const { cars: garageCars } = useGarage();
+  const cars = garageCars.filter(isActiveCar);
   const { userId } = useAuth();
   const router = useRouter();
   const [chosenId, setChosenId] = useState("");

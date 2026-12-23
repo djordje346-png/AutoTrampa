@@ -1,5 +1,6 @@
 'use client';
 
+import { isActiveCar } from '@/hooks/use-garage';
 import { ChevronDown, Check, Plus } from 'lucide-react';
 import { formatEuro, formatYear } from '@/lib/cars';
 import { displayValue } from '@/lib/car-row';
@@ -65,7 +66,7 @@ export function FeedHeader({ feed }: { feed: FeedState }) {
                         <p className="text-[10px] text-app-muted mt-0.5">Izaberi vozilo za trampu</p>
                       </div>
                       <div className="max-h-64 overflow-y-auto p-2 space-y-1">
-                        {cars.map(car => {
+                        {cars.filter(isActiveCar).map(car => {
                           const isActive = car.id === selectedId;
                           return (
                             <button

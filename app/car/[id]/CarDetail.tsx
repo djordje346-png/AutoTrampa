@@ -7,7 +7,7 @@ import { ReportListingSheet } from '@/components/ReportListingSheet';
 import { Flag, HeartHandshake, MessageCircle, ArrowLeftRight, Phone, MapPin, Gauge, Fuel, Settings2, Calendar, Zap, Share2, Check, Plus, Pencil, CarFront, ChevronLeft, ChevronRight, Maximize2, ImageOff, Info, Palette } from 'lucide-react';
 import { carTitle, formatEuro, formatKm, formatYear } from '@/lib/cars';
 import { getTradeLabel } from '@/lib/trade';
-import { guestCarStore } from '@/lib/guest-car';
+import { guestCarStore, isWhatIf } from '@/lib/guest-car';
 import { usePersistentStore } from '@/lib/persistent-store';
 import { bodyLabel, fuelLabel, transmissionLabel, vehicleConditionLabel } from '@/lib/labels';
 import { carSubtitle, displayValue } from '@/lib/car-row';
@@ -24,7 +24,6 @@ import { useMatchLike } from '@/hooks/use-match-like';
 import { ImageLightbox } from '@/components/ImageLightbox';
 import { TradeOfferSheet } from '@/components/TradeOfferSheet';
 import { toast } from 'sonner';
-import { requestPhoneAction } from '@/hooks/use-phone-gate';
 import CarForm from '@/components/CarForm';
 import styles from './CarDetail.module.css';
 import { brandLabel, modelLabel } from '@/lib/car-brands';
@@ -66,12 +65,13 @@ export default function CarDetail({ car: listing }: { car: Car }) {
   // "Šta mogu da dobijem" (kept in this browser only), so the gap does not
   // disappear on the page where you decide.
   const [guestCar] = usePersistentStore(guestCarStore);
-  const compareCar = selectedCar ?? (guestCar ? { brand: guestCar.brand, model: guestCar.model, year: guestCar.year, price: guestCar.price } : null);
-  const comparingGuest = !selectedCar && Boolean(guestCar);
+  // Where the visitor came from decides the way back, and which car is compared.
+  const [fromSwap, setFromSwap] = useState(false);
+  const typedCar = guestCar && (!selectedCar || (fromSwap && isWhatIf())) ? guestCar : null;
+  const compareCar = typedCar ?? selectedCar;
+  const comparingGuest = Boolean(typedCar);
   const showTrade = authReady && !isOwner && compareCar !== null && (comparingGuest || isLoggedIn);
   const isDemo = !car.ownerId;
-  // Where the visitor came from decides the way back.
-  const [fromSwap, setFromSwap] = useState(false);
   useEffect(() => {
     try {
       // Set by /zamena when a result card is opened (client navigation leaves document.referrer empty).
@@ -174,7 +174,7 @@ export default function CarDetail({ car: listing }: { car: Car }) {
       toast.message('Ovaj auto je već zamenjen.', { description: 'Vlasnik više ne prima ponude za njega.' });
       return;
     }
-    const continueToOffer = () => requestPhoneAction(() => {
+    const continueToOffer = () => {
       if (!selectedCar) {
         toast.error('Prvo dodaj svoj auto u garažu.', {
           description: 'Izaberi automobil koji želiš da ponudiš vlasniku.',
@@ -183,7 +183,7 @@ export default function CarDetail({ car: listing }: { car: Car }) {
         return;
       }
       setOfferOpen(true);
-    });
+    };
     if (!requireAuth('Prijavi se da pošalješ ponudu za zamenu', continueToOffer)) return;
     /*
      * Signed in but nothing in the garage: the offer sheet needs a car of your
@@ -318,7 +318,7 @@ export default function CarDetail({ car: listing }: { car: Car }) {
                   <div className="min-w-0 text-right"><p className="text-[12px] text-app-muted">Ovaj auto</p><p className="mt-1 break-words text-sm font-semibold">{brandLabel(car.brand)} {modelLabel(car.model)}</p><p className="mt-1 text-xs tabular-nums text-app-secondary">{formatEuro(car.price)}</p></div>
                 </div>
                 <p className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-surface px-3 py-2 text-sm"><span className="text-app-secondary">Razlika</span><strong className={`text-right font-bold tabular-nums ${TONE_TEXT[tl.tone]}`}>{tl.label}</strong></p>
-                <p className="mt-2 text-[12px] leading-relaxed text-app-muted">Orijentaciona razlika oglašenih vrednosti. Konačnu doplatu dogovarate direktno.{comparingGuest && <> Za slanje ponude <Link href="/garage" className="font-semibold text-brand-text hover:underline">dodaj svoj auto besplatno</Link>.</>}</p>
+                <p className="mt-2 text-[12px] leading-relaxed text-app-muted">Orijentaciona razlika oglašenih vrednosti. Konačnu doplatu dogovarate direktno.{comparingGuest && selectedCar && <> Ponuda se šalje sa autom iz garaže.</>}{comparingGuest && !selectedCar && <> Za slanje ponude <Link href="/garage" className="font-semibold text-brand-text hover:underline">dodaj svoj auto besplatno</Link>.</>}</p>
               </> : <>
                 <p className="mt-2 text-xs leading-relaxed text-app-secondary">Upiši svoj auto da vidiš kolika je doplata za ovaj.</p>
                 {!isLoggedIn && <Link href="/zamena" className="mt-1 inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-brand-text">Upiši svoj auto<ChevronRight size={16} aria-hidden="true" /></Link>}

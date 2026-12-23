@@ -11,10 +11,9 @@ import { carTitle, formatEuro, formatKm } from '@/lib/cars';
 import { transmissionLabel, fuelLabel } from '@/lib/labels';
 import { carSubtitle } from '@/lib/car-row';
 import { MyGarageCar, getCarImages } from '@/types';
-import { garageErrorMessage, useGarage } from '@/hooks/use-garage';
+import { garageErrorMessage, useGarage, isActiveCar } from '@/hooks/use-garage';
 import { useAuth } from '@/hooks/use-auth';
 import { useUser } from '@/hooks/use-user';
-import { requestPhoneAction } from '@/hooks/use-phone-gate';
 import { SignedOutPage } from '@/components/SignedOut';
 import CarForm from '@/components/CarForm';
 import { MobilePreferences } from '@/components/MobilePreferences';
@@ -25,7 +24,7 @@ const ACTION = 'control-focus flex min-h-[44px] min-w-0 items-center justify-cen
 export default function GarageClient() {
   const router = useRouter();
   const params = useSearchParams();
-  const { cars, selectedId, selectCar, addCar, updateCar, removeCar, setCarStatus, canAddCar, limit, mounted, ownerPhone } = useGarage();
+  const { cars, selectedId, selectCar, addCar, updateCar, removeCar, setCarStatus, canAddCar, limit, mounted, usedSlots } = useGarage();
   const { isLoggedIn, userId, mounted: authReady } = useAuth();
   const { user: profile, profileReady } = useUser();
   const [showForm, setShowForm] = useState(false);
@@ -64,7 +63,7 @@ export default function GarageClient() {
       return;
     }
     setEditingCar(null);
-    requestPhoneAction(() => setShowForm(true), profileReady && profile.id === userId ? profile.phone : null);
+    setShowForm(true);
   }
 
   function openEditForm(car: MyGarageCar) {
@@ -156,7 +155,7 @@ export default function GarageClient() {
         <div className="app-container flex items-center justify-between py-4">
           <div>
             <h1 className="app-page-title text-app-primary">Garaža</h1>
-            <p className="text-xs text-app-muted mt-0.5">{cars.length} / {limit} vozila u garaži</p>
+            <p className="text-xs text-app-muted mt-0.5">{usedSlots} / {limit} vozila u garaži</p>
           </div>
           <button
             onClick={openAddForm}
@@ -172,33 +171,6 @@ export default function GarageClient() {
       </header>
 
       <div className="app-container pt-4 space-y-4 pb-4">
-        {/*
-          * Listings deliberately do not carry a phone number (it lives in the
-          * private `profiles` row), so an account without one is invisible to
-          * buyers: their "Pozovi" button is disabled everywhere. Only worth
-          * saying once there is a listing to be unreachable about.
-        */}
-        {cars.length > 0 && !ownerPhone.trim() && (
-          <div className="flex flex-col gap-2 rounded-2xl border border-tone-warn-surface bg-tone-warn-surface p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-start gap-2.5">
-              <TriangleAlert size={16} className="mt-0.5 shrink-0 text-tone-warn" />
-              <div>
-                <p className="text-sm font-bold text-app-primary dark:text-app-primary">Drugi vlasnici ne mogu da te pozovu</p>
-                <p className="mt-0.5 text-xs leading-relaxed text-app-secondary dark:text-app-secondary">
-                  Broj telefona nije unet, pa na tvojim oglasima stoji onemogućeno dugme „Pozovi“.
-                  Dodaj broj u profilu da te dobiju jednim klikom.
-                </p>
-              </div>
-            </div>
-            <Link
-              href="/profile"
-              className="btn-primary btn-primary-compact flex-shrink-0 text-xs"
-            >
-              Dodaj broj
-            </Link>
-          </div>
-        )}
-
         {cars.length === 0 && (
           <div className="rounded-2xl border border-surface dark:border-surface bg-card-surface dark:bg-card-surface px-5 py-8 text-center">
             <h2 className="text-base font-bold text-app-primary dark:text-app-primary">Garaža je prazna</h2>
@@ -280,16 +252,16 @@ export default function GarageClient() {
                   )}
 
                   <div className="mt-2 grid grid-cols-2 gap-2">
-                    <button type="button" onClick={() => { selectCar(car.id); setPreferencesCarId(car.id); }} className={ACTION}>
+                    {isActiveCar(car) && (<button type="button" onClick={() => { selectCar(car.id); setPreferencesCarId(car.id); }} className={ACTION}>
                       <Settings2 size={15} className="shrink-0" />Uslovi zamene
-                    </button>
+                    </button>)}
                     {(car.status ?? 'active') === 'active' && <ShareListing car={car} label="Podeli" className={ACTION} />}
                     {car.status !== 'hidden' && (
                       <button type="button" disabled={statusBusyId === car.id} onClick={() => void toggleTraded(car)} className={`${ACTION} disabled:opacity-60`}>
                         <Repeat size={15} className="shrink-0" />{car.status === 'traded' ? 'Vrati oglas' : 'Označi zamenjen'}
                       </button>
                     )}
-                    {!isSelected && (
+                    {!isSelected && isActiveCar(car) && (
                       <button type="button" onClick={() => selectCar(car.id)} className={ACTION}>
                         <Check size={15} className="shrink-0" />Postavi aktivno
                       </button>
@@ -328,7 +300,7 @@ export default function GarageClient() {
             </h3>
             <p className="mt-2 text-center text-sm leading-relaxed text-app-secondary dark:text-app-secondary">
               {brandLabel(pendingDelete.brand)} {modelLabel(pendingDelete.model)} {pendingDelete.generation} će biti trajno
-              uklonjen iz garaže, zajedno sa fotografijama.
+              uklonjen iz garaže, zajedno sa fotografijama. Poruke koje ste razmenili ostaju sačuvane.
             </p>
             <div className="mt-6 flex gap-2">
               <button

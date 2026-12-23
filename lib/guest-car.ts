@@ -20,3 +20,25 @@ function revive(raw: unknown): GuestCar | null {
 }
 
 export const guestCarStore = createPersistentStore<GuestCar | null>('autotrampa_guest_car', null, revive);
+
+/**
+ * Set when a signed-in visitor with a garage car describes another one on
+ * /zamena: for this tab, that flow compares against the described car.
+ * Everywhere else the garage car wins.
+ */
+const WHAT_IF_KEY = 'autotrampa_what_if';
+
+export function setWhatIf(on: boolean) {
+  try {
+    if (on) sessionStorage.setItem(WHAT_IF_KEY, '1');
+    else sessionStorage.removeItem(WHAT_IF_KEY);
+  } catch { /* storage unavailable */ }
+}
+
+export function isWhatIf() {
+  try {
+    return sessionStorage.getItem(WHAT_IF_KEY) === '1';
+  } catch {
+    return false;
+  }
+}

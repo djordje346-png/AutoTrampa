@@ -44,6 +44,13 @@ here.
 `LegalPage` has two kinds: `legal` (terms, privacy: update date and operator line) and `guide`
 (help, safety: no legal furniture). `/safety/ugovor` is a printable sample swap contract.
 
+A phone number is optional everywhere. A traded or hidden garage car is never "my car"
+(`isActiveCar`), and a traded one does not count toward `GARAGE_LIMIT`. Signed-in users with a garage
+car are compared against it; a car typed on `/zamena` replaces it only for that tab (`isWhatIf`).
+Deleting a listing keeps its conversations (`conversations.car_id` is nullable), and a "Preskoči"
+counts for the garage car it was made with (`car_swipes.passed_for`); both need
+`20261223180000_logic_fixes.sql`.
+
 Sign-in is asked for at the moment an action needs an identity, never as a wall. `useAuth()`
 exposes `requireAuth(reason)`: it returns true when the caller may proceed, otherwise it opens
 `AuthOverlay` with that reason and returns false. Garaža, Poruke and Profil render `SignedOutPage`

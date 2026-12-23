@@ -95,11 +95,40 @@ async function handleOffer(db: SupabaseClient, kind: Kind, id: string) {
   return 'sent';
 }
 
+/** One e-mail per conversation per half hour is enough to bring someone back. */
+async function sendMessageEmail(db: SupabaseClient, userId: string, conversationId: string, senderName: string, body: string) {
+  const since = new Date(Date.now() - MESSAGE_THROTTLE_MINUTES * 60_000).toISOString();
+  const { count } = await db
+    .from('email_notification_log')
+    .select('id', { count: 'exact', head: true })
+    .eq('user_id', userId)
+    .eq('kind', 'message')
+    .eq('ref_id', conversationId)
+    .gte('sent_at', since);
+  if (count && count > 0) return 'throttled';
+
+  const to = await recipient(db, userId);
+  if (!to) return 'recipient opted out';
+  await send(to, messageEmail(senderName, body, conversationId));
+  await log(db, userId, 'message', conversationId);
+  return 'sent';
+}
+
 async function handleMessage(db: SupabaseClient, id: string) {
-  const { data: message } = await db.from('messages').select('id,conversation_id,sender_id,body,read_at').eq('id', id).maybeSingle();
+  const { data: message } = await db.from('messages').select('id,conversation_id,sender_id,kind,body,read_at').eq('id', id).maybeSingle();
   if (!message) return 'message not found';
   const { data: conversation } = await db.from('conversations').select('id,buyer_id,seller_id').eq('id', message.conversation_id).maybeSingle();
   if (!conversation) return 'conversation not found';
+
+  // Mutual interest is news to both sides and has no sender.
+  if (message.kind === 'match') {
+    const results: string[] = [];
+    for (const userId of [conversation.buyer_id, conversation.seller_id]) {
+      results.push(await sendMessageEmail(db, userId, conversation.id, 'AutoTrampa', message.body));
+    }
+    return results.join(', ');
+  }
+
   const recipientId = message.sender_id === conversation.buyer_id ? conversation.seller_id : conversation.buyer_id;
   if (!recipientId || recipientId === message.sender_id) return 'no recipient';
 
@@ -112,23 +141,8 @@ async function handleMessage(db: SupabaseClient, id: string) {
     .gte('created_at', new Date(Date.now() - 2 * 60_000).toISOString());
   if (freshOffers && message.body.startsWith('Nudim svoj ')) return 'covered by offer e-mail';
 
-  // One e-mail per conversation per half hour is enough to bring someone back.
-  const since = new Date(Date.now() - MESSAGE_THROTTLE_MINUTES * 60_000).toISOString();
-  const { count } = await db
-    .from('email_notification_log')
-    .select('id', { count: 'exact', head: true })
-    .eq('user_id', recipientId)
-    .eq('kind', 'message')
-    .eq('ref_id', conversation.id)
-    .gte('sent_at', since);
-  if (count && count > 0) return 'throttled';
-
-  const to = await recipient(db, recipientId);
-  if (!to) return 'recipient opted out';
   const { data: sender } = await db.from('profiles').select('name').eq('id', message.sender_id).maybeSingle();
-  await send(to, messageEmail(sender?.name ?? '', message.body, conversation.id));
-  await log(db, recipientId, 'message', conversation.id);
-  return 'sent';
+  return sendMessageEmail(db, recipientId, conversation.id, sender?.name ?? '', message.body);
 }
 
 export async function POST(request: Request) {

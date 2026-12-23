@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getSupabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/use-auth';
+import { useActiveGarageCarId } from '@/hooks/use-garage';
+
+type Reviewed = { liked: boolean; passedFor?: string[] };
 
 type SwipeResponse = {
   matched: boolean;
@@ -12,7 +15,8 @@ type SwipeResponse = {
 
 export function useSwipes() {
   const { userId } = useAuth();
-  const [reviewed, setReviewed] = useState<Map<string, boolean>>(new Map());
+  const [reviewed, setReviewed] = useState<Map<string, Reviewed>>(new Map());
+  const selectedCarId = useActiveGarageCarId();
   const [loading, setLoading] = useState(true);
 
   const refresh = useCallback(async () => {
@@ -26,11 +30,11 @@ export function useSwipes() {
     try {
       const { data, error } = await getSupabase()
         .from('car_swipes')
-        .select('target_car_id,liked')
+        .select('*')
         .eq('user_id', userId);
 
       if (!error) {
-        setReviewed(new Map((data ?? []).map((row) => [row.target_car_id, row.liked])));
+        setReviewed(new Map((data ?? []).map((row) => [row.target_car_id, { liked: row.liked, passedFor: row.passed_for as string[] | undefined }])));
       }
     } catch {
       // Keep the current list when an offline refresh fails.
@@ -58,7 +62,11 @@ export function useSwipes() {
       if (error) return { ok: false, message: error.message };
 
       const result = data as SwipeResponse;
-      setReviewed((previous) => new Map(previous).set(targetCarId, liked));
+      setReviewed((previous) => {
+        const before = previous.get(targetCarId);
+        const passedFor = !liked && offeredCarId ? [...(before?.passedFor ?? []), offeredCarId] : before?.passedFor;
+        return new Map(previous).set(targetCarId, { liked: liked || Boolean(before?.liked), passedFor });
+      });
       return { ok: true, result };
     } catch {
       return { ok: false, message: 'Sajt trenutno nije dostupan. Pokušaj ponovo.' };
@@ -96,7 +104,7 @@ export function useSwipes() {
       // refresh to change the rendered list. Only passed records are removed.
       setReviewed(previous => {
         const next = new Map(previous);
-        for (const id of restoredIds) if (next.get(id) === false) next.delete(id);
+        for (const id of restoredIds) if (next.get(id)?.liked === false) next.delete(id);
         return next;
       });
       return { ok: true, restoredIds };
@@ -106,8 +114,12 @@ export function useSwipes() {
   }, [userId, refresh]);
 
   return {
-    reviewedCarIds: new Set(reviewed.keys()),
-    likedCarIds: new Set(Array.from(reviewed.entries()).filter(([, liked]) => liked).map(([id]) => id)),
+    // A pass counts for the car it was made with; a like counts for all.
+    // Rows without a recorded car (older ones) stay reviewed.
+    reviewedCarIds: new Set(Array.from(reviewed.entries())
+      .filter(([, row]) => row.liked || !row.passedFor?.length || !selectedCarId || row.passedFor.includes(selectedCarId))
+      .map(([id]) => id)),
+    likedCarIds: new Set(Array.from(reviewed.entries()).filter(([, row]) => row.liked).map(([id]) => id)),
     loading,
     recordSwipe,
     resetPasses,

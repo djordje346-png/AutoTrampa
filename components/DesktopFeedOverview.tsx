@@ -1,5 +1,6 @@
 'use client';
 
+import { isActiveCar } from '@/hooks/use-garage';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { CarFront, Check, ChevronDown, Plus } from 'lucide-react';
 import { MobilePreferences } from '@/components/MobilePreferences';
@@ -86,7 +87,7 @@ export function DesktopFeedOverview({
         {carPickerOpen && (
           <div className="absolute right-0 top-full z-50 mt-2 w-80 max-h-72 overflow-y-auto rounded-lg border border-surface bg-card-surface p-2 shadow-xl">
             <p className="px-2 pb-1 pt-1 text-xs font-semibold text-app-secondary dark:text-app-secondary">Moja vozila</p>
-            {cars.map((car) => {
+            {cars.filter(isActiveCar).map((car) => {
               const active = car.id === selectedId;
               return (
                 <button

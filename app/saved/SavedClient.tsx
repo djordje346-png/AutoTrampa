@@ -15,7 +15,6 @@ import { TradeOfferSheet } from '@/components/TradeOfferSheet';
 import MarketplaceV13Card from '@/components/MarketplaceV13Card';
 import { useListingMessage } from '@/hooks/use-listing-message';
 import { Car } from '@/types';
-import { requestPhoneAction } from '@/hooks/use-phone-gate';
 import { brandLabel, modelLabel } from '@/lib/car-brands';
 
 export default function SavedClient() {
@@ -42,7 +41,7 @@ export default function SavedClient() {
    * of your own, otherwise say why instead of doing nothing.
    */
   function openOffer(car: Car) {
-    const continueToOffer = () => requestPhoneAction(() => setOfferCar(car));
+    const continueToOffer = () => setOfferCar(car);
     if (!requireAuth('Prijavi se da pošalješ ponudu za zamenu', continueToOffer)) return;
     if (!selectedCar) {
       toast.error('Prvo dodaj svoj auto u garažu.', {

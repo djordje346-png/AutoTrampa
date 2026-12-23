@@ -7,7 +7,6 @@ import AuthOverlay from '@/components/AuthOverlay';
 import Footer from '@/components/Footer';
 import { DesktopFooter } from '@/components/DesktopFooter';
 import { Toaster } from '@/components/ui/sonner';
-import PhoneGateHost from '@/components/PhoneGateHost';
 import PublicHeader from '@/components/PublicHeader';
 
 /**
@@ -58,7 +57,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       {!isPublicLanding && <DesktopFooter showOnMobile={isLegalPage} />}
 
       {promptOpen && <AuthOverlay />}
-      <PhoneGateHost />
       <Toaster />
     </div>
   );

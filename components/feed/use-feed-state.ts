@@ -15,7 +15,6 @@ import { countActiveFilters, useSearchPrefs } from '@/hooks/use-search-prefs';
 import { useAuth } from '@/hooks/use-auth';
 import { useUser } from '@/hooks/use-user';
 import { toast } from 'sonner';
-import { requestPhoneAction } from '@/hooks/use-phone-gate';
 import { useSmartSwaps } from '@/hooks/use-smart-swaps';
 import { useListingMessage } from '@/hooks/use-listing-message';
 import { LISTINGS_PER_PAGE, useListingPagination } from '@/hooks/use-listing-pagination';
@@ -95,8 +94,8 @@ export function useFeedState({
 
     pendingAddCarHandled.current = true;
     onPendingAddCarHandled();
-    requestPhoneAction(() => setShowAddForm(true), profile.phone);
-  }, [pendingAddCar, profile.id, profile.phone, profileReady, userId, onPendingAddCarHandled]);
+    setShowAddForm(true);
+  }, [pendingAddCar, profile.id, profileReady, userId, onPendingAddCarHandled]);
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
@@ -207,15 +206,12 @@ export function useFeedState({
       });
       return;
     }
-    if (!requireAuth('Prijavi se da pošalješ ponudu za zamenu', () => requestPhoneAction(() => setOfferCar(car)))) return;
-    requestPhoneAction(() => setOfferCar(car));
+    if (!requireAuth('Prijavi se da pošalješ ponudu za zamenu', () => setOfferCar(car))) return;
+    setOfferCar(car);
   }
 
   function handleAddListing() {
-    const continueToListing = () => {
-      const savedPhone = profileReady && profile.id === userId ? profile.phone : null;
-      requestPhoneAction(() => setShowAddForm(true), savedPhone);
-    };
+    const continueToListing = () => setShowAddForm(true);
     if (!requireAuth('Prijavi se i dodaj svoj oglas', continueToListing)) return;
     continueToListing();
   }
