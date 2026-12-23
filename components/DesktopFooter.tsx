@@ -8,39 +8,29 @@ import { LEGAL } from '@/lib/legal';
 type FooterLink = { href: string; label: string };
 type FooterGroup = { heading: string; links: FooterLink[] };
 
+const BROWSE_LINKS: FooterLink[] = [
+  { href: '/search', label: 'Svi oglasi' },
+  { href: '/zamena', label: 'Šta mogu da dobijem' },
+  { href: '/zamena-auta', label: 'Zamena po gradu i marki' },
+  { href: '/?intent=add-car', label: 'Dodaj auto' },
+];
+
+const HELP_LINKS: FooterLink[] = [
+  { href: '/#kako-funkcionise', label: 'Kako funkcioniše' },
+  { href: '/help', label: 'Česta pitanja' },
+  { href: '/safety', label: 'Bezbedna zamena' },
+  { href: `mailto:${LEGAL.email}`, label: 'Kontakt' },
+];
+
+const LEGAL_LINKS: FooterLink[] = [
+  { href: LEGAL.termsPath, label: 'Uslovi korišćenja' },
+  { href: LEGAL.privacyPath, label: 'Politika privatnosti' },
+  { href: '/privacy#kolacici', label: 'Kolačići' },
+];
+
 const VISITOR_GROUPS: FooterGroup[] = [
-  {
-    heading: 'AutoTrampa',
-    links: [
-      { href: '/#kako-funkcionise', label: 'Kako funkcioniše' },
-      { href: '/help', label: 'O platformi' },
-    ],
-  },
-  {
-    heading: 'Istraži',
-    links: [
-      { href: '/search', label: 'Svi oglasi' },
-      { href: '/zamena', label: 'Šta mogu da dobijem' },
-      { href: '/zamena-auta', label: 'Zamena po gradu i marki' },
-      { href: '/?intent=add-car', label: 'Dodaj svoj auto' },
-    ],
-  },
-  {
-    heading: 'Podrška',
-    links: [
-      { href: '/help', label: 'Česta pitanja' },
-      { href: '/safety', label: 'Bezbedna zamena' },
-      { href: `mailto:${LEGAL.email}`, label: 'Kontakt' },
-    ],
-  },
-  {
-    heading: 'Pravne informacije',
-    links: [
-      { href: LEGAL.termsPath, label: 'Uslovi korišćenja' },
-      { href: LEGAL.privacyPath, label: 'Politika privatnosti' },
-      { href: '/privacy#kolacici', label: 'Kolačići i lokalno čuvanje' },
-    ],
-  },
+  { heading: 'Istraži', links: BROWSE_LINKS },
+  { heading: 'Pomoć', links: HELP_LINKS },
 ];
 
 const MEMBER_GROUPS: FooterGroup[] = [
@@ -53,33 +43,8 @@ const MEMBER_GROUPS: FooterGroup[] = [
       { href: '/messages', label: 'Poruke' },
     ],
   },
-  {
-    heading: 'Zamene i oglasi',
-    links: [
-      { href: '/search', label: 'Svi oglasi' },
-      { href: '/zamena', label: 'Šta mogu da dobijem' },
-      { href: '/zamena-auta', label: 'Zamena po gradu i marki' },
-      { href: '/?view=swipe', label: 'Svajp' },
-      { href: '/messages?tab=offers', label: 'Moje ponude' },
-      { href: '/?intent=add-car', label: 'Dodaj svoj auto' },
-    ],
-  },
-  {
-    heading: 'Podrška',
-    links: [
-      { href: '/help', label: 'Česta pitanja' },
-      { href: '/safety', label: 'Bezbedna zamena' },
-      { href: `mailto:${LEGAL.email}`, label: 'Kontakt' },
-    ],
-  },
-  {
-    heading: 'Pravne informacije',
-    links: [
-      { href: LEGAL.termsPath, label: 'Uslovi korišćenja' },
-      { href: LEGAL.privacyPath, label: 'Politika privatnosti' },
-      { href: '/privacy#kolacici', label: 'Kolačići i lokalno čuvanje' },
-    ],
-  },
+  { heading: 'Istraži', links: [...BROWSE_LINKS, { href: '/?view=swipe', label: 'Svajp' }] },
+  { heading: 'Pomoć', links: HELP_LINKS },
 ];
 
 const LINK_CLASS =
@@ -102,7 +67,7 @@ export function DesktopFooter({ showOnMobile = false }: { showOnMobile?: boolean
             </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-4 gap-y-6 md:grid-cols-4 md:gap-6">
+          <div className={`grid grid-cols-2 gap-x-4 gap-y-6 md:gap-6 ${groups.length === 3 ? 'md:grid-cols-3' : ''}`}>
             {groups.map(({ heading, links }) => (
               <nav key={heading} aria-label={heading} className="min-w-0">
                 <h3 className="mb-2 font-[var(--font-display)] text-[13px] font-extrabold tracking-normal text-white lg:mb-4 lg:text-sm">{heading}</h3>
@@ -123,7 +88,11 @@ export function DesktopFooter({ showOnMobile = false }: { showOnMobile?: boolean
         </div>
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t border-brand-dark py-3 text-xs text-brand-dark-secondary lg:py-5">
           <span>© {new Date().getFullYear()} AutoTrampa.rs</span>
-          <span>Platforma za zamenu automobila</span>
+          <nav aria-label="Pravne informacije" className="flex flex-wrap gap-x-4">
+            {LEGAL_LINKS.map(({ href, label }) => (
+              <Link key={href} href={href} className="inline-flex min-h-[32px] items-center rounded hover:text-brand-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500 lg:min-h-0">{label}</Link>
+            ))}
+          </nav>
         </div>
       </div>
     </footer>

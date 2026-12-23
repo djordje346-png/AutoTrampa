@@ -7,7 +7,7 @@ import type { FeedState } from '@/components/feed/use-feed-state';
 
 /** Prompts above the grid: smart swaps, add-your-car, sign-in and no-results states. */
 export function FeedNotices({ feed }: { feed: FeedState }) {
-  const { marketplaceReady, cars, selectedCar, selectedId, selectCar, canAddCar, isLoggedIn, authReady, requireAuth, viewMode, setSwipeIndex, outsidePreferenceCars, resetFilters, filteredCars, alternativeCars, handleAddListing, enterSwipeMode } = feed;
+  const { marketplaceReady, cars, selectedCar, selectedId, selectCar, canAddCar, isLoggedIn, authReady, requireAuth, viewMode, setSwipeIndex, outsidePreferenceCars, resetFilters, filteredCars, alternativeCars, handleAddListing } = feed;
 
   return (
     <>
@@ -20,7 +20,6 @@ export function FeedNotices({ feed }: { feed: FeedState }) {
               selectCar={selectCar}
               canAddCar={canAddCar}
               onAddCar={handleAddListing}
-              onOpenSwipe={() => enterSwipeMode()}
             >
               <FeedSearch feed={feed} />
             </DesktopFeedOverview>

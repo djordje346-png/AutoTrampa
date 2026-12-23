@@ -1,5 +1,6 @@
 'use client';
 
+import { ShareListing } from '@/components/ShareListing';
 import { LEGAL } from '@/lib/legal';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -279,6 +280,10 @@ export default function GarageClient() {
                       Obriši
                     </button>
                   </div>
+
+                  {(car.status ?? 'active') === 'active' && (
+                    <ShareListing car={car} className="mt-2 flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-surface bg-elevated px-4 text-xs font-semibold text-app-secondary transition-colors hover:bg-hover-surface" />
+                  )}
 
                   <button type="button" onClick={() => { selectCar(car.id); setPreferencesCarId(car.id); }}
                     className="mt-2 flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-brand-500/35 bg-brand-500/10 px-4 text-xs font-semibold text-brand-text transition-colors hover:bg-brand-500/15">
