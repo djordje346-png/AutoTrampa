@@ -24,7 +24,7 @@ export function FeedSearch({ feed }: { feed: FeedState }) {
 
   return (
     <div ref={ref} className="relative desktop:static">
-      <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls={id} className="control-focus flex min-h-[44px] w-full lg:max-w-[420px] items-center gap-2 rounded-lg border border-surface bg-elevated px-3 text-[14px] font-semibold text-app-primary">
+      <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls={id} className={`control-focus flex min-h-[44px] w-full lg:max-w-[420px] items-center gap-2 rounded-lg border bg-card-surface px-3 text-[14px] font-semibold text-app-primary transition-colors hover:border-control/60 ${open ? 'border-control' : 'border-surface'}`}>
         <Search size={16} className="shrink-0 text-brand-text" aria-hidden="true" />
         <span className="truncate">Pretraga i filteri</span>
         {active > 0 && <span className="rounded-full bg-control px-1.5 text-[11px] font-bold text-control-foreground">{active}</span>}
