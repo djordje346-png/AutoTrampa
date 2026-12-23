@@ -270,19 +270,19 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
 
             {/* Swipe hint overlay */}
             {showSwipeHint && swipeIndex < swipeCars.length && (
-              <div className="absolute inset-0 z-[70] flex items-center justify-center pointer-events-none">
+              <div className="absolute inset-0 z-[70] flex items-start justify-center pt-36 pointer-events-none">
                 <div className="flex items-center gap-10">
                   <div className="flex flex-col items-center gap-2">
                     <div className="w-16 h-16 rounded-full bg-tone-negative-surface border-2 border-tone-negative flex items-center justify-center animate-pulse">
                       <X size={32} className="text-tone-negative-ring" strokeWidth={3} />
                     </div>
-                    <p className="text-xs font-bold text-tone-negative uppercase tracking-wider">← Preskoči</p>
+                    <p className="rounded bg-card-surface px-2 py-1 text-xs font-bold text-tone-negative uppercase tracking-wider">← Preskoči</p>
                   </div>
                   <div className="flex flex-col items-center gap-2">
                     <div className="w-16 h-16 rounded-full bg-tone-positive-surface border-2 border-tone-positive flex items-center justify-center animate-pulse">
                       <Heart size={32} className="text-tone-positive" fill="currentColor" />
                     </div>
-                    <p className="text-xs font-bold text-tone-positive uppercase tracking-wider">Sviđa mi se →</p>
+                    <p className="rounded bg-card-surface px-2 py-1 text-xs font-bold text-tone-positive uppercase tracking-wider">Sviđa mi se →</p>
                   </div>
                 </div>
               </div>

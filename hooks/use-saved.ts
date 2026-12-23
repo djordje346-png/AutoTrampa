@@ -5,6 +5,7 @@ import { createPersistentStore, usePersistentStore } from '@/lib/persistent-stor
 import { getSupabase } from '@/lib/supabase';
 import { PUBLIC_DEMO_CARS } from '@/lib/cars';
 import { useAuth } from '@/hooks/use-auth';
+import { toast } from 'sonner';
 
 /**
  * Saved listing ids. Shared store rather than per-page state so the heart on
@@ -77,7 +78,10 @@ export function useSaved() {
     const result = nowSaved
       ? await getSupabase().from('saved_cars').insert({ user_id: userId, car_id: id })
       : await getSupabase().from('saved_cars').delete().eq('user_id', userId).eq('car_id', id);
-    if (result.error) return false;
+    if (result.error) {
+      toast.error(nowSaved ? 'Oglas nije sačuvan. Pokušaj ponovo.' : 'Oglas nije uklonjen. Pokušaj ponovo.');
+      return false;
+    }
     setRemoteSaved((prev) => nowSaved ? Array.from(new Set([...prev, id])) : prev.filter((x) => x !== id));
     return nowSaved;
   }, [remoteSaved, userId]);

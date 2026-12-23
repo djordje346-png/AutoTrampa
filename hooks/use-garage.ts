@@ -1,5 +1,6 @@
 'use client';
 
+import { guestCarStore, setWhatIf } from '@/lib/guest-car';
 import { useCallback, useEffect, useState } from 'react';
 import { MyGarageCar } from '@/types';
 import { createPersistentStore, usePersistentStore } from '@/lib/persistent-store';
@@ -205,6 +206,8 @@ export function useGarage() {
   const { userId } = useAuth();
   const [cars, setCars] = useState<MyGarageCar[]>([]);
   const [loading, setLoading] = useState(true);
+  // Whose garage is in `cars`: right after sign-in it is still the previous one.
+  const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const [selectedId, selectedReady] = usePersistentStore(selectedStore);
   // Subscribing to the profile store is what re-renders the garage once the
   // current user's name and phone arrive.
@@ -246,7 +249,10 @@ export function useGarage() {
         reportGarageFailure('load garage', error);
         if (!cancelled) setCars([]);
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setLoadedFor(userId);
+          setLoading(false);
+        }
       }
     }
     void fetchCars();
@@ -297,6 +303,9 @@ export function useGarage() {
       );
       setCars((previous) => [...previous, saved]);
       window.dispatchEvent(new Event('autotrampa:garage'));
+      // The described car is now a real one, so the description is done with.
+      guestCarStore.set(null);
+      setWhatIf(false);
       return { ok: true, id: saved.id };
     } catch (error) {
       reportGarageFailure('add car', error);
@@ -436,6 +445,7 @@ export function useGarage() {
     removeCar,
     setCarStatus,
     usedSlots,
+    loadedFor,
     canAddCar: usedSlots < GARAGE_LIMIT,
     remainingSlots: Math.max(0, GARAGE_LIMIT - usedSlots),
     limit: GARAGE_LIMIT,

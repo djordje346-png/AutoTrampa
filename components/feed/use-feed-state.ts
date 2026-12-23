@@ -42,7 +42,7 @@ export function useFeedState({
 }) {
   const router = useRouter();
   const { cars, selectedCar, selectedId, selectCar, addCar, canAddCar, limit, mounted } = useGarage();
-  const { saved, save } = useSaved();
+  const { saved, save, toggleSave } = useSaved();
   const { isLoggedIn, userId, mounted: authReady, requireAuth } = useAuth();
   const { user: profile, profileReady } = useUser();
   const { reviewedCarIds, likedCarIds, recordSwipe, resetPasses, refresh: refreshSwipes } = useSwipes();
@@ -403,6 +403,7 @@ export function useFeedState({
     resetPasses,
     refreshSwipes,
     likeCar,
+    toggleSave,
     isLiking,
     offerCar,
     setOfferCar,

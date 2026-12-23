@@ -27,7 +27,7 @@ export function useMatchLike(recordSwipe: RecordSwipe, saveCar: SaveCar) {
   const [pendingIds, setPendingIds] = useState<Set<string>>(() => new Set());
   const likeCarRef = useRef<(target: Car) => Promise<boolean>>(async () => false);
 
-  const likeCar = useCallback(async function likeCar(target: Car) {
+  const likeCar = useCallback(async function likeCar(target: Car, offered = selectedCar) {
     if (!requireAuth('Prijavi se i dodaj auto da označiš da ti se oglas sviđa', () => void likeCarRef.current(target))) return false;
 
     if (!target.ownerId && !UUID_RE.test(target.id)) {
@@ -37,14 +37,14 @@ export function useMatchLike(recordSwipe: RecordSwipe, saveCar: SaveCar) {
       return saved;
     }
 
-    if (!selectedCar) {
+    if (!offered) {
       toast.error('Prvo dodaj svoj auto u garažu.', {
         description: 'Za match je potreban auto koji nudiš za zamenu.',
         action: { label: 'Garaža', onClick: () => router.push('/garage') },
       });
       return false;
     }
-    if (!UUID_RE.test(target.id) || !UUID_RE.test(selectedCar.id)) {
+    if (!UUID_RE.test(target.id) || !UUID_RE.test(offered.id)) {
       toast.message('Sa demo oglasom nema poklapanja.');
       return false;
     }
@@ -66,7 +66,7 @@ export function useMatchLike(recordSwipe: RecordSwipe, saveCar: SaveCar) {
         toast.error('Oglas nije sačuvan, pa „Sviđa mi se“ nije poslato. Pokušaj ponovo.');
         return false;
       }
-      const result = await recordSwipe(target.id, selectedCar.id, true);
+      const result = await recordSwipe(target.id, offered.id, true);
       if (!result.ok) {
         toast.error('Oglas je sačuvan, ali „Sviđa mi se“ nije poslato. Pokušaj ponovo.');
         return false;

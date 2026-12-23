@@ -1,5 +1,7 @@
 'use client';
 
+import { guestCarStore } from '@/lib/guest-car';
+import { usePersistentStore } from '@/lib/persistent-store';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronLeft, ChevronRight, X } from 'lucide-react';
@@ -41,6 +43,9 @@ export default function CarFormComponent({
     setMounted(true);
   }, []);
 
+  // What was typed on the landing page or /zamena is not asked for twice.
+  const [, guestReady] = usePersistentStore(guestCarStore);
+
   useEffect(() => {
     setStep(1);
     setValidatedStep(null);
@@ -52,11 +57,18 @@ export default function CarFormComponent({
       );
       setImages(existing);
     } else {
-      setForm(EMPTY_FORM);
+      const typed = guestCarStore.get();
+      setForm(typed ? {
+        ...EMPTY_FORM,
+        brand: typed.brand,
+        model: typed.model,
+        year: typed.year ? String(typed.year) : '',
+        price: String(typed.price),
+      } : EMPTY_FORM);
       setImages([]);
     }
     setPhotoError('');
-  }, [editingCar]);
+  }, [editingCar, guestReady]);
 
   const visibleErrors = validatedStep === step
     ? validateCarFormStep(form, step)
