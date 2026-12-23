@@ -283,8 +283,11 @@
 .ctaInner { position: relative; display: grid; gap: 24px; padding-block: 56px; }
 .landing .cta h2 { max-width: 20ch; font-size: clamp(32px, 7vw, 48px); font-weight: 700; line-height: 1; color: var(--navy); }
 .landing .cta p { max-width: 40ch; margin-top: 12px; font-size: 18px; color: #3b1f08; }
-.ctaActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 24px; }
-.ctaLink { min-height: 48px; border: 0; background: none; color: var(--navy); font: 700 15px var(--font-body), sans-serif; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.ctaActions { display: grid; gap: 10px; max-width: 360px; margin-top: 22px; }
+.ctaActions button { width: 100%; min-height: 52px; gap: 8px; }
+.ctaSecond { background: transparent; color: var(--navy); box-shadow: inset 0 0 0 2px var(--navy); }
+.ctaSecond:hover { background: var(--navy); color: #fff; }
+@media (min-width: 640px) { .ctaActions { display: flex; flex-wrap: wrap; max-width: none; } .ctaActions button { width: auto; } }
 .cta .phone { margin: 0 auto; }
 /* The phone runs off the bottom edge of the band. */
 .cta { overflow: hidden; }
