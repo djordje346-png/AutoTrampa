@@ -10,7 +10,7 @@ interface BodyTypePickerProps {
   value: BodyType | '';
   onChange: (value: BodyType) => void;
   error?: string;
-  variant?: 'form' | 'filter' | 'compact' | 'panel';
+  variant?: 'form' | 'filter' | 'compact';
   required?: boolean;
   labelledBy?: string;
   ariaLabel?: string;
@@ -30,13 +30,6 @@ const LAYOUTS = {
     silhouette: 'h-7 w-[72px] max-w-full shrink-0',
     label: 'text-xs leading-4',
     check: 'flex',
-  },
-  panel: {
-    group: 'scrollbar-hide -mx-3 flex gap-2 overflow-x-auto overscroll-x-contain px-3 py-0.5 lg:mx-0 lg:grid lg:grid-cols-9 lg:overflow-visible lg:px-0',
-    button: 'min-h-[76px] w-[96px] shrink-0 flex-col gap-1 rounded-lg px-1 py-2 lg:w-auto',
-    silhouette: 'h-7 w-[68px] max-w-full shrink-0',
-    label: 'text-xs leading-4',
-    check: 'hidden',
   },
   compact: {
     group: 'grid grid-cols-3 gap-1.5',

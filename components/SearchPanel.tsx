@@ -1,14 +1,23 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowRight, Search, SlidersHorizontal, X } from 'lucide-react';
-import { BodyTypePicker } from '@/components/BodyTypePicker';
+import { ArrowRight, Check, Ellipsis, Search, SlidersHorizontal, X } from 'lucide-react';
 import { fuelLabel } from '@/lib/labels';
 import type { SearchFilters } from '@/hooks/use-search-prefs';
-import type { FuelType } from '@/types';
+import type { BodyType, FuelType } from '@/types';
 
 const FUELS: FuelType[] = ['Diesel', 'Petrol', 'LPG', 'Hybrid', 'Electric', 'CNG'];
 
+/** Types with a cut-out photo; the rest are chosen under "Svi filteri". */
+const BODY_PHOTOS: { type: BodyType; label: string }[] = [
+  { type: 'Sedan', label: 'Limuzina' },
+  { type: 'Hatchback', label: 'Hečbek' },
+  { type: 'Caravan', label: 'Karavan' },
+  { type: 'SUV', label: 'SUV' },
+  { type: 'Coupe', label: 'Kupe' },
+  { type: 'MPV', label: 'Monovolumen' },
+];
+const TILE = 'control-focus relative flex min-h-[92px] w-[112px] shrink-0 flex-col items-center justify-center gap-1 rounded-lg border px-1.5 py-2 text-xs font-semibold text-app-primary transition-colors lg:w-auto';
 const CHIP = 'control-focus min-h-[44px] shrink-0 rounded-lg border px-3.5 text-[13px] font-semibold transition-colors';
 const chip = (on: boolean) => `${CHIP} ${on ? 'border-control bg-control text-control-foreground' : 'border-surface bg-card-surface text-app-primary hover:border-control/60 hover:bg-elevated'}`;
 const FIELD = 'control-focus min-h-[44px] w-full min-w-0 rounded-lg border border-surface bg-card-surface px-3 text-[16px] text-app-primary placeholder:text-app-muted';
@@ -47,7 +56,22 @@ export default function SearchPanel({ id, filters, update, count, askForCar, onA
 
         <div>
           <p className={TITLE} aria-hidden="true">Tip vozila</p>
-          <BodyTypePicker variant="panel" ariaLabel="Tip vozila" value={filters.bodyType ?? ''} onChange={type => update({ bodyType: filters.bodyType === type ? null : type })} />
+          <div role="group" aria-label="Tip vozila" className="scrollbar-hide -mx-3 flex gap-2 overflow-x-auto overscroll-x-contain px-3 py-0.5 lg:mx-0 lg:grid lg:grid-cols-7 lg:overflow-visible lg:px-0">
+            {BODY_PHOTOS.map(({ type, label }) => {
+              const on = filters.bodyType === type;
+              return (
+                <button key={type} type="button" aria-pressed={on} onClick={() => update({ bodyType: on ? null : type })} className={`${TILE} ${on ? 'border-control bg-brand-soft ring-1 ring-control' : 'border-surface bg-elevated hover:border-control/60'}`}>
+                  {on && <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-control text-control-foreground" aria-hidden="true"><Check size={10} strokeWidth={3} /></span>}
+                  <img src={`/images/body/${type.toLowerCase()}.webp`} alt="" className="h-12 w-full object-contain" />
+                  {label}
+                </button>
+              );
+            })}
+            <button type="button" onClick={onAllFilters} className={`${TILE} border-surface bg-card-surface hover:border-control/60`}>
+              <span className="flex h-12 items-center text-app-muted" aria-hidden="true"><Ellipsis size={24} /></span>
+              Ostali tipovi
+            </button>
+          </div>
         </div>
 
         <div className="space-y-5 lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-8 lg:space-y-0">
