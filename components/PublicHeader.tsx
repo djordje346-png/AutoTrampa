@@ -74,11 +74,11 @@ export default function PublicHeader({ onAddCar, onSignIn, onRegister, landing =
 
         <div className="hidden items-center justify-self-end gap-2 lg:flex xl:gap-3">
           <button type="button" onClick={onSignIn} className="carbon-nav-link">Prijavi se</button>
-          <button type="button" onClick={onAddCar ?? onRegister} className="carbon-header-cta">Dodaj svoj auto</button>
+          <button type="button" onClick={onAddCar ?? onRegister} className="carbon-header-cta">Dodaj auto</button>
         </div>
 
         <div className="flex items-center gap-2 lg:hidden">
-          <button type="button" onClick={onSignIn} className="carbon-nav-link !px-2">Prijavi se</button>
+          <button type="button" onClick={onAddCar} className="carbon-header-cta !px-3 text-sm">Dodaj auto</button>
           <button
             type="button"
             ref={menuButtonRef}
@@ -103,7 +103,8 @@ export default function PublicHeader({ onAddCar, onSignIn, onRegister, landing =
               <Link href="/zamena" aria-current={pathname === '/zamena' ? 'page' : undefined} onClick={closeMenu} className="carbon-nav-link carbon-menu-link">Šta mogu da dobijem</Link>
               <Link href="/search" aria-current={isSearch ? 'page' : undefined} onClick={closeMenu} className="carbon-nav-link carbon-menu-link">Oglasi</Link>
               <Link href="/safety" aria-current={pathname === '/safety' ? 'page' : undefined} onClick={closeMenu} className="carbon-nav-link carbon-menu-link">Bezbedna zamena</Link>
-              <button type="button" onClick={() => { closeMenu(); (landing ? onAddCar : onRegister)(); }} className="carbon-header-cta mt-4 w-full">{landing ? 'Dodaj svoj auto' : 'Registruj se'}</button>
+              <button type="button" onClick={() => { closeMenu(); onSignIn(); }} className="carbon-nav-link carbon-menu-link">Prijavi se</button>
+              <button type="button" onClick={() => { closeMenu(); (landing ? onAddCar : onRegister)(); }} className="carbon-header-cta mt-4 w-full">{landing ? 'Dodaj auto' : 'Registruj se'}</button>
             </div>
           </nav>
         </>

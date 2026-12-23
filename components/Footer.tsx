@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAppPathname } from '@/hooks/use-app-pathname';
-import { House as Home, Heart, Warehouse, MessageCircle, Plus, Flame, LayoutGrid, User } from 'lucide-react';
+import { Heart, Warehouse, MessageCircle, Plus, Flame, LayoutGrid, User } from 'lucide-react';
 import BrandLockup from '@/components/BrandLockup';
 import HeaderCarSelector from '@/components/HeaderCarSelector';
 import { useFeedView } from '@/hooks/use-feed-view';
@@ -15,7 +15,8 @@ import { useUser } from '@/hooks/use-user';
 import { useGarage } from '@/hooks/use-garage';
 
 const DESKTOP_NAV_ITEMS = [
-  { href: '/', label: 'Početna', icon: Home },
+  { href: '/', label: 'Oglasi', icon: LayoutGrid, view: 'grid' },
+  { href: '/?view=swipe', label: 'Svajp', icon: Flame, view: 'swipe' },
   { href: '/saved', label: 'Sačuvano', icon: Heart },
   { href: '/garage', label: 'Garaža', icon: Warehouse },
   { href: '/messages', label: 'Poruke', icon: MessageCircle },
@@ -80,10 +81,18 @@ export default function Footer({ hideDesktopHeader = false }: { hideDesktopHeade
         <div className="app-container flex h-16 items-center justify-between gap-2 lg:grid lg:h-[71px] lg:grid-cols-[auto_minmax(0,1fr)_auto] lg:gap-5">
           <Link href="/" aria-label="AutoTrampa — početna" className="carbon-brand app-account-brand"><BrandLockup header /></Link>
           <nav aria-label="Glavna navigacija" className="hidden h-full min-w-0 items-center justify-center gap-1 lg:flex xl:gap-2">
-            {DESKTOP_NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-              const active = href === '/' ? pathname === '/' : pathname.startsWith(href);
-              const count = badgeFor(href);
-              return <Link key={href} href={href} aria-current={active ? 'page' : undefined}
+            {DESKTOP_NAV_ITEMS.map((item) => {
+              const { label, icon: Icon } = item;
+              const view = 'view' in item ? item.view : null;
+              const href = view ? hrefForView(view) : item.href;
+              const active = view ? pathname === '/' && viewMode === view : pathname.startsWith(item.href);
+              const count = view ? 0 : badgeFor(item.href);
+              return <Link key={label} href={href} aria-current={active ? 'page' : undefined}
+                onClick={event => {
+                  if (!view || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  event.preventDefault();
+                  setViewMode(view);
+                }}
                 aria-label={count > 0 ? `${label}, ${count} ${href === '/saved' ? 'sačuvanih oglasa' : 'nepročitanih poruka i ponuda'}` : undefined}
                 className="app-header-link">
                 <Icon size={18} strokeWidth={1.8} aria-hidden="true" />{label}<Badge count={count} desktop />
