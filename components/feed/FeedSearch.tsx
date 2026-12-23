@@ -23,8 +23,8 @@ export function FeedSearch({ feed }: { feed: FeedState }) {
   }, [open]);
 
   return (
-    <div ref={ref} className="relative lg:max-w-[420px]">
-      <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls={id} className="control-focus flex min-h-[44px] w-full items-center gap-2 rounded-lg border border-surface bg-elevated px-3 text-[14px] font-semibold text-app-primary">
+    <div ref={ref} className="relative desktop:static">
+      <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls={id} className="control-focus flex min-h-[44px] w-full lg:max-w-[420px] items-center gap-2 rounded-lg border border-surface bg-elevated px-3 text-[14px] font-semibold text-app-primary">
         <Search size={16} className="shrink-0 text-brand-text" aria-hidden="true" />
         <span className="truncate">Pretraga i filteri</span>
         {active > 0 && <span className="rounded-full bg-control px-1.5 text-[11px] font-bold text-control-foreground">{active}</span>}
@@ -33,7 +33,7 @@ export function FeedSearch({ feed }: { feed: FeedState }) {
       {open && (
         <SearchPanel
           id={id}
-          className="mt-2 lg:absolute lg:left-0 lg:top-full lg:z-40 lg:w-[420px] lg:shadow-xl"
+          className="mt-2 lg:absolute lg:inset-x-0 lg:top-full lg:z-40 lg:shadow-xl"
           filters={filters}
           update={(patch) => { updateFilters(patch); setSwipeIndex(0); }}
           count={filteredCars.length}
