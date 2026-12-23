@@ -7,7 +7,7 @@ import type { FeedState } from '@/components/feed/use-feed-state';
 
 /** "Pretraga i filteri": one bar above the feed that unfolds the quick filters. */
 export function FeedSearch({ feed }: { feed: FeedState }) {
-  const { filters, updateFilters, resetFilters, setFiltersOpen, setSwipeIndex, filteredCars, activeFilters } = feed;
+  const { filters, updateFilters, resetFilters, setSwipeIndex, filteredCars, activeFilters } = feed;
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const id = useId();
@@ -39,7 +39,6 @@ export function FeedSearch({ feed }: { feed: FeedState }) {
           count={filteredCars.length}
           askForCar={false}
           onReset={active > 0 ? () => { resetFilters(); setSwipeIndex(0); } : undefined}
-          onAllFilters={() => { setOpen(false); setFiltersOpen(true); }}
           onClose={() => setOpen(false)}
         />
       )}

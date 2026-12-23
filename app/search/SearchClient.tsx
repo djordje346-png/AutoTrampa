@@ -178,7 +178,6 @@ export default function SearchClient() {
             update={updateFilters}
             count={results.length}
             askForCar={authReady && !badgeCar && !showTrade}
-            onAllFilters={() => { setPanelOpen(false); setFiltersOpen(true); }}
             onClose={() => setPanelOpen(false)}
           />
         )}
