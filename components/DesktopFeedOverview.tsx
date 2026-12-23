@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { CarFront, Check, ChevronDown, Plus, Sparkles } from 'lucide-react';
+import { CarFront, Check, ChevronDown, Plus } from 'lucide-react';
 import { MobilePreferences } from '@/components/MobilePreferences';
 import { formatEuro, formatKm, formatYear } from '@/lib/cars';
 import { fuelLabel } from '@/lib/labels';
@@ -16,7 +16,6 @@ interface DesktopFeedOverviewProps {
   selectCar: (id: string) => void;
   canAddCar: boolean;
   onAddCar: () => void;
-  onOpenSwipe: () => void;
   /** The search and filter bar, shown in the same row. */
   children?: ReactNode;
 }
@@ -28,7 +27,6 @@ export function DesktopFeedOverview({
   selectCar,
   canAddCar,
   onAddCar,
-  onOpenSwipe,
   children,
 }: DesktopFeedOverviewProps) {
   const [carPickerOpen, setCarPickerOpen] = useState(false);
@@ -130,14 +128,6 @@ export function DesktopFeedOverview({
       </div>
 
         <MobilePreferences key={selectedCar.id} hasGarageCar compactTrigger triggerClassName="min-h-[40px] border border-surface bg-card-surface px-3 hover:border-brand-500/50" />
-        <button
-          type="button"
-          onClick={onOpenSwipe}
-          className="control-focus flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-brand-dark px-5 text-sm font-semibold text-brand-dark-primary transition-colors hover:bg-brand-dark/90"
-        >
-          <Sparkles size={17} />
-          Svajp
-        </button>
       </div>
     </section>
   );
