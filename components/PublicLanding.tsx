@@ -15,6 +15,7 @@ import { usePersistentStore } from '@/lib/persistent-store';
 import { formatEuro } from '@/lib/cars';
 import { BRAND_NAMES, CAR_BRANDS, brandLabel, modelLabel } from '@/lib/car-brands';
 import { guestCarStore } from '@/lib/guest-car';
+import { SEO_BRANDS } from '@/lib/seo';
 import styles from './PublicLanding.module.css';
 
 interface PublicLandingProps {
@@ -90,6 +91,9 @@ function SwipePhone() {
 }
 
 /** The first question every visitor has, answered right on the landing page. */
+// Eleven brands and "Sve marke" fill the grid evenly: 3 across on a phone, 6 on a desktop.
+const BRAND_TILES = SEO_BRANDS.filter(brand => brand.slug !== 'toyota' && brand.slug !== 'mazda').slice(0, 11);
+
 function QuickFinder({ cars, ready, onPrice }: { cars: Car[]; ready: boolean; onPrice: (price: number) => void }) {
   const router = useRouter();
   const [brand, setBrand] = useState('');
@@ -307,6 +311,14 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
                 Svi oglasi
               </Link>
             </div>
+
+            <h2 id="brands-title" className={`${styles.h3} ${styles.brandsTitle}`}>Pretraži po marki</h2>
+            <ul className={styles.brands} aria-labelledby="brands-title">
+              {BRAND_TILES.map(brand => (
+                <li key={brand.slug}><Link href={`/zamena-auta/${brand.slug}`} className={styles.brandTile}>{brand.name}</Link></li>
+              ))}
+              <li><Link href="/zamena-auta" className={`${styles.brandTile} ${styles.brandAll}`}>Sve marke<ArrowRight size={15} strokeWidth={2.4} aria-hidden="true" /></Link></li>
+            </ul>
           </div>
         </section>
 
