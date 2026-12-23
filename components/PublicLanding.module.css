@@ -409,6 +409,13 @@
 
 /* Section sub-heading, smaller than h2: the body-style row is a shortcut, not a chapter. */
 .landing .h3 { font-size: 22px; font-weight: 700; line-height: 1.1; }
+.landing .brandsTitle { margin: 28px 0 14px; }
+.brands { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.brandTile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: 76px; padding: 0 4px; border: 1px solid #e1e6ee; border-radius: 8px; background: #fff; color: var(--ink); font-size: 14px; font-weight: 700; text-align: center; text-decoration: none; }
+.brandTile:hover { border-color: var(--ink); }
+.brandTile img { width: 28px; height: 28px; }
+.brandAll { flex-direction: row; background: transparent; border: 2px solid var(--ink); }
+@media (min-width: 768px) { .brands { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; } .brandTile { height: 84px; font-size: 15px; } }
 .landing .bodies { margin-top: 12px; }
 .landing .bodyTile { flex-basis: 112px; font-size: 14px; }
 .landing .bodyTile img { height: 56px; }
