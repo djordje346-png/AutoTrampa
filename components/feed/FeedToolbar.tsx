@@ -131,8 +131,8 @@ export function FeedToolbar({ feed }: { feed: FeedState }) {
     </section>
 
     <div className="app-container relative z-30 -mt-6 flex min-w-0 flex-col gap-2.5">
-      <div className="flex min-w-0 items-start gap-2 rounded-2xl border border-surface bg-card-surface p-2 shadow-lg shadow-black/10">
-        <div className="min-w-0 flex-1 [&_button]:lg:!max-w-none"><FeedSearch feed={feed} /></div>
+      <div className="relative flex min-w-0 flex-wrap items-start gap-2 rounded-2xl border border-surface bg-card-surface p-2 shadow-lg shadow-black/10">
+        <div className="contents lg:block lg:min-w-0 lg:flex-1"><FeedSearch feed={feed} /></div>
         <select value={filters.sortBy} onChange={(event) => updateFilters({ sortBy: event.target.value as SearchFilters['sortBy'] })} aria-label="Sortiraj oglase"
           className="control-focus min-h-[44px] w-[170px] shrink-0 rounded-lg border border-surface bg-card-surface px-2 text-[13px] font-semibold text-app-primary lg:w-[220px]">
           <option value="trade">Najbliža zamena</option>

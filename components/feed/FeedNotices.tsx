@@ -13,7 +13,7 @@ export function FeedNotices({ feed }: { feed: FeedState }) {
     <>
         {viewMode === 'grid' && authReady && isLoggedIn && (
           selectedCar ? <FeedToolbar feed={feed} /> : (
-            <section className="app-container mt-3" aria-label="Filteri"><FeedSearch feed={feed} /></section>
+            <section className="app-container mt-3 flex flex-wrap gap-2" aria-label="Filteri"><FeedSearch feed={feed} /></section>
           )
         )}
 
