@@ -9,7 +9,6 @@ import { fuelLabel } from '@/lib/labels';
 import type { TradeLabel } from '@/lib/trade';
 import type { Car } from '@/types';
 import { FeedCardPhoto } from '@/components/FeedCardPhoto';
-import TradeBadge from '@/components/TradeBadge';
 
 type Props = {
   car: Car;
@@ -30,6 +29,12 @@ type Props = {
   showQuickActions?: boolean;
 };
 
+const TRADE_STRIP = {
+  'they-add': { label: 'Doplata tebi', surface: 'bg-tone-positive-surface text-tone-positive' },
+  'you-add': { label: 'Tvoja doplata', surface: 'bg-tone-negative-surface text-tone-negative' },
+  even: { label: 'Ravna zamena', surface: 'bg-tone-info-surface text-tone-info' },
+} as const;
+
 /** City for the card, or null when the listing left it empty or as a placeholder like "-". */
 export function cardCity(city: string | undefined | null) {
   const value = city?.trim() ?? '';
@@ -41,25 +46,22 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
   const city = cardCity(car.city);
   const hasOfferAction = Boolean(onOffer || offerId);
   const hasTopOverlay = Boolean(onLike || photoActions);
-  // One line under the name; missing facts are left out, never shown as "Nije navedeno".
-  const facts = [
-    car.year ? String(car.year) : null,
-    car.mileage != null ? formatKm(car.mileage) : null,
-    car.specs.fuelType ? fuelLabel(car.specs.fuelType) : null,
-    city,
-  ].filter(Boolean).join(' · ');
+  // Missing facts are left out, never shown as "Nije navedeno". Narrow cards
+  // show the two groups on two lines, wide ones on one.
+  const usage = [car.year ? String(car.year) : null, car.mileage != null ? formatKm(car.mileage) : null].filter(Boolean).join(' · ');
+  const origin = [car.specs.fuelType ? fuelLabel(car.specs.fuelType) : null, city].filter(Boolean).join(' · ');
 
   return (
-    <article className="listing-card group/card relative isolate flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-surface bg-card-surface text-app-primary">
+    <article className="listing-card [container-type:inline-size] group/card relative isolate flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-surface bg-card-surface text-app-primary">
       <Link href={`/car/${car.id}`} aria-label={`Pogledaj oglas: ${title}`} className="absolute inset-0 z-10 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-brand-500" />
 
-      <div className="relative aspect-[2/1] sm:aspect-[16/10] w-full shrink-0 overflow-hidden bg-elevated">
+      <div className="listing-photo relative w-full shrink-0 overflow-hidden bg-elevated">
         <div className="absolute inset-0 [&>div]:!aspect-auto [&>div]:!h-full">
           <FeedCardPhoto car={car} showDemoBadge={false} />
         </div>
         {/* Shade only the strip the badges sit on; the rest of the photo stays as shot. */}
         {hasTopOverlay && <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-black/35 to-transparent" />}
-        <div className="pointer-events-none absolute right-3 top-3 z-20 flex items-center gap-2">
+        <div className="pointer-events-none absolute right-2 top-2 z-20 flex items-center gap-2">
           {photoActions}
           {onLike && (
             <button type="button" onClick={(event) => { event.preventDefault(); event.stopPropagation(); onLike(car); }} disabled={liking}
@@ -74,13 +76,14 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
         {!car.ownerId && <span className="pointer-events-none absolute bottom-2.5 left-3 z-20 rounded bg-black/60 px-1.5 py-0.5 text-[12px] font-semibold text-white">Demo</span>}
       </div>
 
-      <div className="relative flex min-w-0 flex-1 flex-col gap-1.5 p-3 [container-type:inline-size]">
-        <h2 title={title} className="truncate text-[17px] font-bold leading-snug">{brandLabel(car.brand)} {modelLabel(car.model)}</h2>
-        <p title={facts || undefined} className="truncate text-[length:clamp(11px,4.6cqw,13px)] leading-snug ![text-wrap:nowrap] text-app-secondary tabular-nums">{facts || 'Srbija'}</p>
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
-          <strong className="whitespace-nowrap text-[22px] font-extrabold leading-tight tabular-nums">{formatEuro(car.price)}</strong>
-          {trade && <TradeBadge trade={trade} variant="soft" />}
-        </div>
+      <div className="relative flex min-w-0 flex-1 flex-col gap-1 p-2.5 sm:p-3">
+        <h2 title={title} className="listing-title text-[15px] font-bold leading-snug sm:text-[17px]">{brandLabel(car.brand)} {modelLabel(car.model)}</h2>
+        <p className="listing-facts text-[12px] leading-snug text-app-secondary tabular-nums sm:text-[13px]">
+          {usage || origin ? <>{usage && <span>{usage}</span>}{origin && <span>{origin}</span>}</> : <span>Srbija</span>}
+        </p>
+        {trade
+          ? <p className="mt-auto pt-0.5 text-[13px] text-app-secondary">Vrednost <strong className="font-extrabold text-app-primary tabular-nums">{formatEuro(car.price)}</strong></p>
+          : <strong className="whitespace-nowrap text-[20px] font-extrabold leading-tight tabular-nums sm:text-[22px]">{formatEuro(car.price)}</strong>}
         {favoriteModel && (
           <span className="mt-1 inline-flex w-fit items-center gap-1 rounded bg-brand-500/15 px-1.5 py-1 text-[12px] font-semibold leading-none text-brand-text">
             <Star size={12} fill="currentColor" aria-hidden="true" />Omiljeni model
@@ -112,6 +115,13 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
           </div>
         )}
       </div>
+
+      {trade && (
+        <p className={`listing-trade px-2.5 py-2 sm:px-3 ${TRADE_STRIP[trade.tone].surface}`} aria-label={trade.label}>
+          <span className="text-[12px] font-semibold leading-tight">{TRADE_STRIP[trade.tone].label}</span>
+          <strong className="whitespace-nowrap text-[20px] font-extrabold leading-tight tabular-nums">{trade.tone === 'even' ? 'Bez doplate' : formatEuro(Math.abs(trade.diff))}</strong>
+        </p>
+      )}
     </article>
   );
 }

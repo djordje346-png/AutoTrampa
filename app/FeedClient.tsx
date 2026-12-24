@@ -134,12 +134,15 @@ function AuthenticatedFeed(props: {
 
   if (!mounted) {
     return (
-      <div className="app-container py-6" role="status" aria-label="Učitavam garažu">
-        <div className="h-24 animate-pulse rounded-2xl border border-surface bg-card-surface desktop:h-32" />
-        <div className="mt-4 grid grid-cols-1 gap-4 desktop:grid-cols-3">
-          {[0, 1, 2].map((item) => (
-            <div key={item} className="aspect-[16/10] animate-pulse rounded-2xl border border-surface bg-card-surface" />
-          ))}
+      <div role="status" aria-label="Učitavam garažu">
+        <div className="h-[220px] bg-brand-dark lg:h-[196px]" />
+        <div className="app-container">
+          <div className="relative -mt-6 h-[62px] rounded-2xl border border-surface bg-card-surface" />
+          <div className="mt-9 grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3 desktop:grid-cols-4">
+            {[0, 1, 2, 3].map((item) => (
+              <div key={item} className="aspect-[3/4] animate-pulse rounded-xl border border-surface bg-card-surface sm:aspect-[4/5]" />
+            ))}
+          </div>
         </div>
       </div>
     );

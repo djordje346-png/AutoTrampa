@@ -417,6 +417,19 @@
   .listing-photo-control:hover { background: rgb(0 0 0 / 0.85); }
   /* Keep image compositing inside the same curve throughout hover zoom. */
   .listing-card { transform: translateZ(0); }
+  /* One card, two densities: narrow (two per row on phones) and wide. */
+  .listing-photo { aspect-ratio: 4 / 3; }
+  .listing-facts > span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .listing-trade { display: flex; flex-direction: column; }
+  .listing-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  @container (min-width: 250px) {
+    .listing-photo { aspect-ratio: 16 / 10; }
+    .listing-title { -webkit-line-clamp: 1; }
+    .listing-facts { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .listing-facts > span { display: inline; }
+    .listing-facts > span + span::before { content: ' · '; }
+    .listing-trade { flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
+  }
   /* Shared visual rhythm: consistent card border, radius and interactive focus. */
   .listing-card { border-radius: 8px; }
   /* Minimal listing: subtle navy depth, with no warm/orange corner glow. */
