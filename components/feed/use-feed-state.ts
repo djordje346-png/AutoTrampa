@@ -334,7 +334,7 @@ export function useFeedState({
     dragStart.current = null;
     setDragging(false);
     // A long drag or a quick flick (px/ms); a slow nudge goes back.
-    const decided = Math.abs(dx) > 100 || (Math.abs(dx) > 40 && speed > 0.5);
+    const decided = Math.abs(dx) > 100 || (Math.abs(dx) > 40 && speed > 0.3);
     if (!decided) setDragX(0);
     else if (dx > 0) void handleSwipeLike();
     else void handleSwipeSkip();
