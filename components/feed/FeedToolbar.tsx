@@ -49,10 +49,10 @@ export function FeedToolbar({ feed }: { feed: FeedState }) {
 
   return (
     <>
-    <section className={`relative bg-brand-dark ${carPickerOpen ? 'z-40' : ''}`} aria-label="Tvoj auto za zamenu">
+    <section className={`relative border-b border-brand-dark bg-brand-dark bg-[radial-gradient(120%_140%_at_0%_0%,rgba(255,255,255,0.07),transparent_55%)] ${carPickerOpen ? 'z-40' : ''}`} aria-label="Tvoj auto za zamenu">
       <div className="app-container flex min-w-0 flex-col gap-4 pb-10 pt-4 lg:flex-row lg:items-center lg:justify-between lg:gap-8 lg:pb-12 lg:pt-7">
-        <div className="relative flex min-w-0 items-center gap-3 lg:flex-1">
-          <div className="min-w-0 flex-1 lg:relative" ref={carPickerRef}>
+        <div className="relative flex min-w-0 items-center gap-3 lg:gap-6">
+          <div className="min-w-0 flex-1 lg:relative lg:flex-none lg:max-w-[min(440px,100%)]" ref={carPickerRef}>
             <h1 className="min-w-0">
               <button type="button" onClick={() => setCarPickerOpen((open) => !open)} aria-expanded={carPickerOpen}
                 aria-label={`Zamene za ${brandLabel(selectedCar.brand)} ${modelLabel(selectedCar.model)}, ${formatEuro(selectedCar.price)}. Promeni vozilo`}
@@ -121,7 +121,7 @@ export function FeedToolbar({ feed }: { feed: FeedState }) {
         <div role="group" aria-label="Filter po doplati" className="grid grid-cols-4 gap-2 lg:w-[430px] lg:shrink-0 desktop:w-[520px]">
           {TONES.map((option) => (
             <button key={option.value} type="button" aria-pressed={tone === option.value} disabled={toneCounts[option.value] === 0} onClick={() => setToneFilter(option.value)}
-              className={`control-focus flex min-h-[60px] min-w-0 flex-col items-center justify-center rounded-xl border px-1 transition-colors disabled:opacity-40 lg:min-h-[84px] ${tone === option.value ? 'border-transparent bg-brand-500 text-on-accent' : 'border-white/10 bg-white/[0.07] text-brand-dark-primary hover:bg-white/[0.12]'}`}>
+              className={`control-focus flex min-h-[60px] min-w-0 flex-col items-center justify-center rounded-xl border px-1 transition-[background-color,transform] active:scale-[0.97] motion-reduce:transform-none disabled:opacity-40 lg:min-h-[84px] ${tone === option.value ? 'border-transparent bg-brand-500 text-on-accent shadow-lg shadow-black/30' : 'border-white/10 bg-white/[0.07] text-brand-dark-primary hover:bg-white/[0.12]'}`}>
               <span className="text-[22px] font-extrabold leading-tight tabular-nums lg:text-[32px]">{toneCounts[option.value]}</span>
               <span className="whitespace-nowrap text-[11.5px] font-semibold leading-tight lg:text-[13px]">{option.label}</span>
             </button>

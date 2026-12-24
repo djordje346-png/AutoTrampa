@@ -77,12 +77,12 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
       </div>
 
       <div className="relative flex min-w-0 flex-1 flex-col gap-1 p-2.5 sm:p-3">
-        <h2 title={title} className="truncate text-[15px] font-bold leading-snug sm:text-[17px]">{brandLabel(car.brand)} {modelLabel(car.model)}</h2>
+        <h2 title={title} className="listing-title text-[15px] font-bold leading-snug sm:text-[17px]">{brandLabel(car.brand)} {modelLabel(car.model)}</h2>
         <p className="listing-facts text-[12px] leading-snug text-app-secondary tabular-nums sm:text-[13px]">
           {usage || origin ? <>{usage && <span>{usage}</span>}{origin && <span>{origin}</span>}</> : <span>Srbija</span>}
         </p>
         {trade
-          ? <p className="mt-0.5 text-[13px] text-app-secondary">Vrednost <strong className="font-extrabold text-app-primary tabular-nums">{formatEuro(car.price)}</strong></p>
+          ? <p className="mt-auto pt-0.5 text-[13px] text-app-secondary">Vrednost <strong className="font-extrabold text-app-primary tabular-nums">{formatEuro(car.price)}</strong></p>
           : <strong className="whitespace-nowrap text-[20px] font-extrabold leading-tight tabular-nums sm:text-[22px]">{formatEuro(car.price)}</strong>}
         {favoriteModel && (
           <span className="mt-1 inline-flex w-fit items-center gap-1 rounded bg-brand-500/15 px-1.5 py-1 text-[12px] font-semibold leading-none text-brand-text">
@@ -119,7 +119,7 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
       {trade && (
         <p className={`listing-trade px-2.5 py-2 sm:px-3 ${TRADE_STRIP[trade.tone].surface}`} aria-label={trade.label}>
           <span className="text-[12px] font-semibold leading-tight">{TRADE_STRIP[trade.tone].label}</span>
-          <strong className="whitespace-nowrap text-[20px] font-extrabold leading-tight tabular-nums">{trade.tone === 'even' ? '≈ 0 €' : formatEuro(Math.abs(trade.diff))}</strong>
+          <strong className="whitespace-nowrap text-[20px] font-extrabold leading-tight tabular-nums">{trade.tone === 'even' ? 'Bez doplate' : formatEuro(Math.abs(trade.diff))}</strong>
         </p>
       )}
     </article>
