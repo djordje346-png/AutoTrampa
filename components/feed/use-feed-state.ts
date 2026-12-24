@@ -42,7 +42,7 @@ export function useFeedState({
   onPendingAddCarHandled: () => void;
 }) {
   const router = useRouter();
-  const { cars, selectedCar, selectedId, selectCar, addCar, canAddCar, limit, mounted } = useGarage();
+  const { cars, selectedCar, selectedId, selectCar, addCar, canAddCar, limit, mounted, loadedFor } = useGarage();
   const { saved, save, toggleSave } = useSaved();
   const { isLoggedIn, userId, mounted: authReady, requireAuth } = useAuth();
   const { user: profile, profileReady } = useUser();
@@ -128,7 +128,7 @@ export function useFeedState({
    */
   const myCarForTrade = tradeAware ? selectedCar : null;
   const originCity = selectedCar?.city ?? '';
-  useDistanceNeedsCity(hasCityCoordinates(originCity), mounted);
+  useDistanceNeedsCity(hasCityCoordinates(originCity), authReady && mounted && loadedFor === userId);
   const searchResults = useFilteredCars(marketplaceCars, filters, myCarForTrade, preferences, originCity);
   const { matching: filteredCars, outside: outsidePreferenceCars } = useMemo(
     () => partitionByPreferences(searchResults, myCarForTrade, preferences),

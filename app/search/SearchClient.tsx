@@ -32,7 +32,7 @@ import { Car } from '@/types';
 import { brandLabel, modelLabel } from '@/lib/car-brands';
 
 export default function SearchClient() {
-  const { selectedCar, mounted } = useGarage();
+  const { selectedCar, mounted, loadedFor } = useGarage();
   const activeOfferIds = useActiveOfferIds(selectedCar?.id);
   const { openMessage, messagingId } = useListingMessage();
   const { cars: marketplaceCars, ready: marketplaceReady } = useMarketplace();
@@ -61,7 +61,7 @@ export default function SearchClient() {
 
   // Same split as the feed: search filters first, then whether each result
   // suits the selected car's preferences. Misfits are listed last, labelled.
-  useDistanceNeedsCity(hasCityCoordinates(selectedCar?.city ?? ''), mounted);
+  useDistanceNeedsCity(hasCityCoordinates(selectedCar?.city ?? ''), authReady && mounted && loadedFor === userId);
   const myCarForTrade = showTrade ? selectedCar : null;
   const searchResults = useMemo(() => {
     const list = filterCars(marketplaceCars, { ...filters, sortBy: effectiveSort }, selectedCar, preferences, selectedCar?.city ?? '');
