@@ -14,13 +14,11 @@
 @media (min-width: 1024px) { .photo { object-position: center 60%; } }
 
 @media (min-width: 1024px) {
-  .specs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .specs { grid-template-columns: repeat(var(--spec-cols), minmax(0, 1fr)); }
   .spec { padding: 11px 8px 11px 34px; }
   .specIcon { left: 8px; width: 18px; height: 18px; }
   .spec dd { font-size: 14px; line-height: 21px; overflow-wrap: anywhere; }
   .spec:last-child:nth-child(odd) { grid-column: auto; }
-  /* The last cell fills whatever is left of its row. */
-  .spec:last-child:nth-child(4n+1) { grid-column: span 4; }
-  .spec:last-child:nth-child(4n+2) { grid-column: span 3; }
-  .spec:last-child:nth-child(4n+3) { grid-column: span 2; }
+  /* Seven fields: four, then three with the last one filling the row. */
+  .spec:last-child:nth-child(7) { grid-column: span 2; }
 }
