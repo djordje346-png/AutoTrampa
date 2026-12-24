@@ -267,7 +267,7 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
   return (
     <>
       <div className={styles.landing}>
-        <PublicHeader landing onAddCar={onAddCar} onSignIn={onSignIn} onRegister={onRegister} />
+        <PublicHeader onAddCar={onAddCar} onSignIn={onSignIn} onRegister={onRegister} />
 
         <section ref={heroRef} className={styles.hero} aria-labelledby="landing-title">
           <div className={`app-container ${styles.heroInner}`}>
