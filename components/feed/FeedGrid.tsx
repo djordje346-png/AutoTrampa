@@ -5,6 +5,7 @@ import { HeartHandshake } from 'lucide-react';
 import { getTradeLabel } from '@/lib/trade';
 import MarketplaceV13Card from '@/components/MarketplaceV13Card';
 import ListingPagination from '@/components/ListingPagination';
+import { ViewSwitch } from '@/components/feed/ViewSwitch';
 import { LISTINGS_PER_PAGE } from '@/hooks/use-listing-pagination';
 import type { FeedState } from '@/components/feed/use-feed-state';
 
@@ -18,9 +19,12 @@ export function FeedGrid({ feed }: { feed: FeedState }) {
           <div className="app-container pt-3">
             <div className="min-w-0 flex-1">
               {!selectedCar && (
-                <div className="mb-3 min-w-0">
+                <div className="mb-3 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
                   <h1 className="text-base font-bold leading-snug text-app-primary sm:text-lg">Istraži automobile</h1>
                   <p className="mt-1 text-xs text-app-muted">{marketplaceReady ? `Pronađeno ${filteredCars.length} ${listingsWord(filteredCars.length)}` : 'Oglasi se učitavaju…'}</p>
+                  </div>
+                  <ViewSwitch />
                 </div>
               )}
 

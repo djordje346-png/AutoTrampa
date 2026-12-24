@@ -111,6 +111,8 @@ a "dodaj svoj auto" prompt where the comparison would have been.
 zamene", search and sort, then four counts by who pays the difference. Those counts filter the grid
 only (`toneFilter` in `use-feed-state`), are not saved and leave Svajp alone; the saved trade
 preference lives in "Uslovi zamene". There is no feed sidebar.
+`ViewSwitch` (Lista / Svajp) sits above the grid and in Svajp's header; neither navigation has a Svajp entry,
+and a new match is counted in the Poruke badge.
 
 ## Stack
 
