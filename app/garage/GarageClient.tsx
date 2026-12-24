@@ -261,11 +261,16 @@ export default function GarageClient() {
                         <Repeat size={15} className="shrink-0" />{car.status === 'traded' ? 'Vrati oglas' : 'Označi kao zamenjen'}
                       </button>
                     )}
-                    {!isSelected && isActiveCar(car) && (
-                      <button type="button" onClick={() => selectCar(car.id)} className={ACTION}>
+                    {/* The same slot on every card, so the selected one lines up with the rest. */}
+                    {isActiveCar(car) && (isSelected ? (
+                      <p className="col-span-2 flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-dashed border-surface text-[13px] font-semibold text-brand-text">
+                        <Check size={15} className="shrink-0" />Ovo je aktivan auto
+                      </p>
+                    ) : (
+                      <button type="button" onClick={() => selectCar(car.id)} className={`${ACTION} col-span-2`}>
                         <Check size={15} className="shrink-0" />Postavi aktivno
                       </button>
-                    )}
+                    ))}
                   </div>
 
                   <button
