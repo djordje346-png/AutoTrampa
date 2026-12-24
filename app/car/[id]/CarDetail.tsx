@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ReportListingSheet } from '@/components/ReportListingSheet';
-import { Flag, HeartHandshake, MessageCircle, ArrowLeftRight, Phone, MapPin, Gauge, Fuel, Settings2, Calendar, Zap, Share2, Check, Plus, Pencil, CarFront, ChevronLeft, ChevronRight, Maximize2, ImageOff, Info, Palette } from 'lucide-react';
+import { Flag, ThumbsUp, MessageCircle, ArrowLeftRight, Phone, MapPin, Gauge, Fuel, Settings2, Calendar, Zap, Share2, Check, Plus, Pencil, CarFront, ChevronLeft, ChevronRight, Maximize2, ImageOff, Info, Palette, Heart } from 'lucide-react';
 import { carTitle, formatEuro, formatKm, formatYear } from '@/lib/cars';
 import { getTradeLabel } from '@/lib/trade';
-import { guestCarStore } from '@/lib/guest-car';
+import { guestCarStore, isWhatIf } from '@/lib/guest-car';
 import { usePersistentStore } from '@/lib/persistent-store';
 import { bodyLabel, fuelLabel, transmissionLabel, vehicleConditionLabel } from '@/lib/labels';
 import { carSubtitle, displayValue } from '@/lib/car-row';
@@ -24,7 +24,6 @@ import { useMatchLike } from '@/hooks/use-match-like';
 import { ImageLightbox } from '@/components/ImageLightbox';
 import { TradeOfferSheet } from '@/components/TradeOfferSheet';
 import { toast } from 'sonner';
-import { requestPhoneAction } from '@/hooks/use-phone-gate';
 import CarForm from '@/components/CarForm';
 import styles from './CarDetail.module.css';
 import { brandLabel, modelLabel } from '@/lib/car-brands';
@@ -54,10 +53,10 @@ export default function CarDetail({ car: listing }: { car: Car }) {
   const [editedListing, setEditedListing] = useState<MyGarageCar | null>(null);
   const [ownEditOpen, setOwnEditOpen] = useState(false);
   const car = editedListing ?? listing;
-  const { cars: garageCars, selectedCar, updateCar, mounted: garageMounted } = useGarage();
-  const { save } = useSaved();
+  const { cars: garageCars, selectedCar, updateCar, addCar, selectCar, limit, loadedFor, mounted: garageMounted } = useGarage();
+  const { save, isSaved, toggleSave } = useSaved();
   const { isLoggedIn, userId, mounted: authReady, requireAuth } = useAuth();
-  const { recordSwipe } = useSwipes();
+  const { recordSwipe, likedCarIds } = useSwipes();
   const { likeCar, isLiking } = useMatchLike(recordSwipe, save);
   const isOwner = Boolean(authReady && userId && car.ownerId && car.ownerId === userId);
   const ownerContact = useContactPhone(isOwner ? null : { carId: car.id });
@@ -66,12 +65,13 @@ export default function CarDetail({ car: listing }: { car: Car }) {
   // "Šta mogu da dobijem" (kept in this browser only), so the gap does not
   // disappear on the page where you decide.
   const [guestCar] = usePersistentStore(guestCarStore);
-  const compareCar = selectedCar ?? (guestCar ? { brand: guestCar.brand, model: guestCar.model, year: guestCar.year, price: guestCar.price } : null);
-  const comparingGuest = !selectedCar && Boolean(guestCar);
+  // Where the visitor came from decides the way back, and which car is compared.
+  const [fromSwap, setFromSwap] = useState(false);
+  const typedCar = guestCar && (!selectedCar || (fromSwap && isWhatIf())) ? guestCar : null;
+  const compareCar = typedCar ?? selectedCar;
+  const comparingGuest = Boolean(typedCar);
   const showTrade = authReady && !isOwner && compareCar !== null && (comparingGuest || isLoggedIn);
   const isDemo = !car.ownerId;
-  // Where the visitor came from decides the way back.
-  const [fromSwap, setFromSwap] = useState(false);
   useEffect(() => {
     try {
       // Set by /zamena when a result card is opened (client navigation leaves document.referrer empty).
@@ -89,6 +89,31 @@ export default function CarDetail({ car: listing }: { car: Car }) {
   const chatBusy = useRef(false);
   const [offerOpen, setOfferOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
+  // What the visitor asked for on this listing. It waits here while they sign in
+  // and add a car, so they never have to find the listing again.
+  const [pending, setPending] = useState<'offer' | 'like' | null>(null);
+  const garageLoaded = garageMounted && Boolean(userId) && loadedFor === userId;
+  useEffect(() => {
+    if (!pending || !garageLoaded || !selectedCar) return;
+    setPending(null);
+    if (isOwner) return;
+    if (pending === 'offer') setOfferOpen(true);
+    else void likeCar(car, selectedCar);
+  }, [pending, garageLoaded, selectedCar, isOwner, likeCar, car]);
+
+  function startAction(action: 'offer' | 'like', reason: string) {
+    if (requireAuth(reason, () => setPending(action))) setPending(action);
+  }
+
+  async function handleAddCar(form: Parameters<typeof addCar>[0]) {
+    const result = await addCar(form);
+    if (!result.ok) {
+      toast.error(garageErrorMessage(result.error, 'add', limit));
+      return;
+    }
+    selectCar(result.id ?? form.id);
+    toast.success('Vozilo dodato.');
+  }
   // A traded car keeps its page (shared links still work) but takes no offers.
   const traded = car.status === 'traded';
   const [activeImage, setActiveImage] = useState(0);
@@ -174,30 +199,7 @@ export default function CarDetail({ car: listing }: { car: Car }) {
       toast.message('Ovaj auto je već zamenjen.', { description: 'Vlasnik više ne prima ponude za njega.' });
       return;
     }
-    const continueToOffer = () => requestPhoneAction(() => {
-      if (!selectedCar) {
-        toast.error('Prvo dodaj svoj auto u garažu.', {
-          description: 'Izaberi automobil koji želiš da ponudiš vlasniku.',
-          action: { label: 'Garaža', onClick: () => router.push('/garage') },
-        });
-        return;
-      }
-      setOfferOpen(true);
-    });
-    if (!requireAuth('Prijavi se da pošalješ ponudu za zamenu', continueToOffer)) return;
-    /*
-     * Signed in but nothing in the garage: the offer sheet needs a car of your
-     * own to identify the offered vehicle, so it stays shut. Say why and point at the fix
-     * instead of letting the button look dead.
-     */
-    if (!selectedCar) {
-      toast.error('Prvo dodaj svoj auto u garažu.', {
-        description: 'Izaberi automobil koji želiš da ponudiš vlasniku.',
-        action: { label: 'Garaža', onClick: () => router.push('/garage') },
-      });
-      return;
-    }
-    continueToOffer();
+    startAction('offer', 'Prijavi se da pošalješ ponudu za zamenu');
   }
 
   async function handleMessage() {
@@ -278,7 +280,7 @@ export default function CarDetail({ car: listing }: { car: Car }) {
               <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/40 to-transparent" />
               {carImages.length > 1 && <span className="pointer-events-none absolute left-3 top-3 rounded-lg bg-black/65 px-3 py-2 text-xs font-semibold tabular-nums text-white" aria-live="polite">{`${imageIndex + 1} / ${carImages.length}`}</span>}
               <div className="absolute right-3 top-3 flex gap-2">
-                {authReady && !isOwner && <button type="button" onClick={() => void likeCar(car)} disabled={isLiking(car.id)} aria-label={`Sačuvaj ${brandLabel(car.brand)} ${modelLabel(car.model)}`} title="Sačuvaj oglas" className="listing-photo-control disabled:opacity-60"><HeartHandshake size={19} aria-hidden="true" /></button>}
+                {authReady && !isOwner && <button type="button" onClick={() => void toggleSave(car.id)} aria-pressed={isSaved(car.id)} aria-label={`${isSaved(car.id) ? 'Sačuvano:' : 'Sačuvaj'} ${brandLabel(car.brand)} ${modelLabel(car.model)}`} title={isSaved(car.id) ? 'Oglas je sačuvan' : 'Sačuvaj oglas'} className="listing-photo-control"><Heart size={19} fill={isSaved(car.id) ? 'currentColor' : 'none'} aria-hidden="true" /></button>}
                 <button type="button" onClick={shareCar} aria-label="Podeli oglas" className="listing-photo-control"><Share2 size={18} aria-hidden="true" /></button>
               </div>
               {carImages.length > 1 && <>
@@ -313,12 +315,12 @@ export default function CarDetail({ car: listing }: { car: Car }) {
               <h2 className="flex items-center gap-2 text-sm font-semibold text-app-primary"><ArrowLeftRight size={18} className="shrink-0 text-brand-text" aria-hidden="true" />Poređenje zamene</h2>
               {!authReady || (isLoggedIn && !garageMounted) ? <p role="status" className="mt-2 text-xs text-app-muted">Učitavanje tvog vozila…</p> : showTrade && tl && compareCar ? <>
                 <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
-                  <div className="min-w-0"><p className="text-[12px] text-app-muted">Tvoj auto</p><p className="mt-1 break-words text-sm font-semibold">{brandLabel(compareCar.brand)} {modelLabel(compareCar.model)}{comparingGuest && compareCar.year ? `, ${compareCar.year}` : ''}</p><p className="mt-1 text-xs tabular-nums text-app-secondary">{formatEuro(compareCar.price)}</p>{comparingGuest && <Link href="/zamena" className="mt-1 inline-block py-1 text-[12px] font-semibold text-brand-text hover:underline">Izmeni</Link>}</div>
+                  <div className="min-w-0"><p className="text-[12px] text-app-muted">Tvoj auto</p><p className="mt-1 break-words text-sm font-semibold">{brandLabel(compareCar.brand)} {modelLabel(compareCar.model)}{comparingGuest && compareCar.year ? `, ${compareCar.year}` : ''}</p><p className="mt-1 text-xs tabular-nums text-app-secondary">{formatEuro(compareCar.price)}</p>{comparingGuest && <Link href="/zamena" className="inline-flex min-h-[44px] min-w-[44px] items-center text-[13px] font-semibold text-brand-text hover:underline">Izmeni</Link>}</div>
                   <ArrowLeftRight size={16} className="text-app-muted" aria-hidden="true" />
                   <div className="min-w-0 text-right"><p className="text-[12px] text-app-muted">Ovaj auto</p><p className="mt-1 break-words text-sm font-semibold">{brandLabel(car.brand)} {modelLabel(car.model)}</p><p className="mt-1 text-xs tabular-nums text-app-secondary">{formatEuro(car.price)}</p></div>
                 </div>
                 <p className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-surface px-3 py-2 text-sm"><span className="text-app-secondary">Razlika</span><strong className={`text-right font-bold tabular-nums ${TONE_TEXT[tl.tone]}`}>{tl.label}</strong></p>
-                <p className="mt-2 text-[12px] leading-relaxed text-app-muted">Orijentaciona razlika oglašenih vrednosti. Konačnu doplatu dogovarate direktno.{comparingGuest && <> Za slanje ponude <Link href="/garage" className="font-semibold text-brand-text hover:underline">dodaj svoj auto besplatno</Link>.</>}</p>
+                <p className="mt-2 text-[12px] leading-relaxed text-app-muted">Orijentaciona razlika oglašenih vrednosti. Konačnu doplatu dogovarate direktno.{comparingGuest && selectedCar && <> Ponuda se šalje sa autom iz garaže.</>}</p>
               </> : <>
                 <p className="mt-2 text-xs leading-relaxed text-app-secondary">Upiši svoj auto da vidiš kolika je doplata za ovaj.</p>
                 {!isLoggedIn && <Link href="/zamena" className="mt-1 inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-brand-text">Upiši svoj auto<ChevronRight size={16} aria-hidden="true" /></Link>}
@@ -335,6 +337,10 @@ export default function CarDetail({ car: listing }: { car: Car }) {
               {/* The call button shows only when the owner's number can actually be revealed. */}
               {ownerContact.href && <a href={ownerContact.href} onClick={event => { event.preventDefault(); void handleCall(); }} aria-label={`Pozovi ${car.owner.name}`} className={`${CHIP} mt-2 w-full`}><Phone size={17} aria-hidden="true" />Pozovi vlasnika</a>}
             </>}
+            {authReady && !isOwner && !isDemo && !traded && <div className="mt-2">
+              <button type="button" onClick={() => startAction('like', 'Prijavi se da označiš da ti se oglas sviđa')} disabled={isLiking(car.id) || likedCarIds.has(car.id)} className={`${CHIP} w-full disabled:opacity-60`}><ThumbsUp size={17} aria-hidden="true" />{likedCarIds.has(car.id) ? 'Označeno: sviđa ti se' : 'Sviđa mi se'}</button>
+              <p className="mt-1.5 text-[12px] leading-relaxed text-app-muted">Ako se i vlasniku sviđa tvoj auto, otvara se razgovor.</p>
+            </div>}
             {isOwner && !traded && <ShareListing car={car} className={`${CHIP} mt-2 w-full`} />}
             {traded && <p role="status" className="mt-4 rounded-xl border border-surface bg-elevated p-3 text-xs leading-relaxed text-app-secondary">{isOwner ? 'Ovaj auto je označen kao zamenjen. Ne prikazuje se drugima i ne prima ponude. Možeš ga vratiti u garaži.' : 'Ovaj auto je već zamenjen i vlasnik više ne prima ponude.'}</p>}
             {location && <p className="mt-4 flex items-start gap-2 text-xs leading-relaxed text-app-secondary"><MapPin size={15} className="shrink-0" aria-hidden="true" />{location}</p>}
@@ -354,7 +360,7 @@ export default function CarDetail({ car: listing }: { car: Car }) {
             {specs.length > 0 && <section className={CARD}>
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"><h2 className="text-lg font-semibold text-app-primary">Osnovne informacije</h2>{condition && <p className="text-xs text-app-secondary">Stanje: <span className="font-medium text-app-primary">{condition}</span></p>}</div>
               <dl className={styles.specs}>
-                {specs.map(({icon:Icon,label,value}) => <div key={label} className={styles.spec}><Icon size={23} strokeWidth={1.7} className="mt-1 shrink-0 text-app-secondary" aria-hidden="true" /><div className="min-w-0"><dt className="text-[13px] leading-5 text-app-muted">{label}</dt><dd className="break-words text-base font-semibold leading-6 text-app-primary">{value}</dd></div></div>)}
+                {specs.map(({icon:Icon,label,value}) => <div key={label} className={styles.spec}><dt className="text-[13px] leading-5 text-app-muted"><Icon size={23} strokeWidth={1.7} className={`${styles.specIcon} text-app-secondary`} aria-hidden="true" />{label}</dt><dd className="break-words text-base font-semibold leading-6 text-app-primary">{value}</dd></div>)}
               </dl>
             </section>}
             {knownValue(car.description) && <section className={CARD}><h2 className="text-lg font-semibold text-app-primary">Opis vozila</h2><p className="mt-3 whitespace-pre-line break-words text-sm leading-7 text-app-secondary">{car.description}</p></section>}
@@ -376,6 +382,7 @@ export default function CarDetail({ car: listing }: { car: Car }) {
       {car.ownerId && <ReportListingSheet carId={car.id} open={reportOpen} onClose={() => setReportOpen(false)} />}
       {lightboxOpen && <ImageLightbox images={carImages} index={imageIndex} onIndexChange={setActiveImage} onClose={() => setLightboxOpen(false)} altPrefix={`${brandLabel(car.brand)} ${modelLabel(car.model)}`} />}
       {isOwner && ownEditOpen && ownerGarageCar && <CarForm editingCar={ownerGarageCar} onSave={handleOwnListingSave} onCancel={() => setOwnEditOpen(false)} />}
+      {pending && garageLoaded && !selectedCar && !isOwner && <CarForm onSave={handleAddCar} onCancel={() => setPending(null)} />}
       <TradeOfferSheet car={offerOpen ? car : null} myCar={selectedCar} onClose={() => setOfferOpen(false)} />
     </div>
   );

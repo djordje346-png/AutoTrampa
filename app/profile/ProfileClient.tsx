@@ -10,7 +10,6 @@ import { SignedOutPage } from '@/components/SignedOut';
 import { garageErrorMessage, useGarage } from '@/hooks/use-garage';
 import { useTheme } from '@/hooks/use-theme';
 import { useUser, initials } from '@/hooks/use-user';
-import { requestPhoneAction } from '@/hooks/use-phone-gate';
 import { usePreferences, type Preferences } from '@/hooks/use-preferences';
 import { formatEuro } from '@/lib/cars';
 import { MyGarageCar } from '@/types';
@@ -116,7 +115,7 @@ export default function ProfileClient() {
   }
 
   function openAddCarForm() {
-    requestPhoneAction(() => setShowAddForm(true), profileReady && user.id === userId ? user.phone : null);
+    setShowAddForm(true);
   }
 
   function openSwapTerms() {

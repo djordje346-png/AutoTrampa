@@ -2,7 +2,8 @@
   font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
 }
 .specs { margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.spec { display: flex; min-width: 0; align-items: flex-start; gap: 12px; padding: 11px 10px; }
+.spec { position: relative; min-width: 0; padding: 11px 10px 11px 45px; }
+.specIcon { position: absolute; top: 15px; left: 10px; }
 .spec:nth-child(2n) { border-left: 1px solid hsl(var(--surface-border)); }
 .spec:nth-child(n+3) { border-top: 1px solid hsl(var(--surface-border)); }
 @media (min-width: 640px) {
@@ -22,10 +23,11 @@
 /* Eight populated fields form two equal desktop rows, including power/drive. */
 @media (min-width: 1024px) {
   .specs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .spec { gap: 8px; padding: 11px 8px; }
+  .spec { padding: 11px 8px 11px 34px; }
+  .specIcon { left: 8px; }
   .spec:nth-child(n) { border-left: 0; border-top: 0; }
   .spec:not(:nth-child(4n+1)) { border-left: 1px solid hsl(var(--surface-border)); }
   .spec:nth-child(n+5) { border-top: 1px solid hsl(var(--surface-border)); }
-  .spec > svg { width: 18px; height: 18px; }
+  .specIcon { width: 18px; height: 18px; }
   .spec dd { font-size: 14px; line-height: 21px; overflow-wrap: anywhere; }
 }

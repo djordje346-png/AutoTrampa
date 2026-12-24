@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { createPersistentStore, usePersistentStore } from '@/lib/persistent-store';
 import { getSupabase } from '@/lib/supabase';
+import { PUBLIC_DEMO_CARS } from '@/lib/cars';
 import { useAuth } from '@/hooks/use-auth';
+import { toast } from 'sonner';
 
 /**
  * Saved listing ids. Shared store rather than per-page state so the heart on
@@ -18,6 +20,8 @@ export function useSaved() {
   const { userId } = useAuth();
   const [remoteSaved, setRemoteSaved] = useState<string[]>([]);
   const [remoteReady, setRemoteReady] = useState(false);
+  // Saved listings that have since been traded or hidden are not on the list.
+  const [gone, setGone] = useState<Set<string>>(() => new Set());
   const isUuid = (id: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);
 
   useEffect(() => {
@@ -40,9 +44,11 @@ export function useSaved() {
           if (migrateError) throw migrateError;
           savedStore.set((previous) => previous.filter((id) => !isUuid(id)));
         }
-        const { data, error } = await supabase.from('saved_cars').select('car_id').eq('user_id', userId);
+        const { data, error } = await supabase.from('saved_cars').select('car_id,car:cars(status)').eq('user_id', userId);
         if (cancelled) return;
-        setRemoteSaved(error ? [] : (data ?? []).map((row) => row.car_id));
+        const rows = (error ? [] : data ?? []) as unknown as { car_id: string; car: { status: string } | null }[];
+        setRemoteSaved(rows.map((row) => row.car_id));
+        setGone(new Set(rows.filter((row) => row.car?.status !== 'active').map((row) => row.car_id)));
         setRemoteReady(true);
       } catch {
         if (!cancelled) setRemoteReady(true);
@@ -72,7 +78,10 @@ export function useSaved() {
     const result = nowSaved
       ? await getSupabase().from('saved_cars').insert({ user_id: userId, car_id: id })
       : await getSupabase().from('saved_cars').delete().eq('user_id', userId).eq('car_id', id);
-    if (result.error) return false;
+    if (result.error) {
+      toast.error(nowSaved ? 'Oglas nije sačuvan. Pokušaj ponovo.' : 'Oglas nije uklonjen. Pokušaj ponovo.');
+      return false;
+    }
     setRemoteSaved((prev) => nowSaved ? Array.from(new Set([...prev, id])) : prev.filter((x) => x !== id));
     return nowSaved;
   }, [remoteSaved, userId]);
@@ -107,5 +116,7 @@ export function useSaved() {
     else setRemoteSaved([]);
   }, [userId]);
 
-  return { saved, count: saved.length, isSaved, toggleSave, save, remove, clear, mounted: localMounted && remoteReady };
+  const count = saved.filter((id) => (isUuid(id) ? !gone.has(id) : PUBLIC_DEMO_CARS.some((car) => car.id === id))).length;
+
+  return { saved, count, isSaved, toggleSave, save, remove, clear, mounted: localMounted && remoteReady };
 }

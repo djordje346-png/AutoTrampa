@@ -43,7 +43,15 @@ function buildDeals(conversations: Conversation[], offers: TradeOffer[], userId:
   const isNew = (offer: TradeOffer | null) =>
     offer && offer.recipient_id === userId && !offer.recipient_read_at && offerActive(offer) ? 1 : 0;
 
-  const deals: Deal[] = conversations.map((conversation) => {
+  // "Pošalji poruku" opens a thread before anything is written. The other side
+  // should not see it until there is something in it.
+  const visible = conversations.filter(
+    (conversation) =>
+      conversation.isBuyer || conversation.hasMatch || conversation.messages.length > 0 ||
+      offers.some((offer) => offer.conversation_id === conversation.id),
+  );
+
+  const deals: Deal[] = visible.map((conversation) => {
     const linked = offers.filter((offer) => offer.conversation_id === conversation.id);
     const offer = linked.find(offerActive) ?? linked[0] ?? null;
     linked.forEach((item) => used.add(item.id));
@@ -79,13 +87,22 @@ function buildDeals(conversations: Conversation[], offers: TradeOffer[], userId:
 }
 
 /** What the row says about where the deal stands. */
-function dealStatus(offer: TradeOffer, userId: string) {
+function dealStatus(offer: TradeOffer, userId: string, replied: boolean) {
+  if (offer.status === "pending" && offerActive(offer) && replied) return "U dogovoru";
   if (offer.status === "pending" && offerActive(offer))
     return offer.recipient_id === userId ? "Čeka tvoj odgovor" : "Čeka odgovor";
   return offerStatus(offer);
 }
 
-function statusTone(offer: TradeOffer, userId: string) {
+/** The owner of the wanted car has written back. */
+function ownerReplied(offer: TradeOffer, conversation: Conversation | null, userId: string) {
+  const owner = offer.recipient_id === userId ? "me" : "them";
+  const since = Date.parse(offer.created_at);
+  return Boolean(conversation?.messages.some((message) => message.sender === owner && message.timestamp >= since));
+}
+
+function statusTone(offer: TradeOffer, userId: string, replied: boolean) {
+  if (offer.status === "pending" && replied) return "bg-elevated text-app-secondary";
   if (offer.status === "accepted") return "bg-tone-positive-surface text-tone-positive";
   if (offer.status === "pending" && offerActive(offer) && offer.recipient_id === userId)
     return "bg-brand-500/15 text-brand-text";
@@ -228,8 +245,9 @@ function SwapSide({ car, id, label }: { car: OfferCar; id: string | null; label:
 }
 
 /** The swap this deal is about, with the one thing the user can do about it. */
-function SwapCard({ offer, userId, busy, onWithdraw }: {
+function SwapCard({ offer, userId, busy, replied, onWithdraw }: {
   offer: TradeOffer;
+  replied: boolean;
   userId: string;
   busy: boolean;
   onWithdraw: () => void;
@@ -244,7 +262,7 @@ function SwapCard({ offer, userId, busy, onWithdraw }: {
         <SwapSide car={offer.target_car} id={offer.target_car_id} label={received ? "Daješ" : "Dobijaš"} />
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <span className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${statusTone(offer, userId)}`}>{dealStatus(offer, userId)}</span>
+        <span className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${statusTone(offer, userId, replied)}`}>{dealStatus(offer, userId, replied)}</span>
         {active && !received && (
           <button type="button" onClick={onWithdraw} disabled={busy} className="control-focus min-h-[40px] rounded-lg px-2 text-sm font-semibold text-app-secondary underline underline-offset-4">
             Povuci ponudu
@@ -321,9 +339,9 @@ function DealView({
       </header>
 
       {offer ? (
-        <SwapCard offer={offer} userId={userId} busy={busy} onWithdraw={onWithdraw} />
+        <SwapCard offer={offer} userId={userId} busy={busy} replied={ownerReplied(offer, conversation, userId)} onWithdraw={onWithdraw} />
       ) : (
-        conversation && (
+        conversation?.carId && (
           <Link href={`/car/${conversation.carId}`} className="control-focus mx-3 mt-3 flex shrink-0 items-center gap-3 rounded-xl border border-surface bg-card-surface p-3">
             <span className="h-12 w-16 shrink-0 overflow-hidden rounded-lg bg-elevated">
               {conversation.carImage && <img src={conversation.carImage} alt="" className="h-full w-full object-cover" />}
@@ -578,7 +596,7 @@ export default function MessagesClient() {
                     <span className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-app-secondary">{deal.summary}</span>
                     <span className="mt-1.5 flex items-center justify-between gap-2">
                       {deal.offer && (deal.offer.status !== "pending" || !deal.preview || !deal.conversation) ? (
-                        <span className={`rounded-md px-2 py-0.5 text-xs font-semibold ${statusTone(deal.offer, userId!)}`}>{dealStatus(deal.offer, userId!)}</span>
+                        <span className={`rounded-md px-2 py-0.5 text-xs font-semibold ${statusTone(deal.offer, userId!, ownerReplied(deal.offer, deal.conversation, userId!))}`}>{dealStatus(deal.offer, userId!, ownerReplied(deal.offer, deal.conversation, userId!))}</span>
                       ) : (
                         <span className={`truncate text-[13px] ${deal.unread ? "font-semibold text-app-primary" : "text-app-muted"}`}>{deal.preview}</span>
                       )}

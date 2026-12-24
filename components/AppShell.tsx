@@ -7,7 +7,6 @@ import AuthOverlay from '@/components/AuthOverlay';
 import Footer from '@/components/Footer';
 import { DesktopFooter } from '@/components/DesktopFooter';
 import { Toaster } from '@/components/ui/sonner';
-import PhoneGateHost from '@/components/PhoneGateHost';
 import PublicHeader from '@/components/PublicHeader';
 
 /**
@@ -27,7 +26,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const isAppRoute = pathname === '/' || ['/garage', '/messages', '/profile', '/saved', '/search', '/car/', '/auth'].some((prefix) => pathname.startsWith(prefix));
   const isLegalPage = !isAppRoute;
   const isPublicLegalPage = isLegalPage && !isLoggedIn;
-  // Personal screens seen by a guest: the public header on desktop, the bottom bar on phones.
+  // Personal screens seen by a guest: the public header, plus the bottom bar on phones.
   const isGuestAccountPage = !isLoggedIn && ['/garage', '/messages', '/profile', '/saved'].some((prefix) => pathname.startsWith(prefix));
   const hasPublicHeader = authReady && (isPublicSearch || isPublicListing || isPublicLegalPage || isGuestAccountPage);
   const hasDesktopAppNavigation = authReady && !isPublicLanding && (!hasPublicHeader || isGuestAccountPage);
@@ -45,7 +44,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       {!authReady && (isListing || pathname === '/search' || isLegalPage) && <div aria-label="Učitavanje navigacije" className="h-16 border-b border-brand-dark bg-brand-dark lg:h-[72px]" />}
       {hasPublicHeader && (
           <PublicHeader
-            desktopOnly={isGuestAccountPage}
             onAddCar={() => requireAuth('Prijavi se i dodaj svoj oglas', undefined, '/?intent=add-car')}
             onSignIn={() => requireAuth('Prijavi se na AutoTrampu', undefined, undefined, 'login')}
             onRegister={() => requireAuth('Napravi AutoTrampa nalog', undefined, undefined, 'register')}
@@ -58,7 +56,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       {!isPublicLanding && <DesktopFooter showOnMobile={isLegalPage} />}
 
       {promptOpen && <AuthOverlay />}
-      <PhoneGateHost />
       <Toaster />
     </div>
   );

@@ -12,7 +12,7 @@ import { TRADE_FILTERS } from '@/components/feed/feed-constants';
 
 /** Grid mode: listing cards, alternatives and pagination. */
 export function FeedGrid({ feed }: { feed: FeedState }) {
-  const { marketplaceReady, cars, selectedCar, selectedId, selectCar, canAddCar, saved, isLoggedIn, likedCarIds, likeCar, isLiking, activeOfferIds, openMessage, messagingId, viewMode, setSwipeIndex, preferences, filters, updateFilters, resetFilters, filteredCars, outsidePreferenceCars, alternativesStartIndex, outsideStartIndex, smartSwapCars, displayCars, pagination, setTradeDirection, activeCarName, openOffer, handleAddListing, showTrade } = feed;
+  const { marketplaceReady, cars, selectedCar, selectedId, selectCar, canAddCar, saved, isLoggedIn, toggleSave, activeOfferIds, openMessage, messagingId, viewMode, setSwipeIndex, preferences, filters, updateFilters, resetFilters, filteredCars, outsidePreferenceCars, alternativesStartIndex, outsideStartIndex, smartSwapCars, displayCars, pagination, setTradeDirection, activeCarName, openOffer, handleAddListing, showTrade } = feed;
 
   return (
     <>
@@ -78,9 +78,8 @@ export function FeedGrid({ feed }: { feed: FeedState }) {
                         car={car}
                         trade={showTrade ? getTradeLabel(selectedCar, car) : null}
                         favoriteModel={preferences.favoriteModels.some(key => key.toLocaleLowerCase('sr').trim() === `${car.brand}::${car.model}`.toLocaleLowerCase('sr').trim())}
-                        onLike={listing => { void likeCar(listing); }}
-                        liking={isLiking(car.id)}
-                        liked={saved.includes(car.id) || likedCarIds.has(car.id)}
+                        onLike={listing => { void toggleSave(listing.id); }}
+                        liked={saved.includes(car.id)}
                         onMessage={isLoggedIn ? listing => { void openMessage(listing); } : undefined}
                         messaging={messagingId === car.id}
                         onOffer={openOffer}
@@ -151,9 +150,8 @@ export function FeedGrid({ feed }: { feed: FeedState }) {
                     car={car}
                     favoriteModel={preferences.favoriteModels.some(key => key.toLocaleLowerCase('sr').trim() === `${car.brand}::${car.model}`.toLocaleLowerCase('sr').trim())}
                     trade={tl}
-                    onLike={(listing) => { void likeCar(listing); }}
-                    liking={isLiking(car.id)}
-                    liked={saved.includes(car.id) || likedCarIds.has(car.id)}
+                    onLike={listing => { void toggleSave(listing.id); }}
+                    liked={saved.includes(car.id)}
                     onMessage={isLoggedIn ? (listing) => { void openMessage(listing); } : undefined}
                     messaging={messagingId === car.id}
                     onOffer={openOffer}

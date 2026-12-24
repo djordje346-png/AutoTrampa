@@ -12,8 +12,6 @@ import { usePersistentStore } from '@/lib/persistent-store';
 import { fuelLabel, bodyLabel } from '@/lib/labels';
 import { useGarage } from '@/hooks/use-garage';
 import { useSaved } from '@/hooks/use-saved';
-import { useSwipes } from '@/hooks/use-swipes';
-import { useMatchLike } from '@/hooks/use-match-like';
 import { useActiveOfferIds } from '@/hooks/use-offers';
 import { useAuth } from '@/hooks/use-auth';
 import { countActiveFilters, useSearchPrefs } from '@/hooks/use-search-prefs';
@@ -32,7 +30,6 @@ import { useListingMessage } from '@/hooks/use-listing-message';
 import ListingPagination from '@/components/ListingPagination';
 import { LISTINGS_PER_PAGE, useListingPagination } from '@/hooks/use-listing-pagination';
 import { Car } from '@/types';
-import { requestPhoneAction } from '@/hooks/use-phone-gate';
 import { brandLabel, modelLabel } from '@/lib/car-brands';
 
 export default function SearchClient() {
@@ -40,9 +37,7 @@ export default function SearchClient() {
   const activeOfferIds = useActiveOfferIds(selectedCar?.id);
   const { openMessage, messagingId } = useListingMessage();
   const { cars: marketplaceCars, ready: marketplaceReady } = useMarketplace();
-  const { save, isSaved } = useSaved();
-  const { recordSwipe } = useSwipes();
-  const { likeCar, isLiking } = useMatchLike(recordSwipe, save);
+  const { isSaved, toggleSave } = useSaved();
   const { isLoggedIn, userId, mounted: authReady, requireAuth } = useAuth();
   // Trade sorting and labelling need the user's own car; without one there is
   // no difference to compute.
@@ -98,7 +93,7 @@ export default function SearchClient() {
   const pagination = useListingPagination(displayCars, JSON.stringify([filters, selectedCar?.id, selectedCar?.price, selectedCar?.city, preferences.budget, preferences.noTopUp, preferences.radius, preferences.bodyPrefs, preferences.favoriteModels, preferences.prioritizeFavoriteModels, preferences.tradePreference, userId]), marketplaceReady && filtersMounted && mounted && preferencesMounted);
 
   function openOffer(car: Car) {
-    const continueToOffer = () => requestPhoneAction(() => setOfferCar(car));
+    const continueToOffer = () => setOfferCar(car);
     if (!requireAuth('Prijavi se da pošalješ ponudu za zamenu', continueToOffer)) return;
     continueToOffer();
   }
@@ -141,9 +136,9 @@ export default function SearchClient() {
             <select
               value={filters.sortBy === 'trade' && !badgeCar ? 'newest' : filters.sortBy}
               onChange={(e) => updateFilters({ sortBy: e.target.value as typeof filters.sortBy })}
-              className="control-focus min-h-[44px] w-[124px] rounded-lg lg:min-h-[40px] lg:w-auto border border-surface bg-elevated px-2.5 text-[14px] font-semibold text-app-primary"
+              className="control-focus min-h-[44px] w-[156px] rounded-lg lg:min-h-[40px] lg:w-auto border border-surface bg-elevated px-2 text-[13px] font-semibold text-app-primary"
             >
-              {badgeCar && <option value="trade">Najbliže</option>}
+              {badgeCar && <option value="trade">Najbliža zamena</option>}
               <option value="newest">Najnoviji</option>
               <option value="price-asc">Najjeftiniji</option>
               <option value="price-desc">Najskuplji</option>
@@ -246,8 +241,7 @@ export default function SearchClient() {
                   car={car}
                   favoriteModel={preferences.favoriteModels.some(key => key.toLocaleLowerCase('sr').trim() === `${car.brand}::${car.model}`.toLocaleLowerCase('sr').trim())}
                   trade={tl}
-                  onLike={(listing) => { void likeCar(listing); }}
-                  liking={isLiking(car.id)}
+                  onLike={(listing) => { void toggleSave(listing.id); }}
                   liked={isSaved(car.id)}
                   onMessage={isLoggedIn ? (listing) => { void openMessage(listing); } : undefined}
                   messaging={messagingId === car.id}

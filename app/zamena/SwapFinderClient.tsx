@@ -7,7 +7,7 @@ import { BRAND_NAMES, CAR_BRANDS, brandLabel, modelFamily, modelLabel, sameBrand
 import { formatEuro } from '@/lib/cars';
 import { getTradeLabel } from '@/lib/trade';
 import { realFirst } from '@/lib/listing-ranking';
-import { guestCarStore, type GuestCar } from '@/lib/guest-car';
+import { guestCarStore, isWhatIf, setWhatIf, type GuestCar } from '@/lib/guest-car';
 import { usePersistentStore } from '@/lib/persistent-store';
 import { useMarketplace } from '@/hooks/use-marketplace';
 import { useGarage } from '@/hooks/use-garage';
@@ -64,6 +64,8 @@ export default function SwapFinderClient() {
   const [shown, setShown] = useState(PAGE);
   const [wanted, setWanted] = useState<BodyType | null>(null);
   const [unknownValue, setUnknownValue] = useState(false);
+  const [whatIf, setWhatIfState] = useState(false);
+  useEffect(() => setWhatIfState(isWhatIf()), []);
 
   // Arriving from the landing form with "Ne znam koliko vredi": open the form
   // with brand, model and year filled in and the value help already showing.
@@ -80,11 +82,14 @@ export default function SwapFinderClient() {
     window.history.replaceState(null, '', '/zamena');
   }, []);
 
-  // The car being compared: what the visitor typed, otherwise their own garage car.
-  const myCar: GuestCar | null = useMemo(
-    () => guest ?? (selectedCar ? { brand: selectedCar.brand, model: selectedCar.model, year: selectedCar.year, price: selectedCar.price } : null),
-    [guest, selectedCar],
+  // The garage car, as everywhere else on the site, unless another one was
+  // described here in this tab. Visitors without a garage car get what they typed.
+  const garage: GuestCar | null = useMemo(
+    () => (selectedCar ? { brand: selectedCar.brand, model: selectedCar.model, year: selectedCar.year, price: selectedCar.price } : null),
+    [selectedCar],
   );
+  const usingTyped = Boolean(guest && (whatIf || !garage));
+  const myCar = usingTyped ? guest : garage;
   const showForm = guestReady && garageReady && (editing || !myCar);
 
   // Fill the form from whatever we are comparing against when it opens.
@@ -143,6 +148,8 @@ export default function SwapFinderClient() {
     if (!value || value < 300) return setError('Upiši koliko otprilike vredi tvoj auto, u evrima.');
     setError(null);
     guestCarStore.set({ brand, model, year: Number(year) || null, price: value });
+    setWhatIf(Boolean(garage));
+    setWhatIfState(Boolean(garage));
     setEditing(false);
     setGroup('similar');
     setShown(PAGE);
@@ -263,7 +270,7 @@ export default function SwapFinderClient() {
             {error && <p role="alert" className="mt-2 text-[13px] font-semibold text-tone-negative">{error}</p>}
 
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              <button type="submit" className="btn-primary inline-flex min-h-[48px] items-center gap-2 px-6">
+              <button type="submit" className="btn-primary inline-flex min-h-[48px] w-full items-center justify-center gap-2 px-6 sm:w-auto">
                 <Search size={18} aria-hidden="true" />Pokaži zamene
               </button>
               {editing && myCar && <button type="button" onClick={() => { setEditing(false); setBrand(''); setUnknownValue(false); setError(null); }} className="control-focus min-h-[48px] rounded-xl px-4 text-sm font-semibold text-app-secondary hover:bg-hover-surface">Nazad na {brandLabel(myCar.brand)} {modelLabel(myCar.model)}</button>}
@@ -287,7 +294,7 @@ export default function SwapFinderClient() {
             {overpriced(myCar.price, savedHint) && savedHint && (
               <p className="mt-3 rounded-xl border border-surface bg-card-surface px-4 py-3 text-[13px] leading-5 text-app-secondary">
                 <strong className="font-semibold text-tone-warn">Vrednost je iznad sličnih oglasa</strong> ({formatEuro(savedHint.min)} – {formatEuro(savedHint.max)}). Doplate ispod su računate od {formatEuro(myCar.price)}, pa će u dogovoru verovatno biti veće.{' '}
-                <button type="button" onClick={() => { guestCarStore.set({ ...myCar, price: savedHint.mid }); setShown(PAGE); }} className="control-focus rounded font-semibold text-brand-text underline underline-offset-2">Računaj sa {formatEuro(savedHint.mid)}</button>
+                <button type="button" onClick={() => { guestCarStore.set({ ...myCar, price: savedHint.mid }); setWhatIf(Boolean(garage)); setWhatIfState(Boolean(garage)); setShown(PAGE); }} className="control-focus rounded font-semibold text-brand-text underline underline-offset-2">Računaj sa {formatEuro(savedHint.mid)}</button>
               </p>
             )}
 

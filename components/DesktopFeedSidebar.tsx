@@ -1,5 +1,6 @@
 'use client';
 
+import { isActiveCar } from '@/hooks/use-garage';
 import { useEffect, useState, type FormEvent } from 'react';
 import { CarFront, Check, ChevronDown, Fuel, Pencil, Plus, RotateCcw } from 'lucide-react';
 import { toast } from 'sonner';
@@ -131,7 +132,7 @@ export function DesktopFeedSidebar({
           </div>
         )}
 
-        {cars.length > 1 && selectedCar && (
+        {cars.filter(isActiveCar).length > 1 && selectedCar && (
           <button
             type="button"
             onClick={() => setCarPickerOpen((open) => !open)}
@@ -145,7 +146,7 @@ export function DesktopFeedSidebar({
 
         {carPickerOpen && (
           <div className="mt-2 max-h-48 space-y-1 overflow-y-auto">
-            {cars.map((car) => {
+            {cars.filter(isActiveCar).map((car) => {
               const active = car.id === selectedId;
               return (
                 <button

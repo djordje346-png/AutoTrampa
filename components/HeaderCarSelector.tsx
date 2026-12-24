@@ -1,5 +1,6 @@
 'use client';
 
+import { isActiveCar } from '@/hooks/use-garage';
 import { useState } from 'react';
 import { CarFront, ChevronDown, Plus, Pencil } from 'lucide-react';
 import { carTitle, formatEuro, formatYear } from '@/lib/cars';
@@ -44,7 +45,7 @@ export default function HeaderCarSelector({ cars, selectedCar, ready, canAddCar,
           <div className="px-3 py-2"><strong className="block text-sm">Moja vozila</strong><span className="text-xs text-app-secondary">Izaberi auto za zamenu</span></div>
           <DropdownMenuSeparator />
           <DropdownMenuRadioGroup value={selectedCar.id} onValueChange={selectCar}>
-            {cars.map(car => <DropdownMenuRadioItem key={car.id} value={car.id} className="min-h-[60px] gap-3 rounded-xl py-2 pr-3">
+            {cars.filter(isActiveCar).map(car => <DropdownMenuRadioItem key={car.id} value={car.id} className="min-h-[60px] gap-3 rounded-xl py-2 pr-3">
               {car.image && !broken[car.id] ? <img src={car.image} alt="" onError={() => setBroken((b) => ({ ...b, [car.id]: true }))} className="h-9 w-9 shrink-0 rounded-lg object-cover" /> : <CarFront size={24} className="shrink-0 text-app-muted" />}
               <span className="min-w-0"><strong className="block truncate text-xs">{carTitle(car)}</strong><span className="text-[11px] text-app-secondary">{formatYear(car.year)} · {formatEuro(car.price)}</span></span>
             </DropdownMenuRadioItem>)}

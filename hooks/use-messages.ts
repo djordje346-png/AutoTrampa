@@ -52,7 +52,7 @@ interface ConversationCarRow {
 
 export interface ConversationRow {
   id: string;
-  car_id: string;
+  car_id: string | null;
   offered_car_id: string | null;
   buyer_id: string;
   seller_id: string;
@@ -82,11 +82,11 @@ export function mapConversation(
   const displayedCar = showOfferedCar ? row.offered_car : row.car;
   return {
     id: row.id,
-    targetCarId: row.car_id,
+    targetCarId: row.car_id ?? "",
     offeredCarId: row.offered_car_id,
     hasMatch: messages.some((message) => message.kind === "match"),
     unreadMatch: messages.some((message) => message.kind === "match" && message.sender_id !== userId && !message.read_at),
-    carId: showOfferedCar ? (row.offered_car_id ?? row.car_id) : row.car_id,
+    carId: (showOfferedCar ? (row.offered_car_id ?? row.car_id) : row.car_id) ?? "",
     carTitle: displayedCar
       ? [
           carTitle(displayedCar),
