@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-export const LISTINGS_PER_PAGE = 9;
+export const LISTINGS_PER_PAGE = 12;
 
 export function listingPage(value: string | null, pages: number) {
   const number = value && /^\d+$/.test(value) ? Number(value) : 1;
