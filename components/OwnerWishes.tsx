@@ -10,7 +10,6 @@ type Wishes = {
   money: 'none' | 'receive' | 'upgrade' | 'similar' | 'pay' | null;
   body_types: string[] | null;
   favorite_models: string[] | null;
-  radius_km: number | null;
 };
 
 const MONEY = {
@@ -20,9 +19,6 @@ const MONEY = {
   similar: 'Traži auto slične vrednosti',
   pay: 'Može da doplati',
 } as const;
-
-/** The radius every preference row starts with; on its own it is not a wish. */
-const DEFAULT_RADIUS = 50;
 
 function rows(w: Wishes) {
   const bodies = (w.body_types ?? []).map((type) => bodyLabel(type as Parameters<typeof bodyLabel>[0]));
@@ -34,9 +30,6 @@ function rows(w: Wishes) {
   if (w.money) out.push(['Doplata', MONEY[w.money]]);
   if (bodies.length) out.push(['Karoserija', bodies.length >= 9 ? 'Sve vrste' : bodies.join(', ')]);
   if (models.length) out.push(['Modeli', models.join(', ')]);
-  if (w.radius_km != null && (out.length || w.radius_km !== DEFAULT_RADIUS)) {
-    out.push(['Udaljenost', w.radius_km >= 550 ? 'Cela Srbija' : `Do ${w.radius_km} km`]);
-  }
   return out;
 }
 

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { createPersistentStore, usePersistentStore } from '@/lib/persistent-store';
 import type { BodyType, FuelType } from '@/types';
 
@@ -24,6 +24,8 @@ export interface SearchFilters {
   /** Legacy mileage settings retained only for compatibility with other consumers. */
   kmMin: number | null;
   kmMax: number | null;
+  /** Kilometres from the city of the selected garage car. null = all of Serbia. */
+  maxDistance: number | null;
   /** Only automatic gearboxes (Automatik quick filter). */
   automaticOnly: boolean;
   /**
@@ -48,6 +50,7 @@ export const DEFAULT_FILTERS: SearchFilters = {
   kmMax: null,
   displacementMin: null,
   displacementMax: null,
+  maxDistance: null,
   automaticOnly: false,
   trade: 'all',
   sortBy: 'trade',
@@ -63,6 +66,7 @@ export function countActiveFilters(filters: SearchFilters, includeQuery = false)
   if (filters.priceMin != null || filters.priceMax != null) count += 1;
   if (filters.yearMin != null || filters.yearMax != null) count += 1;
   if (filters.displacementMin != null || filters.displacementMax != null) count += 1;
+  if (filters.maxDistance != null) count += 1;
   if (filters.automaticOnly) count += 1;
   if (includeQuery && filters.query.trim()) count += 1;
   return count;
@@ -128,4 +132,11 @@ export function useSearchPrefs() {
     reset,
     mounted,
   };
+}
+
+/** Distance needs a starting city; without one (signed out, empty garage) the saved limit is dropped, not left counting unseen. */
+export function useDistanceNeedsCity(hasCity: boolean, ready: boolean) {
+  const { filters, update, mounted } = useSearchPrefs();
+  const stale = mounted && ready && !hasCity && filters.maxDistance != null;
+  useEffect(() => { if (stale) update({ maxDistance: null }); }, [stale, update]);
 }

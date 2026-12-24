@@ -14,7 +14,8 @@ import { useGarage } from '@/hooks/use-garage';
 import { useSaved } from '@/hooks/use-saved';
 import { useActiveOfferIds } from '@/hooks/use-offers';
 import { useAuth } from '@/hooks/use-auth';
-import { countActiveFilters, useSearchPrefs } from '@/hooks/use-search-prefs';
+import { countActiveFilters, useSearchPrefs, useDistanceNeedsCity } from '@/hooks/use-search-prefs';
+import { hasCityCoordinates } from '@/lib/city-coordinates';
 import { filterCars, getAlternativeCars } from '@/hooks/use-filtered-cars';
 import { matchesCarPreferences, partitionByPreferences, realFirst } from '@/lib/listing-ranking';
 import { usePreferences } from '@/hooks/use-preferences';
@@ -60,6 +61,7 @@ export default function SearchClient() {
 
   // Same split as the feed: search filters first, then whether each result
   // suits the selected car's preferences. Misfits are listed last, labelled.
+  useDistanceNeedsCity(hasCityCoordinates(selectedCar?.city ?? ''), mounted);
   const myCarForTrade = showTrade ? selectedCar : null;
   const searchResults = useMemo(() => {
     const list = filterCars(marketplaceCars, { ...filters, sortBy: effectiveSort }, selectedCar, preferences, selectedCar?.city ?? '');
@@ -88,7 +90,7 @@ export default function SearchClient() {
   const alternativesStart = alternativeCars.length > 0 ? results.length : null;
   const outsideStart = outsideCars.length > 0 ? results.length + alternativeCars.length : null;
 
-  const pagination = useListingPagination(displayCars, JSON.stringify([filters, selectedCar?.id, selectedCar?.price, selectedCar?.city, preferences.budget, preferences.noTopUp, preferences.radius, preferences.bodyPrefs, preferences.favoriteModels, preferences.prioritizeFavoriteModels, preferences.tradePreference, userId]), marketplaceReady && filtersMounted && mounted && preferencesMounted);
+  const pagination = useListingPagination(displayCars, JSON.stringify([filters, selectedCar?.id, selectedCar?.price, selectedCar?.city, preferences.budget, preferences.noTopUp, preferences.bodyPrefs, preferences.favoriteModels, preferences.prioritizeFavoriteModels, preferences.tradePreference, userId]), marketplaceReady && filtersMounted && mounted && preferencesMounted);
 
   function openOffer(car: Car) {
     const continueToOffer = () => setOfferCar(car);
@@ -239,6 +241,7 @@ export default function SearchClient() {
                 <MarketplaceV13Card
                   minimalHome
                   car={car}
+                  fromCity={selectedCar?.city}
                   favoriteModel={preferences.favoriteModels.some(key => key.toLocaleLowerCase('sr').trim() === `${car.brand}::${car.model}`.toLocaleLowerCase('sr').trim())}
                   trade={tl}
                   onLike={(listing) => { void toggleSave(listing.id); }}

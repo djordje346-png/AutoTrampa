@@ -8,6 +8,7 @@ import { BRAND_NAMES, CAR_BRANDS, brandLabel, modelLabel } from '@/lib/car-brand
 import { toast } from 'sonner';
 import { formatEuro, listingsWord } from '@/lib/cars';
 import { useGarage } from '@/hooks/use-garage';
+import { getSerbianPlace } from '@/lib/city-coordinates';
 import { usePreferences } from '@/hooks/use-preferences';
 import { fuelLabel } from '@/lib/labels';
 import type { SearchFilters } from '@/hooks/use-search-prefs';
@@ -37,6 +38,10 @@ const TILE = 'control-focus relative flex min-h-[86px] min-w-0 flex-col items-ce
 const CHIP = 'control-focus min-h-[44px] rounded-full border px-4 text-[13px] font-semibold transition-colors';
 const chip = (on: boolean) => `${CHIP} ${on ? 'border-control bg-control text-control-foreground' : 'border-surface bg-card-surface text-app-primary hover:border-control/60 hover:bg-elevated'}`;
 const FIELD = 'control-focus min-h-[48px] w-full min-w-0 rounded-xl border border-surface bg-card-surface px-3 text-[16px] text-app-primary placeholder:text-app-muted lg:min-h-[44px]';
+
+/** The slider's last stop is the whole country, not another number. */
+const ANYWHERE = 400;
+const DISTANCE_STEP = 25;
 
 interface SearchPanelProps {
   id: string;
@@ -102,6 +107,9 @@ export default function SearchPanel({ id, filters, update, count, askForCar, myP
   const question = myPrice === null ? 'Koliko najviše sme da vredi?' : 'Koliko možeš da doplatiš?';
   const amounts = myPrice === null ? [3000, 5000, 10000] : [0, 1000, 3000];
   // The most that may be paid on top, or the highest price; undefined = nothing in this list.
+  const home = selectedCar ? getSerbianPlace(selectedCar.city) : null;
+  const distance = filters.maxDistance ?? ANYWHERE;
+  const distanceLabel = filters.maxDistance == null ? 'Cela Srbija' : `do ${filters.maxDistance} km`;
   const [pending, setPending] = useState<number | null | undefined>(undefined);
   const stored: number | null | undefined = saved
     ? preferences.tradePreference !== 'all' ? undefined
@@ -196,6 +204,19 @@ export default function SearchPanel({ id, filters, update, count, askForCar, myP
             </p>
           )}
         </div>
+
+        {home && (
+          <div className="border-t border-surface py-4">
+            <div className="flex items-baseline justify-between gap-3">
+              <label htmlFor={`${id}-distance`} className="text-[17px] font-extrabold text-app-primary">Koliko daleko?</label>
+              <output htmlFor={`${id}-distance`} className={`text-[15px] font-bold tabular-nums ${filters.maxDistance == null ? 'text-app-muted' : 'text-brand-text'}`}>{distanceLabel}</output>
+            </div>
+            <input id={`${id}-distance`} type="range" min={DISTANCE_STEP} max={ANYWHERE} step={DISTANCE_STEP} value={distance} aria-valuetext={distanceLabel}
+              onChange={e => { const km = Number(e.target.value); update({ maxDistance: km >= ANYWHERE ? null : km }); }}
+              className="distance-slider mt-1" style={{ ['--fill' as string]: `${((distance - DISTANCE_STEP) / (ANYWHERE - DISTANCE_STEP)) * 100}%` }} />
+            <p className="text-[12px] text-app-muted">Od mesta iz tvog oglasa: {home.name}. Vazdušnom linijom.</p>
+          </div>
+        )}
 
         <div className="border-t border-surface">
           {row('brand', 'Marka i model', brandValue, (

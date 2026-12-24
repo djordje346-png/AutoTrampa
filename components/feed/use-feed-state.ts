@@ -11,7 +11,8 @@ import { useMatchLike } from '@/hooks/use-match-like';
 import { useActiveOfferIds } from '@/hooks/use-offers';
 import { usePreferences } from '@/hooks/use-preferences';
 import { getAlternativeCars, useFilteredCars } from '@/hooks/use-filtered-cars';
-import { countActiveFilters, useSearchPrefs } from '@/hooks/use-search-prefs';
+import { countActiveFilters, useSearchPrefs, useDistanceNeedsCity } from '@/hooks/use-search-prefs';
+import { hasCityCoordinates } from '@/lib/city-coordinates';
 import { useAuth } from '@/hooks/use-auth';
 import { useUser } from '@/hooks/use-user';
 import { toast } from 'sonner';
@@ -127,6 +128,7 @@ export function useFeedState({
    */
   const myCarForTrade = tradeAware ? selectedCar : null;
   const originCity = selectedCar?.city ?? '';
+  useDistanceNeedsCity(hasCityCoordinates(originCity), mounted);
   const searchResults = useFilteredCars(marketplaceCars, filters, myCarForTrade, preferences, originCity);
   const { matching: filteredCars, outside: outsidePreferenceCars } = useMemo(
     () => partitionByPreferences(searchResults, myCarForTrade, preferences),
@@ -183,7 +185,7 @@ export function useFeedState({
     const fits = (car: Car) => matching.has(car.id) && getTradeLabel(selectedCar, car).tone === tone;
     return { smart: smartSwapCars.filter(fits), cars: displayCars.filter(fits), alternativesStartIndex: null, outsideStartIndex: null };
   }, [tone, selectedCar, filteredCars, smartSwapCars, displayCars, alternativesStartIndex, outsideStartIndex]);
-  const pagination = useListingPagination(grid.cars, JSON.stringify([smartSwapCars.map(car => car.id), filters, selectedCar?.id, selectedCar?.price, selectedCar?.city, budget, noTopUp, preferences.minReceived, preferences.radius, preferences.bodyPrefs, preferences.favoriteModels, preferences.prioritizeFavoriteModels, preferences.tradePreference, userId, tone]), marketplaceReady && filtersMounted && mounted && preferencesMounted);
+  const pagination = useListingPagination(grid.cars, JSON.stringify([smartSwapCars.map(car => car.id), filters, selectedCar?.id, selectedCar?.price, selectedCar?.city, budget, noTopUp, preferences.minReceived, preferences.bodyPrefs, preferences.favoriteModels, preferences.prioritizeFavoriteModels, preferences.tradePreference, userId, tone]), marketplaceReady && filtersMounted && mounted && preferencesMounted);
 
   /** The trade-direction bar edits the selected car's preference, not a filter. */
   async function setTradeDirection(direction: TradeDirection) {
@@ -413,6 +415,7 @@ export function useFeedState({
 
   return {
     marketplaceCars,
+    originCity,
     marketplaceReady,
     pendingAddCar,
     onPendingAddCarHandled,

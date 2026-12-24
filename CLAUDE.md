@@ -86,6 +86,10 @@ a sparse search never relax the price limit.
 There is one filter panel, `components/SearchPanel.tsx`, used by the feed, Pretraga and Svajp
 (`overlay`). Listing counts take their noun from `listingsWord()` in `lib/cars.ts`.
 
+"Koliko daleko?" (`maxDistance`) is a real search filter: kilometres from the selected garage car's city, null =
+all of Serbia, hidden without such a city, never relaxed by alternatives. Cards show the distance (`fromCity`).
+`car_swap_preferences.radius_km` is always written as 550 so it no longer limits smart swaps.
+
 Two different questions, kept apart on purpose:
 
 - **Search filters** (`use-search-prefs`, localStorage, shared by the feed, Pretraga and swipe):
@@ -94,7 +98,7 @@ Two different questions, kept apart on purpose:
   under "Pretraga i filteri"; they set these fields, so they are counted, saved and cleared like the rest.
 - **Car preferences** (`use-preferences`, Supabase `car_swap_preferences`, **one row per garage
   car**): what the user would accept for the car they are offering: budget / no top-up / minimum
-  cash received, trade direction, plus softer wishes (radius, body styles, favourite models).
+  cash received, trade direction, plus softer wishes (body styles, favourite models).
   Budget and trade direction are hard rules: `partitionByPreferences` in `lib/listing-ranking.ts`
   splits results into matching and "Van preferencija", and screens list the misfits last under
   their own heading instead of hiding them. The trade-direction bar edits the selected car's
@@ -102,8 +106,7 @@ Two different questions, kept apart on purpose:
   `'all'`.
 
 Ordering is `rankListings` in the same file: an explicit sort (price, year) is honoured as chosen;
-the default "Najbolja zamena" is one weighted score (value gap, favourite model, distance within
-the radius, body style), ties keeping newest first. Do not reintroduce chained sorts, where the
+the default "Najbolja zamena" is one weighted score (value gap, favourite model, distance, body style), ties keeping newest first. Do not reintroduce chained sorts, where the
 last sort silently overrides the earlier ones.
 
 New accounts start with an empty Supabase garage. `useGarage().selectedCar` is **null** in that
@@ -151,7 +154,7 @@ localStorage-dependent UI on the `ready`/`mounted` flag.
 | `use-marketplace` | Supabase `cars` + `lib/cars.ts` | public DB listings (newest 300) mixed with demo listings; phone numbers are never selected |
 | `use-saved` | Supabase `saved_cars` + `autotrampa_saved` | authenticated real listings; demo listing ids stay local |
 | `use-messages` | Supabase `conversations`, `messages` | participant-only conversations and messages; per-user archive. Polls only where `{ poll: true }` is passed (Poruke); the footer subscribes for the badge without a timer |
-| `use-preferences` | Supabase `car_swap_preferences` (one row per garage car) + `profiles` | per-car budget, no top-up, min received, trade direction, radius, body styles, favourite models; `phoneAfterMatch` lives on the profile |
+| `use-preferences` | Supabase `car_swap_preferences` (one row per garage car) + `profiles` | per-car budget, no top-up, min received, trade direction, body styles, favourite models; `phoneAfterMatch` lives on the profile |
 | `use-search-prefs` | `autotrampa_search_prefs` | search filters + sort, shared by feed, Pretraga and swipe |
 | `use-theme` | `autotrampa_theme` | light/dark (also set pre-paint by an inline script) |
 

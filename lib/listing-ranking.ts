@@ -11,7 +11,7 @@ import { distanceBetweenCitiesKm } from '@/lib/city-coordinates';
  * them is not a candidate for this car, so screens show it separately under
  * "Van preferencija" instead of mixing it in.
  *
- * Softer wishes (radius, body styles, favourite models) and the value gap feed
+ * Softer wishes (distance, body styles, favourite models) and the value gap feed
  * one combined score, so no single rule silently overrides the others.
  */
 
@@ -40,7 +40,6 @@ export interface CarPreferences {
   tradePreference: TradeDirection;
   /** With 'cheaper': the least cash the user wants to receive. */
   minReceived: number;
-  radius: number;
   bodyPrefs: string[];
   favoriteModels: string[];
   prioritizeFavoriteModels: boolean;
@@ -89,7 +88,8 @@ const WEIGHTS = {
   body: 1,
 };
 
-/** How far past the radius a car still earns some distance credit. */
+/** Full distance credit up to here, then less and less over the next stretch. */
+const NEAR_KM = 50;
 const DISTANCE_FALLOFF_KM = 300;
 
 function score(car: Listing, myCar: MyCar | null, prefs: CarPreferences, originCity: string, favorites: Set<string>): number {
@@ -105,11 +105,11 @@ function score(car: Listing, myCar: MyCar | null, prefs: CarPreferences, originC
 
   if (car.bodyType && prefs.bodyPrefs.includes(car.bodyType)) total += WEIGHTS.body;
 
-  if (originCity.trim() && prefs.radius > 0) {
+  if (originCity.trim()) {
     const distance = distanceBetweenCitiesKm(originCity, car.city);
     if (distance == null) total += WEIGHTS.distance * 0.3;
-    else if (distance <= prefs.radius) total += WEIGHTS.distance;
-    else total += WEIGHTS.distance * Math.max(0, 1 - (distance - prefs.radius) / DISTANCE_FALLOFF_KM);
+    else if (distance <= NEAR_KM) total += WEIGHTS.distance;
+    else total += WEIGHTS.distance * Math.max(0, 1 - (distance - NEAR_KM) / DISTANCE_FALLOFF_KM);
   }
 
   return total;

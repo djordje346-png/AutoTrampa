@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import { Heart, MessageCircle, Star } from 'lucide-react';
 import { carTitle, formatEuro, formatKm } from '@/lib/cars';
+import { distanceBetweenCitiesKm } from '@/lib/city-coordinates';
 import { fuelLabel } from '@/lib/labels';
 import type { TradeLabel } from '@/lib/trade';
 import type { Car } from '@/types';
@@ -23,6 +24,8 @@ type Props = {
   photoActions?: ReactNode;
   /** Kept for call-site compatibility: every list now uses the one card. */
   minimalHome?: boolean;
+  /** City of the user's own car: the card then says how far this one is. */
+  fromCity?: string | null;
   /** A brand/model pair from the user's preferences. */
   favoriteModel?: boolean;
   /** Explicitly enable offer/message controls only on saved listings. */
@@ -41,17 +44,19 @@ export function cardCity(city: string | undefined | null) {
   return /^[A-Za-zÀ-žА-я]/.test(value) ? value : null;
 }
 
-export default function MarketplaceV13Card({ car, trade, onLike, liking = false, liked = false, onOffer, offerId, onMessage, messaging = false, photoActions, showQuickActions = false, favoriteModel = false }: Props) {
+export default function MarketplaceV13Card({ car, trade, onLike, liking = false, liked = false, onOffer, offerId, onMessage, messaging = false, photoActions, showQuickActions = false, favoriteModel = false, fromCity }: Props) {
   // Only a tap makes the heart pulse, not every saved card as the list loads.
   const [tapped, setTapped] = useState(false);
   const title = carTitle(car);
   const city = cardCity(car.city);
+  const km = fromCity && city ? distanceBetweenCitiesKm(fromCity, car.city) : null;
+  const place = city && km ? `${city}, ${Math.max(5, Math.round(km / 5) * 5)} km` : city;
   const hasOfferAction = Boolean(onOffer || offerId);
   const hasTopOverlay = Boolean(onLike || photoActions);
   // Missing facts are left out, never shown as "Nije navedeno". Narrow cards
   // show the two groups on two lines, wide ones on one.
   const usage = [car.year ? String(car.year) : null, car.mileage != null ? formatKm(car.mileage) : null].filter(Boolean).join(' · ');
-  const origin = [car.specs.fuelType ? fuelLabel(car.specs.fuelType) : null, city].filter(Boolean).join(' · ');
+  const origin = [car.specs.fuelType ? fuelLabel(car.specs.fuelType) : null, place].filter(Boolean).join(' · ');
 
   return (
     <article className="listing-card [container-type:inline-size] group/card relative isolate flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-surface bg-card-surface text-app-primary">

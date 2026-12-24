@@ -1,5 +1,6 @@
 'use client';
 
+import { distanceBetweenCitiesKm, hasCityCoordinates } from '@/lib/city-coordinates';
 import { useMemo } from 'react';
 import type { Car } from '@/types';
 import { modelFamily, sameBrand } from '@/lib/car-brands';
@@ -49,6 +50,7 @@ export function filterCars(
   prefs: CarPreferences,
   originCity = '',
 ): Car[] {
+  const nearOnly = filters.maxDistance != null && hasCityCoordinates(originCity);
   const q = filters.query.trim().toLowerCase();
 
   const matched = cars.filter((car) => {
@@ -59,6 +61,10 @@ export function filterCars(
     if (filters.bodyType && car.bodyType !== filters.bodyType) return false;
     if (filters.fuelType && car.specs.fuelType !== filters.fuelType) return false;
     if (filters.automaticOnly && !AUTOMATIC_RE.test(car.specs.transmission ?? '')) return false;
+    if (nearOnly) {
+      const km = distanceBetweenCitiesKm(originCity, car.city);
+      if (km == null || km > filters.maxDistance!) return false;
+    }
     if (filters.priceMin != null && car.price < filters.priceMin) return false;
     if (filters.priceMax != null && car.price > filters.priceMax) return false;
     if (filters.yearMin != null && (car.year == null || car.year < filters.yearMin)) return false;
@@ -95,8 +101,8 @@ export function getAlternativeCars(
   originCity = '',
 ): Car[] {
   const exactIds = new Set(exactMatches.map(car => car.id));
-  // The price limit is what the user can afford, so it is never relaxed.
-  return filterCars(cars, { ...DEFAULT_FILTERS, sortBy: filters.sortBy, priceMin: filters.priceMin, priceMax: filters.priceMax }, myCar, prefs, originCity)
+  // What the user can afford and how far they will drive are never relaxed.
+  return filterCars(cars, { ...DEFAULT_FILTERS, sortBy: filters.sortBy, priceMin: filters.priceMin, priceMax: filters.priceMax, maxDistance: filters.maxDistance }, myCar, prefs, originCity)
     .filter(car => !exactIds.has(car.id));
 }
 

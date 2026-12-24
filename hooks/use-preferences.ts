@@ -7,7 +7,6 @@ import { useActiveGarageCarId } from '@/hooks/use-garage';
 import { getSupabase } from '@/lib/supabase';
 
 export interface Preferences {
-  radius: number;
   bodyPrefs: string[];
   favoriteModels: string[];
   prioritizeFavoriteModels: boolean;
@@ -20,7 +19,6 @@ export interface Preferences {
 export type PreferencePatch = Partial<Preferences>;
 
 export const DEFAULT_PREFERENCES: Preferences = {
-  radius: 50,
   bodyPrefs: [],
   favoriteModels: [],
   prioritizeFavoriteModels: true,
@@ -38,7 +36,6 @@ type SwapRow = {
   max_top_up: number | string | null;
   no_top_up: boolean;
   min_received: number | string;
-  radius_km: number;
   body_types: string[];
 };
 
@@ -51,10 +48,12 @@ function parseRow(row: SwapRow, phoneAfterMatch: boolean): Preferences {
     budget: row.max_top_up == null ? null : Number(row.max_top_up),
     noTopUp: Boolean(row.no_top_up),
     minReceived: Number(row.min_received ?? 0),
-    radius: Number(row.radius_km ?? 50),
     bodyPrefs: Array.isArray(row.body_types) ? row.body_types : [],
   };
 }
+
+/** What the smart-swap matcher reads as "all of Serbia". */
+const ANYWHERE_KM = 550;
 
 function serializePatch(patch: PreferencePatch) {
   const data: Record<string, unknown> = {};
@@ -63,12 +62,13 @@ function serializePatch(patch: PreferencePatch) {
   if (patch.budget !== undefined) data.max_top_up = patch.budget;
   if (patch.noTopUp !== undefined) data.no_top_up = patch.noTopUp;
   if (patch.minReceived !== undefined) data.min_received = patch.minReceived;
-  if (patch.radius !== undefined) data.radius_km = patch.radius;
+  // Distance is a search filter now, so a saved car never limits who it can match.
+  data.radius_km = ANYWHERE_KM;
   if (patch.bodyPrefs !== undefined) data.body_types = patch.bodyPrefs;
   return data;
 }
 
-const CAR_FIELDS = 'car_id,favorite_models,trade_direction,max_top_up,no_top_up,min_received,radius_km,body_types';
+const CAR_FIELDS = 'car_id,favorite_models,trade_direction,max_top_up,no_top_up,min_received,body_types';
 
 export function usePreferences(explicitCarId?: string | null) {
   const { userId, mounted: authReady } = useAuth();

@@ -43,6 +43,7 @@ export function FeedGrid({ feed }: { feed: FeedState }) {
                         key={car.id}
                         minimalHome
                         car={car}
+                        fromCity={selectedCar?.city}
                         trade={showTrade ? getTradeLabel(selectedCar, car) : null}
                         favoriteModel={preferences.favoriteModels.some(key => key.toLocaleLowerCase('sr').trim() === `${car.brand}::${car.model}`.toLocaleLowerCase('sr').trim())}
                         onLike={listing => { void toggleSave(listing.id); }}
@@ -115,6 +116,7 @@ export function FeedGrid({ feed }: { feed: FeedState }) {
                   <MarketplaceV13Card
                     minimalHome
                     car={car}
+                    fromCity={selectedCar?.city}
                     favoriteModel={preferences.favoriteModels.some(key => key.toLocaleLowerCase('sr').trim() === `${car.brand}::${car.model}`.toLocaleLowerCase('sr').trim())}
                     trade={tl}
                     onLike={listing => { void toggleSave(listing.id); }}
