@@ -68,7 +68,7 @@ function OwnDomainButton({ clientId, onBlocked }: { clientId: string; onBlocked:
         });
         google.renderButton(parent, {
           type: 'standard', size: 'large', text: 'continue_with', shape: 'rectangular', logo_alignment: 'center', locale: 'sr-Latn',
-          theme: document.documentElement.classList.contains('dark') ? 'filled_black' : 'outline',
+          theme: 'filled_blue',
           width: Math.min(400, Math.round(parent.clientWidth)),
         });
       } catch {
