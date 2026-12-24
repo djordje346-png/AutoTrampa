@@ -67,7 +67,10 @@ export function useFeedState({
   const [sessionReviewedIds, setSessionReviewedIds] = useState<Set<string>>(new Set());
   const [replaySkippedIds, setReplaySkippedIds] = useState<string[] | null>(null);
   const selectorRef = useRef<HTMLDivElement>(null);
-  const dragStart = useRef<{ x: number } | null>(null);
+  const dragStart = useRef<{ x: number; at: number } | null>(null);
+  const [dragging, setDragging] = useState(false);
+  const flyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const deck = useRef<Car[]>([]);
   const pendingAddCarHandled = useRef(false);
   const gridScrollTop = useRef(0);
   const previousView = useRef(viewMode);
@@ -255,87 +258,98 @@ export function useFeedState({
     setViewMode('swipe');
   }
 
+  /** The card leaves at once; saving goes on behind it. */
   function flyAway(dir: 'left' | 'right') {
     setIsAnimating(true);
-    setDragX(dir === 'right' ? 500 : -500);
-    setTimeout(() => {
+    setDragX((dir === 'right' ? 1 : -1) * Math.max(500, Math.min(window.innerWidth, 900)));
+    flyTimer.current = setTimeout(() => {
+      flyTimer.current = null;
       setSwipeIndex(i => i + 1);
       setDragX(0);
       setIsAnimating(false);
-    }, 300);
+    }, 280);
+  }
+
+  /** The choice was not saved: bring that card back, unless the user is already past the next one. */
+  function returnCard(carId: string) {
+    if (flyTimer.current !== null) {
+      clearTimeout(flyTimer.current);
+      flyTimer.current = null;
+      setIsAnimating(false);
+    } else {
+      setSwipeIndex(i => (i > 0 && deck.current[i - 1]?.id === carId ? i - 1 : i));
+    }
+    setDragX(0);
+    setSessionReviewedIds((previous) => {
+      const next = new Set(previous);
+      next.delete(carId);
+      return next;
+    });
   }
 
   async function handleSwipeLike() {
     if (!swipeCar || isAnimating) return;
-    setIsAnimating(true);
-    setSessionReviewedIds((previous) => new Set(previous).add(swipeCar.id));
-    const liked = await likeCar(swipeCar);
-    if (!liked) {
-      setIsAnimating(false);
-      setSessionReviewedIds((previous) => {
-        const next = new Set(previous);
-        next.delete(swipeCar.id);
-        return next;
-      });
+    const car = swipeCar;
+    // Without a car to offer nothing is sent, so the card stays where it is.
+    if (car.ownerId && (!selectedCar || car.ownerId === userId)) {
+      setDragX(0);
+      void likeCar(car);
       return;
     }
+    setSessionReviewedIds((previous) => new Set(previous).add(car.id));
     flyAway('right');
+    if (!(await likeCar(car))) returnCard(car.id);
   }
 
   async function handleSwipeSkip() {
     if (isAnimating || !swipeCar) return;
-    if (userId && UUID_RE.test(swipeCar.id)) {
-      setIsAnimating(true);
-      setSessionReviewedIds((previous) => new Set(previous).add(swipeCar.id));
-      const result = await recordSwipe(
-        swipeCar.id,
-        selectedCar && UUID_RE.test(selectedCar.id) ? selectedCar.id : null,
-        false,
-      );
-      if (!result.ok) {
-        setIsAnimating(false);
-        setSessionReviewedIds((previous) => {
-          const next = new Set(previous);
-          next.delete(swipeCar.id);
-          return next;
-        });
-        toast.error('Oglas nije preskočen. Pokušaj ponovo.');
-        return;
-      }
-    }
+    const car = swipeCar;
     flyAway('left');
+    if (!userId || !UUID_RE.test(car.id)) return;
+    setSessionReviewedIds((previous) => new Set(previous).add(car.id));
+    const result = await recordSwipe(car.id, selectedCar && UUID_RE.test(selectedCar.id) ? selectedCar.id : null, false);
+    if (result.ok) return;
+    returnCard(car.id);
+    toast.error('Oglas nije preskočen. Pokušaj ponovo.');
   }
 
   function handlePointerDown(e: React.PointerEvent) {
-    if (isAnimating) return;
+    if (isAnimating || !e.isPrimary) return;
     const target = e.target as HTMLElement;
     if (target.closest('button, a')) return;
-    dragStart.current = { x: e.clientX };
+    dragStart.current = { x: e.clientX, at: e.timeStamp };
+    setDragging(true);
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   }
 
   function handlePointerMove(e: React.PointerEvent) {
-    if (!dragStart.current || isAnimating) return;
+    if (!dragStart.current || isAnimating || !e.isPrimary) return;
     setDragX(e.clientX - dragStart.current.x);
   }
 
   function handlePointerUp(e: React.PointerEvent) {
-    if (!dragStart.current || isAnimating) return;
+    if (!dragStart.current || isAnimating || !e.isPrimary) return;
     const dx = e.clientX - dragStart.current.x;
+    const speed = Math.abs(dx) / Math.max(1, e.timeStamp - dragStart.current.at);
     dragStart.current = null;
-    if (dx > 100) {
-      void handleSwipeLike();
-    } else if (dx < -100) {
-      void handleSwipeSkip();
-    } else {
-      setDragX(0);
-    }
+    setDragging(false);
+    // A long drag or a quick flick (px/ms); a slow nudge goes back.
+    const decided = Math.abs(dx) > 100 || (Math.abs(dx) > 40 && speed > 0.3);
+    if (!decided) setDragX(0);
+    else if (dx > 0) void handleSwipeLike();
+    else void handleSwipeSkip();
+  }
+
+  function handlePointerCancel() {
+    dragStart.current = null;
+    setDragging(false);
+    setDragX(0);
   }
 
   function exitSwipeMode() {
     void refreshSwipes();
     setViewMode('grid');
-    setDragX(0);
+    handlePointerCancel();
   }
 
   const showTrade = tradeAware;
@@ -358,6 +372,7 @@ export function useFeedState({
       }
     : buildSwipeQueue(filteredCars.filter(isUnseenInSwipe), swipeAlternativePool.filter(isUnseenInSwipe), smartSwapScores);
   const swipeCars = swipeQueue.cars;
+  deck.current = swipeCars;
   const swipeCar = swipeCars[swipeIndex];
   const swipeIsAlternative = swipeQueue.firstAlternativeIndex !== null && swipeIndex >= swipeQueue.firstAlternativeIndex;
   const swipeIsSmartSwap = Boolean(swipeCar && !swipeIsAlternative && smartSwapScores.has(swipeCar.id));
@@ -493,6 +508,8 @@ export function useFeedState({
     handlePointerDown,
     handlePointerMove,
     handlePointerUp,
+    handlePointerCancel,
+    dragging,
     exitSwipeMode,
     showTrade,
     swipeEligibleCars,

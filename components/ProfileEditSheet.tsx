@@ -86,7 +86,7 @@ export function ProfileEditSheet({ open, onClose }: ProfileEditSheetProps) {
   }
 
   const inputBase =
-    'h-11 w-full rounded-xl border bg-elevated px-3.5 text-sm text-app-primary dark:text-app-primary outline-none transition-all placeholder:text-app-muted focus:ring-2 focus:ring-brand-500/10';
+    'h-11 w-full rounded-xl border bg-elevated px-3.5 text-sm text-app-primary dark:text-app-primary outline-none transition placeholder:text-app-muted focus:ring-2 focus:ring-brand-500/10';
   const ok = 'border-surface dark:border-surface hover:border-brand-500/40 focus:border-brand-500';
   const bad = 'border-tone-negative focus:border-tone-negative focus:ring-ring/15';
 

@@ -231,6 +231,9 @@ route views must use `<section>`/`<div>` and must not repeat that id.
   The 400-level state colours
   (`emerald-400`, `rose-400`, `sky-400`) wash out on white — use the `.text-tone-*` helpers instead,
   which swap to a readable value per theme. `text-white` is fine on an image overlay, nowhere else.
+- **Motion**: the `motion-*` classes and `--ease-*` curves at the end of `app/globals.css`. Presses use the
+  `scale` property (not `transform`), sheets use `motion-sheet` over `app-scrim`, hover styles only apply with
+  a real pointer. No `transition-all`, no scroll reveals, nothing much over 300ms.
 - **Language**: everything the user reads is Serbian (Latin). Data keeps English keys
   (`BodyType`, `FuelType`, `Transmission`) because they are identifiers used in filters and
   storage — render them through `lib/labels.ts`.

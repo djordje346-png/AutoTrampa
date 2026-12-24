@@ -61,13 +61,13 @@ export default function AuthOverlay() {
       aria-modal="true"
       aria-labelledby="auth-dialog-title"
       tabIndex={-1}
-      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto overscroll-contain bg-zinc-950/60 px-3 py-4 backdrop-blur-sm outline-none sm:px-6 sm:py-6"
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto overscroll-contain app-scrim motion-scrim px-3 py-4 outline-none sm:px-6 sm:py-6"
       style={{
         paddingTop: 'max(1rem, env(safe-area-inset-top))',
         paddingBottom: 'max(1rem, env(safe-area-inset-bottom))',
       }}
     >
-      <div className="relative mx-auto w-full max-w-[460px]">
+      <div className="motion-dialog relative mx-auto w-full max-w-[460px]">
         <button
           type="button"
           onClick={closePrompt}

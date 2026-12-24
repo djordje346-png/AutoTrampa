@@ -70,7 +70,7 @@ export function StepPhotos({ form, images, setImages, openEquipmentGroups, toggl
                               type="button"
                               aria-pressed={active}
                               onClick={() => toggleEquipment(item.id)}
-                              className={`flex min-h-9 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition-all ${
+                              className={`flex min-h-9 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition ${
                                 active
                                   ? 'border-brand-500 bg-brand-500 text-on-accent'
                                   : 'border-surface bg-elevated text-app-secondary hover:border-brand-500/40 hover:bg-hover-surface hover:text-app-primary dark:border-surface'

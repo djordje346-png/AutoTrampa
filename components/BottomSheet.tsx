@@ -35,7 +35,7 @@ export function BottomSheet({
     restoreFocus.current = document.activeElement as HTMLElement | null;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    panelRef.current?.focus();
+    panelRef.current?.focus({ preventScroll: true });
 
     function onKey(e: KeyboardEvent) {
       if (e.key === 'Escape') {
@@ -57,7 +57,7 @@ export function BottomSheet({
   return (
     <div className="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-4">
       <div
-        className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+        className="app-scrim motion-scrim absolute inset-0"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -67,7 +67,7 @@ export function BottomSheet({
         aria-modal="true"
         aria-label={title}
         tabIndex={-1}
-        className={`relative max-h-[85vh] w-full max-w-md overflow-y-auto rounded-t-3xl border-t border-surface dark:border-surface bg-card-surface dark:bg-card-surface p-6 outline-none safe-bottom sm:rounded-3xl sm:border ${className}`}
+        className={`motion-sheet relative max-h-[85vh] w-full max-w-md overflow-y-auto rounded-t-3xl border-t border-surface dark:border-surface bg-card-surface dark:bg-card-surface p-6 outline-none safe-bottom sm:rounded-3xl sm:border ${className}`}
       >
         {!bare && (
           <div className="mb-5 flex items-center justify-between">
@@ -75,7 +75,7 @@ export function BottomSheet({
             <button
               onClick={onClose}
               aria-label="Zatvori"
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-elevated text-app-secondary transition-colors hover:text-app-primary"
+              className="flex h-11 w-11 -mr-2 items-center justify-center rounded-full bg-elevated text-app-secondary transition-colors hover:text-app-primary"
             >
               <X size={16} />
             </button>

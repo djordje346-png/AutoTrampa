@@ -168,7 +168,7 @@ export function StepListing({ form, setForm, errors, update, priceHint }: StepPr
               onChange={(e) => update('description', e.target.value.slice(0, 600))}
               rows={3}
               placeholder="Npr. redovno održavan; potrebno je ulaganje u gume; imam servisne račune..."
-              className="w-full resize-y rounded-xl border border-surface dark:border-surface bg-elevated px-3.5 py-3 text-sm leading-relaxed text-app-primary dark:text-app-primary outline-none transition-all placeholder:text-app-muted hover:border-brand-500/40 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/10"
+              className="w-full resize-y rounded-xl border border-surface dark:border-surface bg-elevated px-3.5 py-3 text-sm leading-relaxed text-app-primary dark:text-app-primary outline-none transition placeholder:text-app-muted hover:border-brand-500/40 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/10"
             />
             <p className="mt-1.5 text-right text-[11px] text-app-muted">
               {form.description.length}/600

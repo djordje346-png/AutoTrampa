@@ -167,10 +167,10 @@ export default function SavedClient() {
           aria-labelledby="clear-title"
         >
           <div
-            className="absolute inset-0 bg-black/80 backdrop-blur-sm"
+            className="app-scrim motion-scrim absolute inset-0"
             onClick={() => setConfirmClear(false)}
           />
-          <div className="relative w-full max-w-sm rounded-2xl border border-surface dark:border-surface bg-card-surface dark:bg-card-surface p-6 shadow-2xl">
+          <div className="motion-dialog relative w-full max-w-sm rounded-2xl border border-surface dark:border-surface bg-card-surface dark:bg-card-surface p-6 shadow-2xl">
             <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-tone-negative-surface">
               <TriangleAlert size={22} className="text-tone-negative" />
             </div>

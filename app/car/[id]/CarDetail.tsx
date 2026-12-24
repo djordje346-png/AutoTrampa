@@ -120,6 +120,7 @@ export default function CarDetail({ car: listing }: { car: Car }) {
   const traded = car.status === 'traded';
   const [activeImage, setActiveImage] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [heartTapped, setHeartTapped] = useState(false);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
   const [failedImages, setFailedImages] = useState<Set<string>>(() => new Set());
@@ -281,7 +282,7 @@ export default function CarDetail({ car: listing }: { car: Car }) {
               <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/40 to-transparent" />
               {carImages.length > 1 && <span className="pointer-events-none absolute left-3 top-3 rounded-lg bg-black/65 px-3 py-2 text-xs font-semibold tabular-nums text-white" aria-live="polite">{`${imageIndex + 1} / ${carImages.length}`}</span>}
               <div className="absolute right-3 top-3 flex gap-2">
-                {authReady && !isOwner && <button type="button" onClick={() => void toggleSave(car.id)} aria-pressed={isSaved(car.id)} aria-label={`${isSaved(car.id) ? 'Sačuvano:' : 'Sačuvaj'} ${brandLabel(car.brand)} ${modelLabel(car.model)}`} title={isSaved(car.id) ? 'Oglas je sačuvan' : 'Sačuvaj oglas'} className="listing-photo-control"><Heart size={19} fill={isSaved(car.id) ? 'currentColor' : 'none'} aria-hidden="true" /></button>}
+                {authReady && !isOwner && <button type="button" onClick={() => { setHeartTapped(true); void toggleSave(car.id); }} aria-pressed={isSaved(car.id)} aria-label={`${isSaved(car.id) ? 'Sačuvano:' : 'Sačuvaj'} ${brandLabel(car.brand)} ${modelLabel(car.model)}`} title={isSaved(car.id) ? 'Oglas je sačuvan' : 'Sačuvaj oglas'} className="listing-photo-control"><Heart size={19} fill={isSaved(car.id) ? 'currentColor' : 'none'} aria-hidden="true" className={heartTapped && isSaved(car.id) ? 'motion-heart' : undefined} /></button>}
                 <button type="button" onClick={shareCar} aria-label="Podeli oglas" className="listing-photo-control"><Share2 size={18} aria-hidden="true" /></button>
               </div>
               {carImages.length > 1 && <>
