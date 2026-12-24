@@ -197,7 +197,7 @@ export default function SearchClient() {
       </div>
 
       <div className="app-container flex flex-col gap-5 pt-3">
-        <div id="listing-results" className="grid min-w-0 flex-1 scroll-mt-24 grid-cols-1 gap-4 pb-4 sm:grid-cols-2 lg:grid-cols-3 desktop:gap-5">
+        <div id="listing-results" className="grid min-w-0 flex-1 scroll-mt-24 grid-cols-2 gap-2.5 pb-4 sm:gap-4 lg:grid-cols-3 desktop:grid-cols-4">
         {displayCars.length === 0 ? (
           <div className="col-span-full flex flex-col items-center justify-center py-20 text-center">
             <div className="w-16 h-16 rounded-full bg-elevated flex items-center justify-center mb-4">
