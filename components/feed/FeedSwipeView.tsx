@@ -13,11 +13,52 @@ import { carSubtitle } from '@/lib/car-row';
 import { toast } from 'sonner';
 import { ViewSwitch } from '@/components/feed/ViewSwitch';
 import TradeBadge from '@/components/TradeBadge';
+import type { Car } from '@/types';
 import type { FeedState } from '@/components/feed/use-feed-state';
+
+/** Same information hierarchy as the main feed. `preview` is the next card, waiting behind this one. */
+function SwipeCardBody({ car, preview = false }: { car: Car; preview?: boolean }) {
+  const Title = preview ? 'p' : 'h2';
+  return (
+    <div className="relative flex min-w-0 flex-col px-4 pb-4 pt-3.5 sm:px-[18px] sm:pb-[18px]">
+      <Title title={carTitle(car)} className="truncate font-heading text-[19px] font-bold leading-[1.3] tracking-tight text-app-primary sm:text-[20px]">
+        {brandLabel(car.brand)} {modelLabel(car.model)}
+      </Title>
+      {carSubtitle(car) && (
+        <p className="mt-1 truncate text-[12px] leading-[1.5] text-app-secondary">{carSubtitle(car)}</p>
+      )}
+      <div className="mt-3 grid min-w-0 grid-cols-[0.76fr_1.26fr_1.08fr_1.17fr] items-center text-[11px] leading-[1.5] text-app-secondary">
+        {[
+          { Icon: CalendarDays, text: formatYear(car.year), label: 'Godište' },
+          { Icon: Gauge, text: formatKm(car.mileage), label: 'Kilometraža' },
+          { Icon: Settings2, text: transmissionLabel(car.specs.transmission), label: 'Menjač' },
+          { Icon: MapPin, text: car.city || 'Nije navedeno', label: 'Lokacija' },
+        ].map(({ Icon, text, label }, index) => (
+          <span key={label} title={`${label}: ${text}`}
+            className={`flex min-w-0 items-center justify-start gap-1 px-1.5 first:pl-0 last:pr-0 ${index > 0 ? 'border-l border-surface' : ''}`}>
+            <Icon size={12} strokeWidth={1.7} className="shrink-0 text-app-muted" aria-hidden="true" />
+            <span className="min-w-0 truncate tabular-nums">{text}</span>
+          </span>
+        ))}
+      </div>
+      <div className="mt-4 flex min-h-[42px] items-center justify-between gap-3 border-t border-surface pt-3.5">
+        <strong className="min-w-0 shrink-0 whitespace-nowrap font-sans text-[22px] font-bold leading-none tracking-tight tabular-nums text-app-primary sm:text-[24px]">
+          {formatEuro(car.price)}
+        </strong>
+        {preview ? <span className="text-[12px] font-medium leading-[18px] text-brand-text sm:text-[13px]">Pogledaj oglas</span> : <Link href={`/car/${car.id}`} className="inline-flex shrink-0 items-center gap-[3px] whitespace-nowrap text-[12px] font-medium leading-[18px] text-brand-text sm:text-[13px]"
+          onPointerDown={(event) => event.stopPropagation()}
+          onPointerUp={(event) => event.stopPropagation()}>
+          <span className="leading-[18px]">Pogledaj oglas</span>
+          <ChevronRight size={14} className="block shrink-0 self-center" aria-hidden="true" />
+        </Link>}
+      </div>
+    </div>
+  );
+}
 
 /** Mobile swipe mode: card stack, drag gestures and like/skip actions. */
 export function FeedSwipeView({ feed }: { feed: FeedState }) {
-  const { cars, saved, likedCarIds, resetPasses, viewMode, unreadMatches, swipeIndex, setSwipeIndex, filters, updateFilters, resetFilters, setFiltersOpen, dragX, setDragX, isAnimating, setIsAnimating, showSwipeHint, setSessionReviewedIds, setReplaySkippedIds, dragStart, activeFilters, handleSwipeLike, handleSwipeSkip, handlePointerDown, handlePointerMove, handlePointerUp, exitSwipeMode, swipeEligibleCars, swipeCars, swipeCar, swipeIsAlternative, swipeIsSmartSwap, smartSwapsSettled, noSwipeResults, swipeTl, selectedCar, outsidePreferenceCars } = feed;
+  const { cars, saved, likedCarIds, resetPasses, viewMode, unreadMatches, swipeIndex, setSwipeIndex, filters, updateFilters, resetFilters, setFiltersOpen, dragX, setDragX, isAnimating, setIsAnimating, showSwipeHint, setSessionReviewedIds, setReplaySkippedIds, dragging, activeFilters, handleSwipeLike, handleSwipeSkip, handlePointerDown, handlePointerMove, handlePointerUp, handlePointerCancel, exitSwipeMode, swipeEligibleCars, swipeCars, swipeCar, swipeIsAlternative, swipeIsSmartSwap, smartSwapsSettled, noSwipeResults, swipeTl, selectedCar, outsidePreferenceCars } = feed;
   const [termsOpen, setTermsOpen] = useState(false);
   // Filters can be cleared here; swap terms are the other thing that can empty the deck.
   const blockedByTerms = noSwipeResults && countActiveFilters(filters, true) === 0 && outsidePreferenceCars.length > 0 && selectedCar !== null;
@@ -50,7 +91,7 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
               <span className="flex items-center gap-2"><HeartHandshake size={18} className="text-brand-text" />{unreadMatches.length === 1 ? 'Novo poklapanje!' : `${unreadMatches.length} novih poklapanja`}</span><span className="text-xs">Pogledaj →</span>
             </Link>}
             {/* Scroll on short phones rather than hiding the actions behind navigation. */}
-            <div className="app-swipe-content min-h-0 flex-1 flex flex-col items-center px-4 py-4 overflow-y-auto lg:justify-center lg:overflow-hidden lg:py-3">
+            <div className="app-swipe-content min-h-0 flex-1 flex flex-col items-center px-4 py-4 overflow-y-auto overflow-x-hidden lg:justify-center lg:overflow-hidden lg:py-3">
               {!smartSwapsSettled ? (
                 // Best matches lead the deck, so wait for them instead of
                 // reordering the cards once they arrive.
@@ -90,26 +131,29 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                   <div className="app-swipe-card relative w-full max-w-sm lg:max-w-2xl">
                     {/* Next card peeking behind */}
                     {swipeCars[swipeIndex + 1] && (
-                      <div className="absolute inset-0 overflow-hidden rounded-lg border border-surface bg-card-surface shadow-lg dark:border-surface dark:bg-card-surface" style={{ transform: 'translateY(10px) scale(0.95)', opacity: 0.5 }}>
+                      <div className="absolute inset-0 overflow-hidden rounded-lg border border-surface bg-card-surface shadow-lg dark:border-surface dark:bg-card-surface" key={swipeCars[swipeIndex + 1].id} aria-hidden="true" style={isAnimating ? { transform: 'none', opacity: 1, transition: 'transform 280ms var(--ease-out), opacity 280ms ease' } : { transform: 'translateY(10px) scale(0.95)', opacity: 0.5 }}>
                         <div className="relative aspect-[4/3] w-full sm:aspect-[16/10]">
-                          <img src={swipeCars[swipeIndex + 1].image} alt="" className="w-full h-full object-cover opacity-60" draggable={false} />
+                          <img src={swipeCars[swipeIndex + 1].image} alt="" className="w-full h-full object-cover" draggable={false} />
                         </div>
+                        <SwipeCardBody car={swipeCars[swipeIndex + 1]} preview />
                       </div>
                     )}
 
                     {/* Active card */}
                     <div
+                      key={swipeCar.id}
                       className="listing-card listing-card-minimal group/card relative w-full overflow-hidden rounded-lg border border-surface bg-card-surface shadow-xl select-none touch-pan-y dark:border-surface lg:max-w-2xl lg:touch-none"
                       style={{
-                        transform: `translateX(${dragX}px) rotate(${dragX * 0.08}deg)`,
-                        transition: isAnimating ? 'transform 0.3s ease-out, opacity 0.3s ease-out' : 'none',
+                        transform: `translateX(${dragX}px) rotate(${Math.max(-16, Math.min(16, dragX * 0.08))}deg)`,
+                        // Follows the finger exactly, flies off quickly, settles back softly.
+                        transition: dragging ? 'none' : isAnimating ? 'transform 280ms ease-out, opacity 280ms ease-in-out' : 'transform 320ms var(--ease-out)',
                         opacity: isAnimating ? 0 : 1,
                         zIndex: 10,
                       }}
                       onPointerDown={handlePointerDown}
                       onPointerMove={handlePointerMove}
                       onPointerUp={handlePointerUp}
-                      onPointerCancel={() => { dragStart.current = null; setDragX(0); }}
+                      onPointerCancel={handlePointerCancel}
                     >
                       {/* Image */}
                       <div className="relative aspect-[4/3] w-full sm:aspect-[16/10]">
@@ -152,40 +196,7 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                         )}
                       </div>
 
-                      {/* Same information hierarchy as the main feed; swipe controls remain below the card. */}
-                      <div className="relative flex min-w-0 flex-col px-4 pb-4 pt-3.5 sm:px-[18px] sm:pb-[18px]">
-                        <h2 title={carTitle(swipeCar)} className="truncate font-heading text-[19px] font-bold leading-[1.3] tracking-tight text-app-primary sm:text-[20px]">
-                          {brandLabel(swipeCar.brand)} {modelLabel(swipeCar.model)}
-                        </h2>
-                        {carSubtitle(swipeCar) && (
-                          <p className="mt-1 truncate text-[12px] leading-[1.5] text-app-secondary">{carSubtitle(swipeCar)}</p>
-                        )}
-                        <div className="mt-3 grid min-w-0 grid-cols-[0.76fr_1.26fr_1.08fr_1.17fr] items-center text-[11px] leading-[1.5] text-app-secondary">
-                          {[
-                            { Icon: CalendarDays, text: formatYear(swipeCar.year), label: 'Godište' },
-                            { Icon: Gauge, text: formatKm(swipeCar.mileage), label: 'Kilometraža' },
-                            { Icon: Settings2, text: transmissionLabel(swipeCar.specs.transmission), label: 'Menjač' },
-                            { Icon: MapPin, text: swipeCar.city || 'Nije navedeno', label: 'Lokacija' },
-                          ].map(({ Icon, text, label }, index) => (
-                            <span key={label} title={`${label}: ${text}`}
-                              className={`flex min-w-0 items-center justify-start gap-1 px-1.5 first:pl-0 last:pr-0 ${index > 0 ? 'border-l border-surface' : ''}`}>
-                              <Icon size={12} strokeWidth={1.7} className="shrink-0 text-app-muted" aria-hidden="true" />
-                              <span className="min-w-0 truncate tabular-nums">{text}</span>
-                            </span>
-                          ))}
-                        </div>
-                        <div className="mt-4 flex min-h-[42px] items-center justify-between gap-3 border-t border-surface pt-3.5">
-                          <strong className="min-w-0 shrink-0 whitespace-nowrap font-sans text-[22px] font-bold leading-none tracking-tight tabular-nums text-app-primary sm:text-[24px]">
-                            {formatEuro(swipeCar.price)}
-                          </strong>
-                          <Link href={`/car/${swipeCar.id}`} className="inline-flex shrink-0 items-center gap-[3px] whitespace-nowrap text-[12px] font-medium leading-[18px] text-brand-text sm:text-[13px]"
-                            onPointerDown={(event) => event.stopPropagation()}
-                            onPointerUp={(event) => event.stopPropagation()}>
-                            <span className="leading-[18px]">Pogledaj oglas</span>
-                            <ChevronRight size={14} className="block shrink-0 self-center" aria-hidden="true" />
-                          </Link>
-                        </div>
-                      </div>
+                      <SwipeCardBody car={swipeCar} />
                     </div>
                   </div>
 
@@ -194,7 +205,7 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                     <button
                       onClick={() => void handleSwipeSkip()}
                       disabled={isAnimating}
-                      className="w-14 h-14 rounded-full bg-tone-negative-surface border-2 border-tone-negative flex items-center justify-center text-tone-negative-ring hover:opacity-80 hover:scale-110 active:scale-95 transition-all duration-200 lg:h-16 lg:w-16"
+                      className="w-14 h-14 rounded-full bg-tone-negative-surface border-2 border-tone-negative flex items-center justify-center text-tone-negative-ring hover:opacity-80 transition duration-200 lg:h-16 lg:w-16"
                       aria-label="Preskoči"
                     >
                       <X size={28} strokeWidth={3} />
@@ -203,7 +214,7 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                     <button
                       onClick={() => void handleSwipeLike()}
                       disabled={isAnimating}
-                      className="w-14 h-14 rounded-full bg-tone-positive-surface border-2 border-tone-positive flex items-center justify-center text-tone-positive-ring hover:opacity-80 hover:scale-110 active:scale-95 transition-all duration-200 lg:h-16 lg:w-16"
+                      className="w-14 h-14 rounded-full bg-tone-positive-surface border-2 border-tone-positive flex items-center justify-center text-tone-positive-ring hover:opacity-80 transition duration-200 lg:h-16 lg:w-16"
                       aria-label="Sviđa mi se"
                     >
                       <Heart size={28} strokeWidth={3} />
@@ -265,7 +276,7 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                       toast.success(storedPassIds.size > 0 && preferredIds.length > 0
                         ? `Vraćeno ${replayIds.length} preskočenih oglasa.`
                         : `Ponovo prikazano ${replayIds.length} dostupnih oglasa. Tvoje oznake „Sviđa mi se“ su sačuvane.`);
-                    }} className="flex items-center gap-2 bg-elevated hover:bg-hover-surface text-app-primary dark:text-app-primary font-semibold px-4 py-2.5 rounded-xl text-sm transition-all">
+                    }} className="flex items-center gap-2 bg-elevated hover:bg-hover-surface text-app-primary dark:text-app-primary font-semibold px-4 py-2.5 rounded-xl text-sm transition">
                       <RotateCcw size={15} /> Ponovi preskočene
                     </button>}
                     <button onClick={exitSwipeMode} className={blockedByTerms ? 'min-h-[44px] rounded-lg border border-surface bg-elevated px-4 text-sm font-semibold text-app-primary' : 'btn-primary text-sm'}>

@@ -74,7 +74,7 @@ export function FeedToolbar({ feed }: { feed: FeedState }) {
               </button>
             </h1>
         {carPickerOpen && (
-          <div className="absolute left-0 top-full z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] max-h-72 overflow-y-auto rounded-lg border border-surface bg-card-surface p-2 shadow-xl">
+          <div className="motion-dropdown absolute left-0 top-full z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] max-h-72 overflow-y-auto rounded-lg border border-surface bg-card-surface p-2 shadow-xl">
             <p className="px-2 pb-1 pt-1 text-xs font-semibold text-app-secondary dark:text-app-secondary">Moja vozila</p>
             {cars.filter(isActiveCar).map((car) => {
               const active = car.id === selectedId;
@@ -122,7 +122,7 @@ export function FeedToolbar({ feed }: { feed: FeedState }) {
         <div role="group" aria-label="Filter po doplati" className="grid grid-cols-4 gap-2 lg:w-[430px] lg:shrink-0 desktop:w-[520px]">
           {TONES.map((option) => (
             <button key={option.value} type="button" aria-pressed={tone === option.value} disabled={toneCounts[option.value] === 0} onClick={() => setToneFilter(option.value)}
-              className={`control-focus flex min-h-[60px] min-w-0 flex-col items-center justify-center rounded-xl border px-1 transition-[background-color,transform] active:scale-[0.97] motion-reduce:transform-none disabled:opacity-40 lg:min-h-[84px] ${tone === option.value ? 'border-transparent bg-brand-500 text-on-accent shadow-lg shadow-black/30' : 'border-white/10 bg-white/[0.07] text-brand-dark-primary hover:bg-white/[0.12]'}`}>
+              className={`control-focus flex min-h-[60px] min-w-0 flex-col items-center justify-center rounded-xl border px-1 transition-[background-color,scale] disabled:opacity-40 lg:min-h-[84px] ${tone === option.value ? 'border-transparent bg-brand-500 text-on-accent shadow-lg shadow-black/30' : 'border-white/10 bg-white/[0.07] text-brand-dark-primary hover:bg-white/[0.12]'}`}>
               <span className="text-[22px] font-extrabold leading-tight tabular-nums lg:text-[32px]">{toneCounts[option.value]}</span>
               <span className="whitespace-nowrap text-[11.5px] font-semibold leading-tight lg:text-[13px]">{option.label}</span>
             </button>

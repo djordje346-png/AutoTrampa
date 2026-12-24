@@ -2,7 +2,7 @@
 
 import { brandLabel, modelLabel } from '@/lib/car-brands';
 import Link from 'next/link';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Heart, MessageCircle, Star } from 'lucide-react';
 import { carTitle, formatEuro, formatKm } from '@/lib/cars';
 import { fuelLabel } from '@/lib/labels';
@@ -42,6 +42,8 @@ export function cardCity(city: string | undefined | null) {
 }
 
 export default function MarketplaceV13Card({ car, trade, onLike, liking = false, liked = false, onOffer, offerId, onMessage, messaging = false, photoActions, showQuickActions = false, favoriteModel = false }: Props) {
+  // Only a tap makes the heart pulse, not every saved card as the list loads.
+  const [tapped, setTapped] = useState(false);
   const title = carTitle(car);
   const city = cardCity(car.city);
   const hasOfferAction = Boolean(onOffer || offerId);
@@ -64,12 +66,12 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
         <div className="pointer-events-none absolute right-2 top-2 z-20 flex items-center gap-2">
           {photoActions}
           {onLike && (
-            <button type="button" onClick={(event) => { event.preventDefault(); event.stopPropagation(); onLike(car); }} disabled={liking}
+            <button type="button" onClick={(event) => { event.preventDefault(); event.stopPropagation(); setTapped(true); onLike(car); }} disabled={liking}
               aria-label={`${liked ? 'Sačuvano:' : 'Sačuvaj'} ${brandLabel(car.brand)} ${modelLabel(car.model)}`}
               aria-pressed={liked}
               className={`listing-overlay-button pointer-events-auto ${liked ? 'is-active' : ''}`}
               title={liked ? 'Oglas je sačuvan' : 'Sačuvaj oglas'}>
-              <Heart size={17} fill={liked ? 'currentColor' : 'none'} strokeWidth={2} aria-hidden="true" />
+              <Heart size={17} fill={liked ? 'currentColor' : 'none'} strokeWidth={2} aria-hidden="true" className={liked && tapped ? 'motion-heart' : undefined} />
             </button>
           )}
         </div>

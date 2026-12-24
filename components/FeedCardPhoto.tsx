@@ -10,6 +10,11 @@ function smaller(src: string, width: number) {
   return `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=70`;
 }
 
+/** Fade in photos that are still on their way; ones already here (cache, first paint) just show. */
+function fadeIn(photo: HTMLImageElement | null) {
+  if (photo && !photo.complete) photo.dataset.loading = '';
+}
+
 interface FeedCardPhotoProps {
   car: Car;
   showDemoBadge?: boolean;
@@ -37,6 +42,8 @@ export function FeedCardPhoto({ car, showDemoBadge = true }: FeedCardPhotoProps)
       {image && !imageFailed ? (
         <img
           key={image}
+          ref={fadeIn}
+          onLoad={(event) => { delete event.currentTarget.dataset.loading; }}
           src={resize ? smaller(image, 828) : image}
           srcSet={resize ? `${smaller(image, 640)} 640w, ${smaller(image, 828)} 828w` : undefined}
           sizes={resize ? '(min-width: 1200px) 400px, (min-width: 640px) 50vw, 100vw' : undefined}
@@ -44,7 +51,7 @@ export function FeedCardPhoto({ car, showDemoBadge = true }: FeedCardPhotoProps)
           loading="lazy"
           decoding="async"
           onError={() => (resize ? setFullSize(image) : setImageFailed(true))}
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out desktop:group-hover/card:scale-[1.025]"
+          className="absolute inset-0 h-full w-full object-cover motion-photo desktop:group-hover/card:scale-[1.025]"
         />
       ) : (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-elevated via-app to-elevated text-app-muted dark:from-elevated dark:via-app dark:to-elevated">
@@ -67,7 +74,7 @@ export function FeedCardPhoto({ car, showDemoBadge = true }: FeedCardPhotoProps)
             type="button"
             onClick={(event) => { event.preventDefault(); event.stopPropagation(); changeImage(-1); }}
             aria-label={`Prethodna fotografija vozila ${title}`}
-            className="pointer-events-auto absolute left-3 top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/50 bg-black/55 text-white opacity-0 shadow-sm backdrop-blur-sm transition-all duration-150 hover:bg-black/75 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 desktop:flex desktop:group-hover/card:opacity-100"
+            className="pointer-events-auto absolute left-3 top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/50 bg-black/55 text-white opacity-0 shadow-sm backdrop-blur-sm transition duration-150 hover:bg-black/75 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 desktop:flex desktop:group-hover/card:opacity-100"
           >
             <ChevronLeft size={19} aria-hidden="true" />
           </button>
@@ -75,7 +82,7 @@ export function FeedCardPhoto({ car, showDemoBadge = true }: FeedCardPhotoProps)
             type="button"
             onClick={(event) => { event.preventDefault(); event.stopPropagation(); changeImage(1); }}
             aria-label={`Sledeća fotografija vozila ${title}`}
-            className="pointer-events-auto absolute right-3 top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/50 bg-black/55 text-white opacity-0 shadow-sm backdrop-blur-sm transition-all duration-150 hover:bg-black/75 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 desktop:flex desktop:group-hover/card:opacity-100"
+            className="pointer-events-auto absolute right-3 top-1/2 z-20 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-white/50 bg-black/55 text-white opacity-0 shadow-sm backdrop-blur-sm transition duration-150 hover:bg-black/75 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 desktop:flex desktop:group-hover/card:opacity-100"
           >
             <ChevronRight size={19} aria-hidden="true" />
           </button>

@@ -77,7 +77,7 @@ export default function SearchPanel({ id, filters, update, count, askForCar, myP
     const previous = document.body.style.overflow;
     const opener = document.activeElement as HTMLElement | null;
     document.body.style.overflow = 'hidden';
-    sheet.current?.focus();
+    sheet.current?.focus({ preventScroll: true });
     return () => {
       document.body.style.overflow = previous;
       opener?.focus?.({ preventScroll: true });
@@ -161,10 +161,10 @@ export default function SearchPanel({ id, filters, update, count, askForCar, myP
       aria-modal={modal || undefined}
       aria-label="Pretraga i filteri"
       className={phone
-        ? 'fixed inset-0 z-[70] flex flex-col bg-card-surface !outline-none'
+        ? 'motion-sheet-full fixed inset-0 z-[70] flex flex-col bg-card-surface !outline-none'
         : overlay
-          ? 'flex max-h-[85vh] w-[440px] flex-col overflow-hidden rounded-2xl border border-surface bg-card-surface shadow-2xl !outline-none'
-          : `flex max-h-[max(360px,calc(100vh-330px))] flex-col lg:!right-auto lg:!w-[440px] overflow-hidden rounded-2xl border border-surface bg-card-surface outline-none ${className}`}
+          ? 'motion-dialog flex max-h-[85vh] w-[440px] flex-col overflow-hidden rounded-2xl border border-surface bg-card-surface shadow-2xl !outline-none'
+          : `motion-dropdown flex max-h-[max(360px,calc(100vh-330px))] flex-col lg:!right-auto lg:!w-[440px] overflow-hidden rounded-2xl border border-surface bg-card-surface outline-none ${className}`}
     >
       {modal && (
         <div className="safe-top shrink-0 bg-brand-dark">
@@ -290,7 +290,7 @@ export default function SearchPanel({ id, filters, update, count, askForCar, myP
   if (phone) return createPortal(panel, document.body);
   if (!overlay) return panel;
   return createPortal(
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-6" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>{panel}</div>,
+    <div className="fixed inset-0 z-[70] flex items-center justify-center app-scrim motion-scrim p-6" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>{panel}</div>,
     document.body,
   );
 }

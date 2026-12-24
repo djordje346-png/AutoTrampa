@@ -139,7 +139,7 @@ export default function Footer({ hideDesktopHeader = false }: { hideDesktopHeade
                 }}
                 aria-label={count > 0 ? `${label}, ${count} ${badgeLabel}` : label}
                 aria-current={active ? 'page' : undefined}
-                className={`relative flex min-h-[44px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1.5 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
+                className={`relative flex min-h-[44px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-lg px-1 py-1.5 transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
                   active ? 'text-brand-500' : 'text-brand-dark-secondary hover:text-brand-dark-primary'
                 }`}
               >

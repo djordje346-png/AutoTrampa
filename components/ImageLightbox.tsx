@@ -147,7 +147,7 @@ export function ImageLightbox({
             onClick={(e) => { e.stopPropagation(); goPrev(); }}
           >
             <button
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/5 backdrop-blur-sm flex items-center justify-center text-white/60 hover:text-white hover:bg-white/15 transition-all"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/5 backdrop-blur-sm flex items-center justify-center text-white/60 hover:text-white hover:bg-white/15 transition"
               aria-label="Prethodna slika"
             >
               <ChevronLeft size={20} />
@@ -158,7 +158,7 @@ export function ImageLightbox({
             onClick={(e) => { e.stopPropagation(); goNext(); }}
           >
             <button
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/5 backdrop-blur-sm flex items-center justify-center text-white/60 hover:text-white hover:bg-white/15 transition-all"
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/5 backdrop-blur-sm flex items-center justify-center text-white/60 hover:text-white hover:bg-white/15 transition"
               aria-label="Sledeća slika"
             >
               <ChevronRight size={20} />
@@ -201,7 +201,7 @@ export function ImageLightbox({
               onClick={() => onIndexChange(i)}
               aria-label={`Prikaži sliku ${i + 1}`}
               aria-pressed={i === index}
-              className={`h-2 rounded-full transition-all ${
+              className={`h-2 rounded-full transition ${
                 i === index ? 'w-6 bg-brand-500' : 'w-2 bg-white/50'
               }`}
             />

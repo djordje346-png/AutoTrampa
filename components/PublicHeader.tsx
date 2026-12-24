@@ -98,7 +98,7 @@ export default function PublicHeader({ onAddCar, onSignIn, onRegister, landing =
       {menuOpen && (
         <>
           {/* Dims the page behind the open menu; a tap on it closes the menu. */}
-          <div aria-hidden="true" onClick={closeMenu} className="fixed inset-x-0 bottom-0 top-16 -z-10 bg-black/50 lg:hidden" />
+          <div aria-hidden="true" onClick={closeMenu} className="fixed inset-x-0 bottom-0 top-16 -z-10 app-scrim motion-scrim lg:hidden" />
           <nav ref={mobileMenuRef} id="public-mobile-menu" aria-label="Mobilni meni" className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-b border-brand-dark bg-brand-dark px-4 pb-5 pt-2 lg:hidden">
             <div className="mx-auto flex max-w-7xl flex-col">
               <a href={howHref} aria-current={!isSearch && activeSection === 'how' ? 'location' : undefined} onClick={() => { setActiveSection('how'); closeMenu(); }} className="carbon-nav-link carbon-menu-link">Kako funkcioniše</a>

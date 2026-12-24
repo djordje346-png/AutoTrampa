@@ -394,10 +394,10 @@
     -webkit-backdrop-filter: blur(6px);
     backdrop-filter: blur(6px);
     color: white;
-    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, scale 160ms var(--ease-out);
   }
   .listing-overlay-button::after { content: ""; position: absolute; inset: -4px; border-radius: 9999px; }
-  .listing-overlay-button:hover { background: rgb(15 23 42 / .5); }
+  @media (hover: hover) and (pointer: fine) { .listing-overlay-button:hover:not(.is-active) { background: rgb(15 23 42 / .5); } }
   .listing-overlay-button.is-active { background: hsl(var(--primary)); border-color: hsl(var(--primary)); color: hsl(var(--control-foreground)); }
   .listing-overlay-button:disabled { opacity: .5; }
   .listing-overlay-button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 4px hsl(var(--primary)); }
@@ -412,7 +412,7 @@
     border-radius: 9999px;
     background: rgb(0 0 0 / 0.65);
     color: white;
-    transition: background-color 160ms ease;
+    transition: background-color 160ms ease, scale 160ms var(--ease-out);
   }
   .listing-photo-control:hover { background: rgb(0 0 0 / 0.85); }
   /* Keep image compositing inside the same curve throughout hover zoom. */
@@ -636,13 +636,15 @@
   color: hsl(var(--primary-foreground));
   font-weight: 700;
   box-shadow: 0 2px 4px rgb(0 0 0 / 0.10), 0 8px 18px rgb(0 0 0 / 0.08);
-  transition: transform 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+  transition: transform 160ms ease, scale 160ms var(--ease-out), background-color 160ms ease, box-shadow 160ms ease;
 }
 
-.btn-primary:hover:not(:disabled) {
-  transform: translateY(-1px);
-  background-color: hsl(var(--brand-hover));
-  box-shadow: 0 3px 6px rgb(0 0 0 / 0.12), 0 10px 22px rgb(0 0 0 / 0.12);
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover:not(:disabled) {
+    transform: translateY(-1px);
+    background-color: hsl(var(--brand-hover));
+    box-shadow: 0 3px 6px rgb(0 0 0 / 0.12), 0 10px 22px rgb(0 0 0 / 0.12);
+  }
 }
 
 .btn-primary:active:not(:disabled) {
@@ -704,15 +706,17 @@ button, a {
   .carbon-header-cta {
     border-radius: 8px;
     font-weight: 700;
-    transition-property: transform, background-color, box-shadow;
+    transition-property: transform, scale, background-color, box-shadow;
     transition-duration: 200ms;
     transition-timing-function: ease;
   }
 
-  :where(button, a).bg-primary:hover:not(:disabled),
-  :where(button, a).bg-brand:hover:not(:disabled),
-  .carbon-header-cta:hover {
-    transform: translateY(-2px);
+  @media (hover: hover) and (pointer: fine) {
+    :where(button, a).bg-primary:hover:not(:disabled),
+    :where(button, a).bg-brand:hover:not(:disabled),
+    .carbon-header-cta:hover {
+      transform: translateY(-2px);
+    }
   }
 
   :where(button, a).bg-primary:active:not(:disabled),
@@ -755,7 +759,7 @@ button, a {
 :where(button, a)[class*="bg-primary"]:not([class*="aspect-"]):not([class*="inset-"]),
 :where(button, a).btn-primary {
   font-weight: 700;
-  transition-property: background-color, color, border-color, box-shadow, transform;
+  transition-property: background-color, color, border-color, box-shadow, transform, scale;
   transition-duration: 200ms;
 }
 
@@ -819,3 +823,49 @@ textarea {
     font-size: 16px !important;
   }
 }
+
+/* ---------- Motion ----------
+   Small, quick and only in answer to the user: a press, a sheet, a photo that arrived.
+   `prefers-reduced-motion` above switches all of it off. */
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* Controls give way slightly under the finger. `scale` is separate from `transform`,
+   so centred and rotated buttons keep their position. Full-width rows and photos stay still. */
+button:not(:disabled):not([class*="text-left"]):not([class*="inset-"]):not([role="switch"]):active,
+a.btn-primary:active,
+a[class*="bg-brand-500"]:active,
+.carbon-header-cta:active {
+  scale: 0.97;
+}
+.listing-overlay-button:not(:disabled):active,
+.listing-photo-control:not(:disabled):active { scale: 0.9; }
+
+/* Colour, not opacity: some panels sit inside their backdrop and must stay solid. */
+@keyframes scrim-in { from { background-color: transparent; } }
+@keyframes sheet-up { from { transform: translateY(100%); } }
+@keyframes dialog-in { from { opacity: 0; transform: scale(0.97); } }
+@keyframes heart-pop { 40% { scale: 1.35; } }
+
+/* One backdrop for every sheet and dialog. */
+.app-scrim { background-color: hsl(var(--surface-brand-dark) / 0.55); }
+.dark .app-scrim { background-color: rgb(0 0 0 / 0.6); }
+.motion-scrim { animation: scrim-in 200ms ease backwards; }
+/* From the bottom edge on a phone, in place on wider screens. */
+.motion-sheet { animation: sheet-up 280ms var(--ease-drawer) backwards; }
+@media (min-width: 640px) { .motion-sheet { animation: dialog-in 200ms var(--ease-out) backwards; } }
+.motion-sheet-full { animation: sheet-up 280ms var(--ease-drawer) backwards; }
+.motion-dialog { animation: dialog-in 200ms var(--ease-out) backwards; }
+.motion-dropdown { transform-origin: top; animation: dialog-in 160ms var(--ease-out) backwards; }
+.motion-heart { animation: heart-pop 320ms var(--ease-out); }
+
+.motion-photo { transition: opacity 250ms ease, transform 500ms var(--ease-out); }
+.motion-photo[data-loading] { opacity: 0; }
+
+/* Lista / Svajp: the two screens each have their own switch, so the pill slides in from the other side. */
+@keyframes pill-from-left { from { transform: translateX(-100%); } }
+@keyframes pill-from-right { from { transform: translateX(100%); } }
+.motion-pill-swipe { animation: pill-from-left 220ms var(--ease-out) backwards; }
+.motion-pill-grid { animation: pill-from-right 220ms var(--ease-out) backwards; }

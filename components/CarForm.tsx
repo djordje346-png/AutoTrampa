@@ -149,7 +149,7 @@ export default function CarFormComponent({
       onKeyDown={(event) => {
         if (event.key === 'Escape' && !event.defaultPrevented) onCancel();
       }}
-      className="fixed inset-0 z-[2147483647] flex h-[100dvh] w-screen items-center justify-center overflow-hidden bg-black/55 p-0 backdrop-blur-[2px] sm:p-4"
+      className="fixed inset-0 z-[2147483647] flex h-[100dvh] w-screen items-center justify-center overflow-hidden app-scrim motion-scrim p-0 sm:p-4"
       style={{
         position: 'fixed',
         inset: 0,
@@ -158,7 +158,7 @@ export default function CarFormComponent({
         zIndex: 2147483647,
       }}
     >
-      <div className="flex h-full w-full flex-col overflow-hidden bg-app dark:bg-app sm:h-[94dvh] sm:max-h-[800px] sm:max-w-[960px] sm:rounded-2xl sm:border sm:border-surface sm:shadow-2xl dark:sm:border-surface">
+      <div className="motion-sheet flex h-full w-full flex-col overflow-hidden bg-app dark:bg-app sm:h-[94dvh] sm:max-h-[800px] sm:max-w-[960px] sm:rounded-2xl sm:border sm:border-surface sm:shadow-2xl dark:sm:border-surface">
         <header className="safe-top shrink-0 border-b border-surface bg-app dark:border-surface dark:bg-app">
           <div className="mx-auto w-full max-w-[880px] px-4 pb-3 pt-3 sm:px-6 sm:pt-4">
             <div className="flex items-center justify-between gap-4">
@@ -172,7 +172,7 @@ export default function CarFormComponent({
                 type="button"
                 onClick={onCancel}
                 aria-label="Zatvori"
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-surface bg-elevated text-app-secondary transition-all hover:border-brand-500/40 hover:bg-hover-surface hover:text-app-primary dark:border-surface"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-surface bg-elevated text-app-secondary transition hover:border-brand-500/40 hover:bg-hover-surface hover:text-app-primary dark:border-surface"
               >
                 <X size={18} aria-hidden="true" />
               </button>
@@ -242,7 +242,7 @@ export default function CarFormComponent({
                 <button
                   type="button"
                   onClick={onCancel}
-                  className="h-11 flex-1 rounded-xl border border-surface bg-elevated px-4 text-sm font-semibold text-app-secondary transition-all hover:border-brand-500/40 hover:bg-hover-surface hover:text-app-primary active:scale-[0.98] dark:border-surface sm:flex-none sm:min-w-36"
+                  className="h-11 flex-1 rounded-xl border border-surface bg-elevated px-4 text-sm font-semibold text-app-secondary transition hover:border-brand-500/40 hover:bg-hover-surface hover:text-app-primary dark:border-surface sm:flex-none sm:min-w-36"
                 >
                   Otkaži
                 </button>
@@ -255,7 +255,7 @@ export default function CarFormComponent({
                 <button
                   type="button"
                   onClick={previousStep}
-                  className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-surface bg-elevated px-4 text-sm font-semibold text-app-secondary transition-all hover:border-brand-500/40 hover:bg-hover-surface hover:text-app-primary active:scale-[0.98] dark:border-surface sm:flex-none sm:min-w-36"
+                  className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-surface bg-elevated px-4 text-sm font-semibold text-app-secondary transition hover:border-brand-500/40 hover:bg-hover-surface hover:text-app-primary dark:border-surface sm:flex-none sm:min-w-36"
                 >
                   <ChevronLeft size={16} aria-hidden="true" /> Nazad
                 </button>

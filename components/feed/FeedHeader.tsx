@@ -23,7 +23,7 @@ export function FeedHeader({ feed }: { feed: FeedState }) {
                 {showTrade && cars.length === 0 ? (
                   <button
                     onClick={handleAddListing}
-                    className="flex flex-shrink-0 items-center gap-2 rounded-xl border border-brand-500/30 bg-brand-500/10 px-3 py-2 text-xs font-semibold text-brand-text transition-all hover:bg-brand-500/15"
+                    className="flex flex-shrink-0 items-center gap-2 rounded-xl border border-brand-500/30 bg-brand-500/10 px-3 py-2 text-xs font-semibold text-brand-text transition hover:bg-brand-500/15"
                     aria-label="Dodaj auto u svoju garažu"
                   >
                     <Plus size={15} />
@@ -33,7 +33,7 @@ export function FeedHeader({ feed }: { feed: FeedState }) {
                 <div className={`relative min-w-0 max-w-[calc(100%-5.5rem)] shrink-0 ${viewMode === 'grid' ? 'lg:hidden' : ''}`} ref={selectorRef}>
                   <button
                     onClick={() => setSelectorOpen(p => !p)}
-                    className="flex max-w-full min-w-0 items-center gap-2 bg-elevated hover:bg-hover-surface rounded-xl pl-2 pr-2.5 py-1.5 transition-all duration-200 border border-surface dark:border-surface"
+                    className="flex max-w-full min-w-0 items-center gap-2 bg-elevated hover:bg-hover-surface rounded-xl pl-2 pr-2.5 py-1.5 transition duration-200 border border-surface dark:border-surface"
                     aria-label="Izaberi vozilo"
                   >
                     {mounted && selectedCar ? (
@@ -72,7 +72,7 @@ export function FeedHeader({ feed }: { feed: FeedState }) {
                             <button
                               key={car.id}
                               onClick={() => { selectCar(car.id); setSelectorOpen(false); }}
-                              className={`w-full flex items-center gap-2.5 rounded-xl p-2 transition-all duration-150 text-left ${
+                              className={`w-full flex items-center gap-2.5 rounded-xl p-2 transition duration-150 text-left ${
                                 isActive ? 'bg-brand-500/10' : 'hover:bg-hover-surface'
                               }`}
                             >
@@ -95,7 +95,7 @@ export function FeedHeader({ feed }: { feed: FeedState }) {
                       <div className="border-t border-surface dark:border-surface p-2">
                         <button
                           onClick={() => { setSelectorOpen(false); handleAddListing(); }}
-                          className="w-full flex items-center justify-center gap-2 text-brand-text text-xs font-semibold rounded-xl py-2.5 border border-dashed border-surface dark:border-surface hover:bg-hover-surface transition-all"
+                          className="w-full flex items-center justify-center gap-2 text-brand-text text-xs font-semibold rounded-xl py-2.5 border border-dashed border-surface dark:border-surface hover:bg-hover-surface transition"
                         >
                           <Plus size={15} />
                           Dodaj vozilo

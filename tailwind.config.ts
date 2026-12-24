@@ -2,6 +2,8 @@ import type { Config } from 'tailwindcss';
 
 const config: Config = {
   darkMode: ['class'],
+  // A tap leaves :hover behind on touch screens, so hover styles need a real pointer.
+  future: { hoverOnlyWhenSupported: true },
   content: [
     './pages/**/*.{js,ts,jsx,tsx,mdx}',
     './components/**/*.{js,ts,jsx,tsx,mdx}',
@@ -96,6 +98,11 @@ const config: Config = {
           600: 'hsl(var(--brand-hover) / <alpha-value>)',
           700: 'hsl(var(--brand-pressed) / <alpha-value>)',
         },
+      },
+      // `scale` is the press feedback in globals.css; every transitioning control eases it.
+      transitionProperty: {
+        DEFAULT: 'color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, scale, filter, backdrop-filter',
+        colors: 'color, background-color, border-color, text-decoration-color, fill, stroke, scale',
       },
       keyframes: {
         'accordion-down': {
