@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ReportListingSheet } from '@/components/ReportListingSheet';
@@ -356,7 +356,8 @@ export default function CarDetail({ car: listing }: { car: Car }) {
             {car.ownerId && !traded && <OwnerWishes carId={car.id} isOwner={isOwner} className={CARD} />}
             {specs.length > 0 && <section className={CARD}>
               <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"><h2 className="text-lg font-semibold text-app-primary">Osnovne informacije</h2>{condition && <p className="text-xs text-app-secondary">Stanje: <span className="font-medium text-app-primary">{condition}</span></p>}</div>
-              <dl className={styles.specs}>
+              {/* Wide screens: as many columns as give even rows, so no field is left on its own. */}
+              <dl className={styles.specs} style={{ '--spec-cols': specs.length <= 5 ? specs.length : specs.length === 6 || specs.length === 9 ? 3 : 4 } as CSSProperties}>
                 {specs.map(({icon:Icon,label,value}) => <div key={label} className={styles.spec}><dt className="text-[13px] leading-5 text-app-muted"><Icon size={23} strokeWidth={1.7} className={`${styles.specIcon} text-app-secondary`} aria-hidden="true" />{label}</dt><dd className="break-words text-base font-semibold leading-6 text-app-primary">{value}</dd></div>)}
               </dl>
             </section>}
