@@ -154,7 +154,6 @@ export default function SearchClient() {
             update={updateFilters}
             count={results.length}
             askForCar={authReady && !badgeCar && !showTrade}
-            prices={marketplaceCars.map(car => car.price)}
             myPrice={badgeCar?.price ?? null}
             onClose={() => setPanelOpen(false)}
             onReset={hasFilters ? () => resetFilters() : undefined}

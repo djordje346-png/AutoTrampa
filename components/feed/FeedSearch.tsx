@@ -39,7 +39,6 @@ export function FeedSearch({ feed }: { feed: FeedState }) {
           update={(patch) => { updateFilters(patch); setSwipeIndex(0); }}
           count={filteredCars.length}
           askForCar={false}
-          prices={feed.marketplaceCars.map(car => car.price)}
           myPrice={feed.selectedCar?.price ?? null}
           onReset={active > 0 ? () => { resetFilters(); setSwipeIndex(0); } : undefined}
           onClose={() => setOpen(false)}

@@ -417,15 +417,6 @@
   .listing-photo-control:hover { background: rgb(0 0 0 / 0.85); }
   /* Keep image compositing inside the same curve throughout hover zoom. */
   .listing-card { transform: translateZ(0); }
-  /* Two native ranges on one line; only their thumbs take the pointer. */
-  .range-pair { position: relative; height: 28px; }
-  .range-pair::before, .range-track { content: ''; position: absolute; top: 0; height: 4px; border-radius: 4px; }
-  .range-pair::before { left: 0; right: 0; background: rgb(255 255 255 / .15); }
-  .range-track { background: hsl(var(--primary)); z-index: 1; }
-  .range-pair input { position: absolute; top: -12px; left: -14px; width: calc(100% + 28px); height: 28px; margin: 0; appearance: none; -webkit-appearance: none; background: transparent; pointer-events: none; z-index: 2; }
-  .range-pair input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border-radius: 999px; background: #fff; border: 6px solid hsl(var(--primary)); pointer-events: auto; cursor: grab; }
-  .range-pair input::-moz-range-thumb { width: 16px; height: 16px; border-radius: 999px; background: #fff; border: 6px solid hsl(var(--primary)); pointer-events: auto; cursor: grab; }
-  .range-pair input:focus-visible::-webkit-slider-thumb { outline: 2px solid #fff; outline-offset: 2px; }
   /* One card, two densities: narrow (two per row on phones) and wide. */
   .listing-photo { aspect-ratio: 4 / 3; }
   .listing-facts > span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
