@@ -155,6 +155,7 @@ export default function SearchClient() {
             count={results.length}
             askForCar={authReady && !badgeCar && !showTrade}
             onClose={() => setPanelOpen(false)}
+            onReset={hasFilters ? () => resetFilters() : undefined}
           />
         )}
         </div>
