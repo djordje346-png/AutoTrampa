@@ -15,7 +15,7 @@ export function FeedHeader({ feed }: { feed: FeedState }) {
   return (
     <>
         {/* Header */}
-        <div hidden={viewMode === 'swipe'} className="app-page-header safe-top lg:static lg:border-0 lg:bg-transparent lg:shadow-none">
+        <div hidden={viewMode === 'swipe' || Boolean(selectedCar)} className="app-page-header safe-top lg:static lg:border-0 lg:bg-transparent lg:shadow-none">
           <header className="app-container hidden py-3 lg:block">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex min-w-0 w-full items-center justify-between gap-2 sm:w-auto sm:justify-end">

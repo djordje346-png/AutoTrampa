@@ -32,7 +32,7 @@ export function FeedGrid({ feed }: { feed: FeedState }) {
                       <p className="text-xs text-app-secondary">Oba vlasnika traže model koji drugi nudi. Ovo još nije potvrđen dogovor.</p>
                     </div>
                   </div>
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 desktop:gap-5">
+                  <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3 desktop:grid-cols-4">
                     {grid.smart.map(car => (
                       <MarketplaceV13Card
                         key={car.id}
@@ -56,7 +56,7 @@ export function FeedGrid({ feed }: { feed: FeedState }) {
                 /* Placeholder cards while the first request is in flight: real
                    listings arrive after the demo seed and sort to the front, so
                    without this the grid visibly jumps under the reader. */
-                <div className="grid grid-cols-1 gap-4 pb-4 sm:grid-cols-2 lg:gap-5 lg:grid-cols-3 desktop:gap-5">
+                <div className="grid grid-cols-2 gap-2.5 pb-4 sm:gap-4 lg:grid-cols-3 desktop:grid-cols-4">
                   {Array.from({ length: 6 }).map((_, i) => (
                     <div
                       key={i}
@@ -77,7 +77,7 @@ export function FeedGrid({ feed }: { feed: FeedState }) {
                 </div>
               )}
             {marketplaceReady && (
-              <div id="listing-results" className="grid scroll-mt-24 grid-cols-1 gap-4 pb-4 sm:grid-cols-2 lg:grid-cols-3 desktop:gap-5">
+              <div id="listing-results" className="grid scroll-mt-24 grid-cols-2 gap-2.5 pb-4 sm:gap-4 lg:grid-cols-3 desktop:grid-cols-4">
             {pagination.items.map((car, index) => {
               const tl = showTrade ? getTradeLabel(selectedCar, car) : null;
               const globalIndex = (pagination.page - 1) * LISTINGS_PER_PAGE + index;
