@@ -7,7 +7,6 @@ import { Menu, X } from 'lucide-react';
 import BrandLockup from '@/components/BrandLockup';
 
 interface PublicHeaderProps {
-  landing?: boolean;
   /** Phones keep the bottom bar instead (personal screens seen by a guest). */
   desktopOnly?: boolean;
   onAddCar: () => void;
@@ -15,7 +14,7 @@ interface PublicHeaderProps {
   onRegister: () => void;
 }
 
-export default function PublicHeader({ onAddCar, onSignIn, onRegister, landing = false, desktopOnly = false }: PublicHeaderProps) {
+export default function PublicHeader({ onAddCar, onSignIn, onRegister, desktopOnly = false }: PublicHeaderProps) {
   const pathname = useAppPathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<string | null>(null);
@@ -80,7 +79,8 @@ export default function PublicHeader({ onAddCar, onSignIn, onRegister, landing =
         </div>
 
         <div className="flex items-center gap-2 lg:hidden">
-          <button type="button" onClick={onAddCar} className="carbon-header-cta !px-3 text-sm">Dodaj auto</button>
+          {/* Members need a way in at a glance; adding a car leads the menu and the page itself. */}
+          <button type="button" onClick={onSignIn} className="carbon-nav-link border border-brand-dark !text-brand-dark-primary">Prijavi se</button>
           <button
             type="button"
             ref={menuButtonRef}
@@ -105,8 +105,8 @@ export default function PublicHeader({ onAddCar, onSignIn, onRegister, landing =
               <Link href="/zamena" aria-current={pathname === '/zamena' ? 'page' : undefined} onClick={closeMenu} className="carbon-nav-link carbon-menu-link">Šta mogu da dobijem</Link>
               <Link href="/search" aria-current={isSearch ? 'page' : undefined} onClick={closeMenu} className="carbon-nav-link carbon-menu-link">Oglasi</Link>
               <Link href="/safety" aria-current={pathname === '/safety' ? 'page' : undefined} onClick={closeMenu} className="carbon-nav-link carbon-menu-link">Bezbedna zamena</Link>
-              <button type="button" onClick={() => { closeMenu(); onSignIn(); }} className="carbon-nav-link carbon-menu-link">Prijavi se</button>
-              {!landing && <button type="button" onClick={() => { closeMenu(); onRegister(); }} className="carbon-header-cta mt-4 w-full">Registruj se</button>}
+              <button type="button" onClick={() => { closeMenu(); onRegister(); }} className="carbon-nav-link carbon-menu-link">Registruj se</button>
+              <button type="button" onClick={() => { closeMenu(); (onAddCar ?? onRegister)(); }} className="carbon-header-cta mt-4 w-full">Dodaj auto</button>
             </div>
           </nav>
         </>
