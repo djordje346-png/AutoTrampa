@@ -38,6 +38,7 @@ export function FeedSearch({ feed }: { feed: FeedState }) {
           filters={filters}
           update={(patch) => { updateFilters(patch); setSwipeIndex(0); }}
           count={filteredCars.length}
+          nearCount={feed.nearCount}
           askForCar={false}
           myPrice={feed.selectedCar?.price ?? null}
           onReset={active > 0 ? () => { resetFilters(); setSwipeIndex(0); } : undefined}

@@ -16,7 +16,8 @@ import { useActiveOfferIds } from '@/hooks/use-offers';
 import { useAuth } from '@/hooks/use-auth';
 import { countActiveFilters, useSearchPrefs, useDistanceNeedsCity } from '@/hooks/use-search-prefs';
 import { hasCityCoordinates } from '@/lib/city-coordinates';
-import { filterCars, getAlternativeCars } from '@/hooks/use-filtered-cars';
+import { FarDivider } from '@/components/FarDivider';
+import { farStart, filterCars, getAlternativeCars, nearTest } from '@/hooks/use-filtered-cars';
 import { matchesCarPreferences, partitionByPreferences, realFirst } from '@/lib/listing-ranking';
 import { usePreferences } from '@/hooks/use-preferences';
 import { useMarketplace } from '@/hooks/use-marketplace';
@@ -87,6 +88,10 @@ export default function SearchClient() {
     () => [...results, ...alternativeCars, ...outsideCars],
     [results, alternativeCars, outsideCars],
   );
+  const homeCity = selectedCar?.city ?? '';
+  const farStartIndex = farStart(results, filters, homeCity);
+  const near = nearTest(filters, homeCity);
+  const nearCount = near ? results.filter(near).length : null;
   const alternativesStart = alternativeCars.length > 0 ? results.length : null;
   const outsideStart = outsideCars.length > 0 ? results.length + alternativeCars.length : null;
 
@@ -153,6 +158,7 @@ export default function SearchClient() {
             filters={filters}
             update={updateFilters}
             count={results.length}
+            nearCount={nearCount}
             askForCar={authReady && !badgeCar && !showTrade}
             myPrice={badgeCar?.price ?? null}
             onClose={() => setPanelOpen(false)}
@@ -216,6 +222,7 @@ export default function SearchClient() {
             const startsOutside = globalIndex === outsideStart;
             return (
               <div key={car.id} className="contents">
+                {globalIndex === farStartIndex && filters.maxDistance != null && <FarDivider hasNear={globalIndex > 0} km={filters.maxDistance} />}
                 {startsAlternatives && (
                   <div className="col-span-full rounded-xl border border-surface bg-elevated/50 px-4 py-3" role="status">
                     <p className="text-[13px] font-semibold text-app-primary">

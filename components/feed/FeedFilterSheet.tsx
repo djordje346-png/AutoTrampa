@@ -15,6 +15,7 @@ export function FeedFilterSheet({ feed }: { feed: FeedState }) {
       filters={filters}
       update={(patch) => { updateFilters(patch); setSwipeIndex(0); }}
       count={filteredCars.length}
+      nearCount={feed.nearCount}
       askForCar={false}
       myPrice={selectedCar?.price ?? null}
       onReset={activeFilters > 0 || filters.query.trim() ? () => { resetFilters(); setSwipeIndex(0); } : undefined}

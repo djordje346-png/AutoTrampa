@@ -86,8 +86,9 @@ a sparse search never relax the price limit.
 There is one filter panel, `components/SearchPanel.tsx`, used by the feed, Pretraga and Svajp
 (`overlay`). Listing counts take their noun from `listingsWord()` in `lib/cars.ts`.
 
-"Koliko daleko?" (`maxDistance`) is a real search filter: kilometres from the selected garage car's city, null =
-all of Serbia, hidden without such a city, never relaxed by alternatives. Cards show the distance (`fromCity`).
+"Prvo oglasi u blizini" (`maxDistance`) orders, it never hides: listings within that many kilometres of the selected
+garage car's city come first in the chosen sort, then `FarDivider` and the rest. It is not counted as a filter and is
+hidden without a known city. Cards show the distance (`fromCity`).
 `car_swap_preferences.radius_km` is always written as 550 so it no longer limits smart swaps.
 
 Two different questions, kept apart on purpose:

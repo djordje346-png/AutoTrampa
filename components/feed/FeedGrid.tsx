@@ -5,13 +5,14 @@ import { HeartHandshake } from 'lucide-react';
 import { getTradeLabel } from '@/lib/trade';
 import MarketplaceV13Card from '@/components/MarketplaceV13Card';
 import ListingPagination from '@/components/ListingPagination';
+import { FarDivider } from '@/components/FarDivider';
 import { ViewSwitch } from '@/components/feed/ViewSwitch';
 import { LISTINGS_PER_PAGE } from '@/hooks/use-listing-pagination';
 import type { FeedState } from '@/components/feed/use-feed-state';
 
 /** Grid mode: listing cards, alternatives and pagination. */
 export function FeedGrid({ feed }: { feed: FeedState }) {
-  const { marketplaceReady, selectedCar, saved, isLoggedIn, toggleSave, activeOfferIds, openMessage, messagingId, viewMode, setSwipeIndex, preferences, filteredCars, outsidePreferenceCars, grid, pagination, activeCarName, openOffer, showTrade } = feed;
+  const { marketplaceReady, selectedCar, saved, isLoggedIn, toggleSave, activeOfferIds, openMessage, messagingId, viewMode, setSwipeIndex, preferences, filters, filteredCars, outsidePreferenceCars, grid, pagination, activeCarName, openOffer, showTrade } = feed;
 
   return (
     <>
@@ -91,6 +92,7 @@ export function FeedGrid({ feed }: { feed: FeedState }) {
               const startsOutside = globalIndex === grid.outsideStartIndex;
               return (
                 <div key={car.id} className="contents">
+                  {globalIndex === grid.farStartIndex && filters.maxDistance != null && <FarDivider hasNear={globalIndex > 0 || grid.smart.some(car => feed.isNear?.(car))} km={filters.maxDistance} />}
                   {startsAlternatives && (
                     <div className="col-span-full rounded-xl border border-surface bg-elevated/50 px-4 py-3" role="status">
                       <p className="text-[13px] font-semibold text-app-primary">

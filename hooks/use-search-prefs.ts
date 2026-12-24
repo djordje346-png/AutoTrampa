@@ -24,7 +24,7 @@ export interface SearchFilters {
   /** Legacy mileage settings retained only for compatibility with other consumers. */
   kmMin: number | null;
   kmMax: number | null;
-  /** Kilometres from the city of the selected garage car. null = all of Serbia. */
+  /** Listings this near (km) to the selected garage car's city come first; the rest follow. An order, not a filter. */
   maxDistance: number | null;
   /** Only automatic gearboxes (Automatik quick filter). */
   automaticOnly: boolean;
@@ -66,7 +66,6 @@ export function countActiveFilters(filters: SearchFilters, includeQuery = false)
   if (filters.priceMin != null || filters.priceMax != null) count += 1;
   if (filters.yearMin != null || filters.yearMax != null) count += 1;
   if (filters.displacementMin != null || filters.displacementMax != null) count += 1;
-  if (filters.maxDistance != null) count += 1;
   if (filters.automaticOnly) count += 1;
   if (includeQuery && filters.query.trim()) count += 1;
   return count;
