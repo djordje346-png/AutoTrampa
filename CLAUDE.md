@@ -73,6 +73,8 @@ With a garage car, "Koliko možeš da doplatiš?" in the filter sheet writes tha
 (`noTopUp`/`budget`), the same value "Uslovi zamene" edits; it is not a search filter. The counts
 in the feed band count matches only, so they agree with "Prikaži N oglasa". Alternatives shown for
 a sparse search never relax the price limit.
+There is one filter panel, `components/SearchPanel.tsx`, used by the feed, Pretraga and Svajp
+(`overlay`). Listing counts take their noun from `listingsWord()` in `lib/cars.ts`.
 
 Two different questions, kept apart on purpose:
 

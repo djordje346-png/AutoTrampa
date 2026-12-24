@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { ArrowRight, ChevronDown, X } from 'lucide-react';
 import { BRAND_NAMES, CAR_BRANDS, brandLabel, modelLabel } from '@/lib/car-brands';
 import { toast } from 'sonner';
-import { formatEuro } from '@/lib/cars';
+import { formatEuro, listingsWord } from '@/lib/cars';
 import { useGarage } from '@/hooks/use-garage';
 import { usePreferences } from '@/hooks/use-preferences';
 import { fuelLabel } from '@/lib/labels';
@@ -50,13 +50,15 @@ interface SearchPanelProps {
   onClose: () => void;
   onReset?: () => void;
   className?: string;
+  /** Covers the page on wide screens too, for Svajp which has no bar to hang from. */
+  overlay?: boolean;
 }
 
 /**
  * The filters behind "Pretraga i filteri": a full-screen sheet on a phone, a
  * panel under the bar on a wide screen.
  */
-export default function SearchPanel({ id, filters, update, count, askForCar, myPrice, onClose, onReset, className = '' }: SearchPanelProps) {
+export default function SearchPanel({ id, filters, update, count, askForCar, myPrice, onClose, onReset, className = '', overlay = false }: SearchPanelProps) {
   const number = (raw: string) => (raw === '' ? null : Math.max(0, Number(raw)));
   const models = filters.brand ? CAR_BRANDS[filters.brand] ?? [] : [];
   // Only ever rendered after a click, so the window is there to measure.
@@ -71,7 +73,7 @@ export default function SearchPanel({ id, filters, update, count, askForCar, myP
   }, []);
 
   useEffect(() => {
-    if (!phone) return;
+    if (!phone && !overlay) return;
     const previous = document.body.style.overflow;
     const opener = document.activeElement as HTMLElement | null;
     document.body.style.overflow = 'hidden';
@@ -80,7 +82,15 @@ export default function SearchPanel({ id, filters, update, count, askForCar, myP
       document.body.style.overflow = previous;
       opener?.focus?.({ preventScroll: true });
     };
-  }, [phone]);
+  }, [phone, overlay]);
+
+  const modal = phone || overlay;
+  useEffect(() => {
+    if (!overlay) return;
+    const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', escape);
+    return () => document.removeEventListener('keydown', escape);
+  }, [overlay, onClose]);
 
   const [openRow, setOpenRow] = useState<string | null>(null);
   const { selectedCar } = useGarage();
@@ -92,11 +102,13 @@ export default function SearchPanel({ id, filters, update, count, askForCar, myP
   const question = myPrice === null ? 'Koliko najviše sme da vredi?' : 'Koliko možeš da doplatiš?';
   const amounts = myPrice === null ? [3000, 5000, 10000] : [0, 1000, 3000];
   // The most that may be paid on top, or the highest price; undefined = nothing in this list.
-  const chosen: number | null | undefined = saved
+  const [pending, setPending] = useState<number | null | undefined>(undefined);
+  const stored: number | null | undefined = saved
     ? preferences.tradePreference !== 'all' ? undefined
       : preferences.noTopUp ? 0 : preferences.budget || null
     : filters.priceMin !== null ? undefined
       : filters.priceMax === null ? null : filters.priceMax - (myPrice ?? 0);
+  const chosen = pending !== undefined ? pending : stored;
   if (saved && chosen && !amounts.includes(chosen)) amounts.push(chosen);
   const limits = [...amounts.sort((a, b) => a - b), null];
   const limitLabel = (amount: number | null) => amount === null ? 'Svejedno' : amount === 0 ? 'Ništa' : `do ${formatEuro(amount)}`;
@@ -106,8 +118,10 @@ export default function SearchPanel({ id, filters, update, count, askForCar, myP
       update({ priceMin: null, priceMax: amount === null ? null : (myPrice ?? 0) + amount });
       return;
     }
+    setPending(amount);
     const result = await savePreferences({ tradePreference: 'all', minReceived: 0, noTopUp: amount === 0, budget: amount });
     if (!result.ok) toast.error(result.message || 'Uslovi nisu sačuvani. Pokušaj ponovo.');
+    setPending(undefined);
   }
 
   const brandValue = [filters.brand ? brandLabel(filters.brand) : null, filters.model ? modelLabel(filters.model) : null, filters.query.trim() || null].filter(Boolean).join(' ') || null;
@@ -143,14 +157,16 @@ export default function SearchPanel({ id, filters, update, count, askForCar, myP
       id={id}
       ref={sheet}
       tabIndex={-1}
-      role={phone ? 'dialog' : undefined}
-      aria-modal={phone || undefined}
+      role={modal ? 'dialog' : undefined}
+      aria-modal={modal || undefined}
       aria-label="Pretraga i filteri"
       className={phone
-        ? 'fixed inset-0 z-[70] flex flex-col bg-card-surface outline-none'
-        : `flex max-h-[max(360px,calc(100vh-330px))] flex-col lg:!right-auto lg:!w-[440px] overflow-hidden rounded-2xl border border-surface bg-card-surface outline-none ${className}`}
+        ? 'fixed inset-0 z-[70] flex flex-col bg-card-surface !outline-none'
+        : overlay
+          ? 'flex max-h-[85vh] w-[440px] flex-col overflow-hidden rounded-2xl border border-surface bg-card-surface shadow-2xl !outline-none'
+          : `flex max-h-[max(360px,calc(100vh-330px))] flex-col lg:!right-auto lg:!w-[440px] overflow-hidden rounded-2xl border border-surface bg-card-surface outline-none ${className}`}
     >
-      {phone && (
+      {modal && (
         <div className="safe-top shrink-0 bg-brand-dark">
           <div className="flex min-h-[60px] items-center gap-2 px-4">
             <h2 className="mr-auto text-lg font-extrabold text-brand-dark-primary">Filteri</h2>
@@ -172,7 +188,13 @@ export default function SearchPanel({ id, filters, update, count, askForCar, myP
               <button key={amount ?? 'any'} type="button" aria-pressed={chosen === amount} disabled={saved && !preferencesReady} onClick={() => { void choose(amount); }} className={`${chip(chosen === amount)} !rounded-xl !text-[14px] min-h-[48px]`}>{limitLabel(amount)}</button>
             ))}
           </div>
-          {saved && <p className="mt-2 text-[12px] text-app-muted">Pamti se za ovaj auto, isto kao u „Uslovi zamene“.</p>}
+          {saved && (
+            <p className="mt-2 text-[12px] text-app-muted">
+              {preferences.tradePreference !== 'all' && pending === undefined
+                ? 'U „Uslovi zamene“ imaš posebno pravilo za ovaj auto. Izbor ovde ga zamenjuje.'
+                : 'Pamti se za ovaj auto, isto kao u „Uslovi zamene“.'}
+            </p>
+          )}
         </div>
 
         <div className="border-t border-surface">
@@ -248,10 +270,10 @@ export default function SearchPanel({ id, filters, update, count, askForCar, myP
 
       <div className={`flex shrink-0 flex-col gap-1 border-t border-surface bg-card-surface p-3 lg:px-4 ${phone ? 'safe-bottom' : ''}`}>
         <button type="button" onClick={onClose} className="btn-primary flex min-h-[52px] w-full items-center justify-center text-[16px] lg:min-h-[48px]">
-          Prikaži {count} {count % 10 === 1 && count % 100 !== 11 ? 'oglas' : 'oglasa'}
+          Prikaži {count} {listingsWord(count)}
         </button>
         <div className="flex flex-wrap items-center justify-center gap-x-5">
-          {onReset && !phone && (
+          {onReset && !modal && (
             <button type="button" onClick={onReset} className="control-focus min-h-[40px] rounded-lg text-[13px] font-semibold text-app-secondary">Poništi filtere</button>
           )}
           {askForCar && (
@@ -265,5 +287,10 @@ export default function SearchPanel({ id, filters, update, count, askForCar, myP
   );
 
   // On a phone the sheet leaves the sticky bar's stacking context to cover the menu.
-  return phone ? createPortal(panel, document.body) : panel;
+  if (phone) return createPortal(panel, document.body);
+  if (!overlay) return panel;
+  return createPortal(
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-6" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>{panel}</div>,
+    document.body,
+  );
 }

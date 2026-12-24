@@ -1,5 +1,6 @@
 'use client';
 
+import { listingsWord } from '@/lib/cars';
 import { HeartHandshake } from 'lucide-react';
 import { getTradeLabel } from '@/lib/trade';
 import MarketplaceV13Card from '@/components/MarketplaceV13Card';
@@ -19,7 +20,7 @@ export function FeedGrid({ feed }: { feed: FeedState }) {
               {!selectedCar && (
                 <div className="mb-3 min-w-0">
                   <h1 className="text-base font-bold leading-snug text-app-primary sm:text-lg">Istraži automobile</h1>
-                  <p className="mt-1 text-xs text-app-muted">{marketplaceReady ? `Pronađeno ${filteredCars.length} ${filteredCars.length === 1 ? 'oglas' : 'oglasa'}` : 'Oglasi se učitavaju…'}</p>
+                  <p className="mt-1 text-xs text-app-muted">{marketplaceReady ? `Pronađeno ${filteredCars.length} ${listingsWord(filteredCars.length)}` : 'Oglasi se učitavaju…'}</p>
                 </div>
               )}
 
@@ -90,7 +91,7 @@ export function FeedGrid({ feed }: { feed: FeedState }) {
                       <p className="text-[13px] font-semibold text-app-primary">
                         {filteredCars.length === 0
                           ? 'Trenutno nema vozila koja ispunjavaju sve tvoje kriterijume.'
-                          : `Pronašli smo samo ${filteredCars.length} ${filteredCars.length === 1 ? 'oglas' : 'oglasa'} po tvojim kriterijumima.`}
+                          : `Pronašli smo samo ${filteredCars.length} ${listingsWord(filteredCars.length)} po tvojim kriterijumima.`}
                       </p>
                       <p className="mt-1 text-xs leading-5 text-app-secondary">
                         Ispod su druga vozila koja odgovaraju uslovima zamene za tvoj auto, poređana po istim pravilima.

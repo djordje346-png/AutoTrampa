@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, ChevronDown, Pencil, Search } from 'lucide-react';
 import { BRAND_NAMES, CAR_BRANDS, brandLabel, modelFamily, modelLabel, sameBrand } from '@/lib/car-brands';
-import { formatEuro } from '@/lib/cars';
+import { formatEuro, listingsWord } from '@/lib/cars';
 import { getTradeLabel } from '@/lib/trade';
 import { realFirst } from '@/lib/listing-ranking';
 import { guestCarStore, isWhatIf, setWhatIf, type GuestCar } from '@/lib/guest-car';
@@ -313,7 +313,7 @@ export default function SwapFinderClient() {
                     <span className="flex items-center gap-1.5 text-[13px] font-bold leading-tight sm:text-sm">
                       <Icon size={15} aria-hidden="true" className={`hidden min-[400px]:block ${tone}`} />{label}
                     </span>
-                    <span className={`text-xs font-semibold ${active ? 'text-app-secondary' : 'text-app-muted'}`}>{carsReady ? shownIn[key].length : '…'} {carsReady && shownIn[key].length === 1 ? 'oglas' : 'oglasa'}</span>
+                    <span className={`text-xs font-semibold ${active ? 'text-app-secondary' : 'text-app-muted'}`}>{carsReady ? shownIn[key].length : '…'} {carsReady ? listingsWord(shownIn[key].length) : 'oglasa'}</span>
                   </button>
                 );
               })}
