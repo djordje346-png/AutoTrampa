@@ -69,6 +69,11 @@ server render is always the public variant.
 
 ## Filters vs. preferences
 
+With a garage car, "Koliko možeš da doplatiš?" in the filter sheet writes that car's saved budget
+(`noTopUp`/`budget`), the same value "Uslovi zamene" edits; it is not a search filter. The counts
+in the feed band count matches only, so they agree with "Prikaži N oglasa". Alternatives shown for
+a sparse search never relax the price limit.
+
 Two different questions, kept apart on purpose:
 
 - **Search filters** (`use-search-prefs`, localStorage, shared by the feed, Pretraga and swipe):

@@ -95,7 +95,8 @@ export function getAlternativeCars(
   originCity = '',
 ): Car[] {
   const exactIds = new Set(exactMatches.map(car => car.id));
-  return filterCars(cars, { ...DEFAULT_FILTERS, sortBy: filters.sortBy }, myCar, prefs, originCity)
+  // The price limit is what the user can afford, so it is never relaxed.
+  return filterCars(cars, { ...DEFAULT_FILTERS, sortBy: filters.sortBy, priceMin: filters.priceMin, priceMax: filters.priceMax }, myCar, prefs, originCity)
     .filter(car => !exactIds.has(car.id));
 }
 

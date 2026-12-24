@@ -5,7 +5,10 @@ import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { ArrowRight, ChevronDown, X } from 'lucide-react';
 import { BRAND_NAMES, CAR_BRANDS, brandLabel, modelLabel } from '@/lib/car-brands';
+import { toast } from 'sonner';
 import { formatEuro } from '@/lib/cars';
+import { useGarage } from '@/hooks/use-garage';
+import { usePreferences } from '@/hooks/use-preferences';
 import { fuelLabel } from '@/lib/labels';
 import type { SearchFilters } from '@/hooks/use-search-prefs';
 import type { BodyType, FuelType } from '@/types';
@@ -80,11 +83,32 @@ export default function SearchPanel({ id, filters, update, count, askForCar, myP
   }, [phone]);
 
   const [openRow, setOpenRow] = useState<string | null>(null);
+  const { selectedCar } = useGarage();
+  const { preferences, update: savePreferences, mounted: preferencesReady } = usePreferences();
+  // With a garage car this question is that car's saved condition, the same
+  // value "Uslovi zamene" edits. Without one it is only a price filter.
+  const saved = selectedCar !== null && myPrice !== null;
 
   const question = myPrice === null ? 'Koliko najviše sme da vredi?' : 'Koliko možeš da doplatiš?';
-  const limits = myPrice === null
-    ? [{ label: 'do 3.000 €', value: 3000 }, { label: 'do 5.000 €', value: 5000 }, { label: 'do 10.000 €', value: 10000 }, { label: 'Svejedno', value: null }]
-    : [{ label: 'Ništa', value: myPrice }, { label: 'do 1.000 €', value: myPrice + 1000 }, { label: 'do 3.000 €', value: myPrice + 3000 }, { label: 'Svejedno', value: null }];
+  const amounts = myPrice === null ? [3000, 5000, 10000] : [0, 1000, 3000];
+  // The most that may be paid on top, or the highest price; undefined = nothing in this list.
+  const chosen: number | null | undefined = saved
+    ? preferences.tradePreference !== 'all' ? undefined
+      : preferences.noTopUp ? 0 : preferences.budget || null
+    : filters.priceMin !== null ? undefined
+      : filters.priceMax === null ? null : filters.priceMax - (myPrice ?? 0);
+  if (saved && chosen && !amounts.includes(chosen)) amounts.push(chosen);
+  const limits = [...amounts.sort((a, b) => a - b), null];
+  const limitLabel = (amount: number | null) => amount === null ? 'Svejedno' : amount === 0 ? 'Ništa' : `do ${formatEuro(amount)}`;
+
+  async function choose(amount: number | null) {
+    if (!saved) {
+      update({ priceMin: null, priceMax: amount === null ? null : (myPrice ?? 0) + amount });
+      return;
+    }
+    const result = await savePreferences({ tradePreference: 'all', minReceived: 0, noTopUp: amount === 0, budget: amount });
+    if (!result.ok) toast.error(result.message || 'Uslovi nisu sačuvani. Pokušaj ponovo.');
+  }
 
   const brandValue = [filters.brand ? brandLabel(filters.brand) : null, filters.model ? modelLabel(filters.model) : null, filters.query.trim() || null].filter(Boolean).join(' ') || null;
   const bodyValue = [...BODY_PHOTOS, ...OTHER_BODIES].find(body => body.type === filters.bodyType)?.label ?? null;
@@ -144,13 +168,11 @@ export default function SearchPanel({ id, filters, update, count, askForCar, myP
         <div role="group" aria-label={question} className="py-4">
           <p className="mb-3 text-[17px] font-extrabold text-app-primary">{question}</p>
           <div className="grid grid-cols-2 gap-2">
-            {limits.map(({ label, value }) => {
-              const on = filters.priceMin === null && filters.priceMax === value;
-              return (
-                <button key={label} type="button" aria-pressed={on} onClick={() => update({ priceMin: null, priceMax: value })} className={`${chip(on)} !rounded-xl !text-[14px] min-h-[48px]`}>{label}</button>
-              );
-            })}
+            {limits.map(amount => (
+              <button key={amount ?? 'any'} type="button" aria-pressed={chosen === amount} disabled={saved && !preferencesReady} onClick={() => { void choose(amount); }} className={`${chip(chosen === amount)} !rounded-xl !text-[14px] min-h-[48px]`}>{limitLabel(amount)}</button>
+            ))}
           </div>
+          {saved && <p className="mt-2 text-[12px] text-app-muted">Pamti se za ovaj auto, isto kao u „Uslovi zamene“.</p>}
         </div>
 
         <div className="border-t border-surface">
