@@ -16,6 +16,8 @@ import { useAuth } from '@/hooks/use-auth';
 import { useUser } from '@/hooks/use-user';
 import { SignedOutPage } from '@/components/SignedOut';
 import CarForm from '@/components/CarForm';
+import { SeekersLink } from '@/components/SeekersLink';
+import { useMarketplace } from '@/hooks/use-marketplace';
 import { MobilePreferences } from '@/components/MobilePreferences';
 import { brandLabel, modelLabel } from '@/lib/car-brands';
 
@@ -27,6 +29,7 @@ export default function GarageClient() {
   const { cars, selectedId, selectCar, addCar, updateCar, removeCar, setCarStatus, canAddCar, limit, mounted, usedSlots } = useGarage();
   const { isLoggedIn, userId, mounted: authReady } = useAuth();
   const { user: profile, profileReady } = useUser();
+  const { cars: marketplaceCars } = useMarketplace();
   const [showForm, setShowForm] = useState(false);
   const [preferencesCarId, setPreferencesCarId] = useState<string | null>(null);
   const [editingCar, setEditingCar] = useState<MyGarageCar | null>(null);
@@ -236,6 +239,11 @@ export default function GarageClient() {
                 </div>
 
                 <div className="mt-3 border-t border-surface pt-3 sm:mt-auto">
+                  {isActiveCar(car) && (
+                    <div className="mb-2">
+                      <SeekersLink car={car} cars={marketplaceCars} userId={userId} onOpen={() => selectCar(car.id)} always />
+                    </div>
+                  )}
                   <button
                     onClick={() => openEditForm(car)}
                     aria-label={`Izmeni oglas: ${carTitle(car)}`}

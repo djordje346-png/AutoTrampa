@@ -10,6 +10,7 @@ import { isActiveCar } from '@/hooks/use-garage';
 import { brandLabel, modelLabel } from '@/lib/car-brands';
 import { formatEuro, formatYear, listingsWord } from '@/lib/cars';
 import { displayValue } from '@/lib/car-row';
+import { SeekersLink } from '@/components/SeekersLink';
 import type { SearchFilters } from '@/hooks/use-search-prefs';
 
 const TONES = [
@@ -143,6 +144,8 @@ export function FeedToolbar({ feed }: { feed: FeedState }) {
           <option value="year-desc">Mlađi auto</option>
         </select>
       </div>
+
+      <SeekersLink car={selectedCar} cars={feed.marketplaceCars} userId={feed.userId} />
 
       <div className="flex items-center justify-between gap-3">
       <p className="min-w-0 text-[12px] leading-snug text-app-muted">

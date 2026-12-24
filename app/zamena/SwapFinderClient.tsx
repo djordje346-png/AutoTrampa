@@ -2,10 +2,12 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, ChevronDown, Pencil, Search } from 'lucide-react';
+import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, ChevronDown, Pencil, Search, UserRoundSearch } from 'lucide-react';
 import { BRAND_NAMES, CAR_BRANDS, brandLabel, modelFamily, modelLabel, sameBrand } from '@/lib/car-brands';
 import { formatEuro, listingsWord } from '@/lib/cars';
 import { getTradeLabel } from '@/lib/trade';
+import { findSeekers, likelyBody, ownersWord, similarBand, type Seeker } from '@/lib/swap-seekers';
+import { useSwapSeekers } from '@/hooks/use-swap-seekers';
 import { realFirst } from '@/lib/listing-ranking';
 import { guestCarStore, isWhatIf, setWhatIf, type GuestCar } from '@/lib/guest-car';
 import { usePersistentStore } from '@/lib/persistent-store';
@@ -30,11 +32,6 @@ function overpriced(value: number, hint: { max: number } | null) {
   return !!hint && value > hint.max * 1.15;
 }
 
-/** "Similar value" is a band, not exact money: within 1.000 € or 10 %, whichever is wider. */
-function similarBand(price: number) {
-  return Math.max(1000, Math.round(price * 0.1));
-}
-
 function groupOf(diff: number, band: number): Group {
   if (Math.abs(diff) <= band) return 'similar';
   return diff < 0 ? 'receive' : 'pay';
@@ -52,6 +49,12 @@ export default function SwapFinderClient() {
   const { selectedCar, mounted: garageReady } = useGarage();
   const { userId } = useAuth();
   const { cars, ready: carsReady } = useMarketplace();
+
+  // Two questions about the same car: what it gets me, and who is after it.
+  const { rows: seekerRows, available: seekersAvailable } = useSwapSeekers();
+  const [askedView, setAskedView] = useState<'dobijam' | 'traze'>('dobijam');
+  const [bodyChoice, setBodyChoice] = useState<BodyType | null>(null);
+  const view = seekersAvailable ? askedView : 'dobijam';
 
   const [editing, setEditing] = useState(false);
   const [brand, setBrand] = useState('');
@@ -71,6 +74,7 @@ export default function SwapFinderClient() {
   // with brand, model and year filled in and the value help already showing.
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
+    if (q.get('prikaz') === 'traze') setAskedView('traze');
     const b = q.get('marka');
     if (!b) return;
     setBrand(b);
@@ -151,6 +155,7 @@ export default function SwapFinderClient() {
     setWhatIf(Boolean(garage));
     setWhatIfState(Boolean(garage));
     setEditing(false);
+    setBodyChoice(null);
     setGroup('similar');
     setShown(PAGE);
   }
@@ -172,6 +177,17 @@ export default function SwapFinderClient() {
     return empty;
   }, [cars, myCar, userId, wanted]);
 
+  const myBody = usingTyped ? bodyChoice ?? (myCar ? likelyBody(myCar.brand, myCar.model, cars) : null) : selectedCar?.bodyType ?? null;
+  const seekers = useMemo(
+    () => (myCar && seekerRows ? findSeekers(myCar, myBody, cars, seekerRows, userId) : []),
+    [myCar, myBody, cars, seekerRows, userId],
+  );
+
+  function show(next: 'dobijam' | 'traze') {
+    setAskedView(next);
+    window.history.replaceState(null, '', next === 'traze' ? '/zamena?prikaz=traze' : '/zamena');
+  }
+
   const payList = payLimit != null && myCar ? results.pay.filter((c) => c.price - myCar.price <= payLimit) : results.pay;
   // Tab counts are what the tab will actually show, the pay cap included.
   const shownIn: Record<Group, Car[]> = { similar: results.similar, receive: results.receive, pay: payList };
@@ -181,8 +197,8 @@ export default function SwapFinderClient() {
     <div className="flex flex-col pb-28">
       <header className="app-page-header safe-top !static">
         <div className="app-container py-5">
-          <h1 className="app-page-title text-app-primary">Šta mogu da dobijem za svoj auto?</h1>
-          <p className="mt-1 max-w-[60ch] text-sm text-app-secondary">Unesi svoj auto i odmah vidi sve automobile koje možeš da dobiješ u zamenu, i kolika je doplata. Bez registracije.</p>
+          <h1 className="app-page-title text-app-primary">{view === 'traze' ? 'Ko traži moj auto?' : 'Šta mogu da dobijem za svoj auto?'}</h1>
+          <p className="mt-1 max-w-[60ch] text-sm text-app-secondary">{view === 'traze' ? 'Vlasnici koji su napisali da žele baš ovakav auto, i kolika je doplata između vas.' : 'Unesi svoj auto i odmah vidi sve automobile koje možeš da dobiješ u zamenu, i kolika je doplata. Bez registracije.'}</p>
         </div>
       </header>
 
@@ -298,6 +314,20 @@ export default function SwapFinderClient() {
               </p>
             )}
 
+            {seekersAvailable && (
+              <div role="group" aria-label="Šta želiš da vidiš" className="mt-4 grid grid-cols-2 gap-1 rounded-xl border border-surface bg-elevated p-1">
+                {([['dobijam', 'Šta mogu da dobijem', null], ['traze', 'Ko traži moj auto', carsReady ? seekers.length : null]] as const).map(([key, label, count]) => (
+                  <button key={key} type="button" aria-pressed={view === key} onClick={() => show(key)}
+                    className={`control-focus flex min-h-[48px] items-center justify-center gap-1.5 rounded-lg px-2 text-center text-[13px] font-semibold leading-tight transition-colors sm:text-sm ${view === key ? 'bg-control text-control-foreground' : 'text-app-secondary hover:text-app-primary'}`}>
+                    {label}{count ? <span className={`rounded-full px-1.5 text-[12px] font-bold tabular-nums ${view === key ? 'bg-control-foreground/15' : 'bg-control text-control-foreground'}`}>{count}</span> : null}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {view === 'traze' ? (
+              <Seekers seekers={seekers} similar={results.similar} ready={carsReady} myCar={myCar} body={myBody} onBody={usingTyped ? setBodyChoice : undefined} onShowAll={() => show('dobijam')} />
+            ) : <>
             {/* Three answers to "what can I get": same money, cash back, or I add cash. */}
             <div role="group" aria-label="Vrsta zamene" className="mt-4 grid grid-cols-3 gap-2">
               {GROUPS.map(({ key, label, icon: Icon, on, tone }) => {
@@ -369,7 +399,7 @@ export default function SwapFinderClient() {
                 <>
                   <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
                     {list.slice(0, shown).map((car) => (
-                      <li key={car.id} onClickCapture={() => { try { sessionStorage.setItem('autotrampa_back', '/zamena'); } catch { /* private mode */ } }}><MarketplaceV13Card car={car} trade={getTradeLabel(myCar, car)} /></li>
+                      <li key={car.id} onClickCapture={rememberOrigin}><MarketplaceV13Card car={car} trade={getTradeLabel(myCar, car)} /></li>
                     ))}
                   </ul>
                   {list.length > shown && (
@@ -382,6 +412,8 @@ export default function SwapFinderClient() {
                 </>
               )}
             </div>
+
+            </>}
 
             {/* The next step once they have seen what is possible. */}
             {!selectedCar && (
@@ -396,6 +428,82 @@ export default function SwapFinderClient() {
           </>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Back from a listing returns here, not to the feed. */
+function rememberOrigin() {
+  try { sessionStorage.setItem('autotrampa_back', '/zamena'); } catch { /* private mode */ }
+}
+
+function Seekers({ seekers, similar, ready, myCar, body, onBody, onShowAll }: {
+  seekers: Seeker[];
+  similar: Car[];
+  ready: boolean;
+  myCar: GuestCar;
+  body: BodyType | null;
+  /** Only for a typed car; a garage car already says what it is. */
+  onBody?: (body: BodyType) => void;
+  onShowAll: () => void;
+}) {
+  const name = `${brandLabel(myCar.brand)} ${modelLabel(myCar.model)}`;
+  if (!ready) return <div className="mt-5 h-72 animate-pulse rounded-2xl border border-surface bg-card-surface" />;
+  // Nobody named it yet: owners of cars worth about the same are the best people to ask.
+  const nearby = realFirst(similar).slice(0, 6);
+
+  return (
+    <div className="mt-4">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p role="status" className="text-[13px] text-app-secondary">
+          {seekers.length ? <><strong className="text-app-primary">{seekers.length} {ownersWord(seekers.length)}</strong> auto kao tvoj.</> : 'Računamo model, karoseriju i ko kome doplaćuje.'}
+        </p>
+        {onBody && (
+          <label className="flex items-center gap-2 text-[13px] font-semibold text-app-primary">
+            Tvoj auto je
+            <span className="relative">
+              <select value={body ?? ''} onChange={(e) => { if (e.target.value) onBody(e.target.value as BodyType); }}
+                className="control-focus min-h-[40px] appearance-none rounded border border-surface bg-elevated pl-3.5 pr-8 text-[13px] font-semibold text-app-primary">
+                {!body && <option value="">Izaberi</option>}
+                {(Object.keys(BODY_LABELS) as BodyType[]).map((type) => <option key={type} value={type}>{BODY_LABELS[type]}</option>)}
+              </select>
+              <ChevronDown size={15} aria-hidden="true" className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-app-muted" />
+            </span>
+          </label>
+        )}
+      </div>
+
+      {seekers.length > 0 ? (
+        <ul className="mt-4 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-5">
+          {seekers.map(({ car, wants, exact }) => (
+            <li key={car.id} onClickCapture={rememberOrigin} className="flex flex-col">
+              <p className="mb-1.5 flex items-center gap-1.5 text-[13px] font-semibold text-app-primary">
+                <UserRoundSearch size={16} aria-hidden="true" className={`shrink-0 ${exact ? 'text-brand-text' : 'text-app-muted'}`} />
+                <span className="truncate">{wants}</span>
+              </p>
+              <MarketplaceV13Card car={car} trade={getTradeLabel(myCar, car)} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <>
+          <div className="mt-4 rounded-2xl border border-surface bg-card-surface px-5 py-5">
+            <p className="font-semibold text-app-primary">Još niko nije napisao da traži {name}.</p>
+            <p className="mt-1 max-w-[60ch] text-sm leading-relaxed text-app-secondary">
+              Mnogi vlasnici to ne upišu, a pristali bi. {nearby.length ? 'Najbolje šanse imaš kod automobila slične vrednosti, pa im pošalji ponudu prvi.' : 'Pogledaj sve oglase i pošalji ponudu prvi.'}
+            </p>
+            <button type="button" onClick={onShowAll} className="control-focus mt-3 min-h-[44px] rounded-lg border border-surface px-4 text-sm font-semibold text-app-primary hover:bg-hover-surface">Vidi sve što možeš da dobiješ</button>
+          </div>
+          {nearby.length > 0 && (
+            <>
+              <h2 className="mt-6 text-base font-bold text-app-primary">Slična vrednost</h2>
+              <ul className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
+                {nearby.map((car) => <li key={car.id} onClickCapture={rememberOrigin}><MarketplaceV13Card car={car} trade={getTradeLabel(myCar, car)} /></li>)}
+              </ul>
+            </>
+          )}
+        </>
+      )}
     </div>
   );
 }
