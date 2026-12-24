@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Search, MapPin, Gauge, Fuel, ChevronDown, X, ArrowRight, HeartHandshake, ArrowLeftRight, TrendingUp, ArrowUp, ArrowDown } from 'lucide-react';
 import { toast } from 'sonner';
-import { carTitle, formatEuro, formatKm } from '@/lib/cars';
+import { carTitle, formatEuro, formatKm, listingsWord } from '@/lib/cars';
 import { getTradeLabel } from '@/lib/trade';
 import { guestCarStore } from '@/lib/guest-car';
 import { usePersistentStore } from '@/lib/persistent-store';
@@ -20,9 +20,7 @@ import { matchesCarPreferences, partitionByPreferences, realFirst } from '@/lib/
 import { usePreferences } from '@/hooks/use-preferences';
 import { useMarketplace } from '@/hooks/use-marketplace';
 import { displayValue } from '@/lib/car-row';
-import { BottomSheet } from '@/components/BottomSheet';
 import SearchPanel from '@/components/SearchPanel';
-import { FilterSheetBody } from '@/components/FilterPanel';
 import { TradeOfferSheet } from '@/components/TradeOfferSheet';
 import TradeBadge from '@/components/TradeBadge';
 import MarketplaceV13Card from '@/components/MarketplaceV13Card';
@@ -46,7 +44,7 @@ export default function SearchClient() {
   // every result its gap (labels only; trade sorting stays with real cars).
   const [guestCar] = usePersistentStore(guestCarStore);
   const badgeCar = showTrade ? selectedCar : (authReady && !selectedCar && guestCar ? guestCar : null);
-  const { filters, update: updateFilters, reset: resetFilters, filtersOpen, setFiltersOpen, mounted: filtersMounted } = useSearchPrefs();
+  const { filters, update: updateFilters, reset: resetFilters, mounted: filtersMounted } = useSearchPrefs();
   const { preferences, mounted: preferencesMounted } = usePreferences();
   const [offerCar, setOfferCar] = useState<Car | null>(null);
   const router = useRouter();
@@ -154,7 +152,9 @@ export default function SearchClient() {
             update={updateFilters}
             count={results.length}
             askForCar={authReady && !badgeCar && !showTrade}
+            myPrice={badgeCar?.price ?? null}
             onClose={() => setPanelOpen(false)}
+            onReset={hasFilters ? () => resetFilters() : undefined}
           />
         )}
         </div>
@@ -183,7 +183,7 @@ export default function SearchClient() {
 
       <div className="app-container pt-4 pb-2 flex items-center justify-between">
         <p className="text-[13px] text-app-muted tabular-nums" aria-live="polite">
-          {results.length === 0 ? 'Nema rezultata' : `${results.length} rezultata`}
+          {results.length === 0 ? 'Nema rezultata' : `${results.length} ${listingsWord(results.length)}`}
         </p>
         {hasFilters && (
           <button
@@ -219,7 +219,7 @@ export default function SearchClient() {
                     <p className="text-[13px] font-semibold text-app-primary">
                       {results.length === 0
                         ? (filters.query ? `Nema rezultata za „${filters.query}“.` : 'Trenutno nema vozila koja ispunjavaju sve tvoje kriterijume.')
-                        : `Pronašli smo samo ${results.length} ${results.length === 1 ? 'oglas' : 'oglasa'} po tvojim kriterijumima.`}
+                        : `Pronašli smo samo ${results.length} ${listingsWord(results.length)} po tvojim kriterijumima.`}
                     </p>
                     <p className="mt-1 text-xs leading-5 text-app-secondary">
                       {selectedCar ? 'Ispod su druga vozila koja odgovaraju uslovima zamene za tvoj auto, poređana po istim pravilima.' : 'Ispod su najnoviji oglasi.'}
@@ -264,25 +264,6 @@ export default function SearchClient() {
         </div>
       </div>
 
-      <BottomSheet
-        open={filtersOpen}
-        onClose={() => setFiltersOpen(false)}
-        title="Filteri"
-        className="sm:max-w-lg"
-      >
-        <FilterSheetBody
-          filters={filters}
-          update={updateFilters}
-          onReset={resetFilters}
-          showTrade={showTrade}
-        />
-        <button
-          onClick={() => setFiltersOpen(false)}
-          className="mt-6 w-full rounded-xl bg-elevated py-3 text-sm font-semibold text-app-primary dark:text-app-primary transition-colors hover:bg-hover-surface"
-        >
-          Prikaži {results.length} {results.length === 1 ? 'oglas' : 'oglasa'}
-        </button>
-      </BottomSheet>
 
       <TradeOfferSheet car={offerCar} myCar={selectedCar} onClose={() => setOfferCar(null)} />
     </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { listingsWord } from '@/lib/cars';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -110,7 +111,7 @@ export default function SavedClient() {
             <p className="mt-0.5 text-xs text-app-muted">
               {savedCars.length === 0
                 ? 'Tvoja lista želja'
-                : `${savedCars.length} ${savedCars.length === 1 ? 'oglas' : 'oglasa'}`}
+                : `${savedCars.length} ${listingsWord(savedCars.length)}`}
             </p>
           </div>
         </div>

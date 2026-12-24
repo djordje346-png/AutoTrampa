@@ -7,7 +7,7 @@ import { FeedSearch } from '@/components/feed/FeedSearch';
 import type { FeedState } from '@/components/feed/use-feed-state';
 import { isActiveCar } from '@/hooks/use-garage';
 import { brandLabel, modelLabel } from '@/lib/car-brands';
-import { formatEuro, formatYear } from '@/lib/cars';
+import { formatEuro, formatYear, listingsWord } from '@/lib/cars';
 import { displayValue } from '@/lib/car-row';
 import type { SearchFilters } from '@/hooks/use-search-prefs';
 
@@ -145,7 +145,7 @@ export function FeedToolbar({ feed }: { feed: FeedState }) {
 
       <p className="text-[12px] text-app-muted">
         {marketplaceReady
-          ? `${count} ${count === 1 ? 'oglas' : 'oglasa'}${tone === 'all' && outsidePreferenceCars.length > 0 ? ` · još ${outsidePreferenceCars.length} van tvojih uslova` : ''} · doplate su procena`
+          ? `${count} ${listingsWord(count)}${tone === 'all' && outsidePreferenceCars.length > 0 ? ` · još ${outsidePreferenceCars.length} van tvojih uslova` : ''} · doplate su procena`
           : 'Oglasi se učitavaju…'}
       </p>
     </div>

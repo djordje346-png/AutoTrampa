@@ -912,3 +912,6 @@ export const SHOW_DEMO = process.env.NEXT_PUBLIC_SHOW_DEMO !== 'false';
 
 /** The demo seed as the public site should see it: empty when demos are off. */
 export const PUBLIC_DEMO_CARS: Car[] = SHOW_DEMO ? MARKETPLACE_CARS : [];
+
+/** "1 oglas", "2 oglasa", "21 oglas". */
+export const listingsWord = (count: number) => (count % 10 === 1 && count % 100 !== 11 ? 'oglas' : 'oglasa');

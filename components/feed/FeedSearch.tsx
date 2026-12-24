@@ -11,27 +11,21 @@ export function FeedSearch({ feed }: { feed: FeedState }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const id = useId();
-  const buttonRef = useRef<HTMLButtonElement>(null);
-
-  // The band above takes most of a phone screen: bring the bar to the top so
-  // the panel and its "Prikaži" button are not left behind the bottom nav.
-  useEffect(() => {
-    if (open && window.innerWidth < 1024) buttonRef.current?.scrollIntoView({ block: 'start' });
-  }, [open]);
   const active = activeFilters + (filters.query.trim() ? 1 : 0);
 
   useEffect(() => {
     if (!open) return;
-    const outside = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    const outside = (e: MouseEvent) => { const target = e.target as Node;
+      if (ref.current && !ref.current.contains(target) && !document.getElementById(id)?.contains(target)) setOpen(false); };
     const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
     document.addEventListener('mousedown', outside);
     document.addEventListener('keydown', escape);
     return () => { document.removeEventListener('mousedown', outside); document.removeEventListener('keydown', escape); };
-  }, [open]);
+  }, [open, id]);
 
   return (
     <div ref={ref} className="contents lg:relative lg:block desktop:static">
-      <button ref={buttonRef} type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls={id} className={`control-focus flex scroll-mt-20 min-h-[44px] min-w-0 flex-1 lg:w-full items-center gap-2 rounded-lg border bg-card-surface px-3 text-[14px] font-semibold text-app-primary transition-colors hover:border-control/60 ${open ? 'border-control' : 'border-surface'}`}>
+      <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls={id} className={`control-focus flex min-h-[44px] min-w-0 flex-1 lg:w-full items-center gap-2 rounded-lg border bg-card-surface px-3 text-[14px] font-semibold text-app-primary transition-colors hover:border-control/60 ${open ? 'border-control' : 'border-surface'}`}>
         <Search size={16} className="shrink-0 text-brand-text" aria-hidden="true" />
         <span className="truncate"><span className="sm:hidden">Filteri</span><span className="hidden sm:inline">Pretraga i filteri</span></span>
         {active > 0 && <span className="rounded-full bg-control px-1.5 text-[11px] font-bold text-control-foreground">{active}</span>}
@@ -45,6 +39,7 @@ export function FeedSearch({ feed }: { feed: FeedState }) {
           update={(patch) => { updateFilters(patch); setSwipeIndex(0); }}
           count={filteredCars.length}
           askForCar={false}
+          myPrice={feed.selectedCar?.price ?? null}
           onReset={active > 0 ? () => { resetFilters(); setSwipeIndex(0); } : undefined}
           onClose={() => setOpen(false)}
         />

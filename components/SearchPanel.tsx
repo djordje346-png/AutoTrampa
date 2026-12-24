@@ -1,16 +1,21 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
-import { ArrowRight, Check, ChevronDown, Ellipsis, Search, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, X } from 'lucide-react';
 import { BRAND_NAMES, CAR_BRANDS, brandLabel, modelLabel } from '@/lib/car-brands';
+import { toast } from 'sonner';
+import { formatEuro, listingsWord } from '@/lib/cars';
+import { useGarage } from '@/hooks/use-garage';
+import { usePreferences } from '@/hooks/use-preferences';
 import { fuelLabel } from '@/lib/labels';
 import type { SearchFilters } from '@/hooks/use-search-prefs';
 import type { BodyType, FuelType } from '@/types';
 
 const FUELS: FuelType[] = ['Diesel', 'Petrol', 'LPG', 'Hybrid', 'Electric', 'CNG'];
 
-/** Types with a cut-out photo; the rest are chosen under "Svi filteri". */
+/** Types with a cut-out photo; the rest are chosen without one. */
 const BODY_PHOTOS: { type: BodyType; label: string }[] = [
   { type: 'Sedan', label: 'Limuzina' },
   { type: 'Hatchback', label: 'Hečbek' },
@@ -24,12 +29,14 @@ const OTHER_BODIES: { type: BodyType; label: string }[] = [
   { type: 'Pickup', label: 'Pickup' },
   { type: 'Van', label: 'Kombi / Dostavno' },
 ];
-const TILE = 'control-focus relative flex min-h-[92px] w-[112px] shrink-0 flex-col items-center justify-center gap-1 rounded-lg border px-1.5 py-2 text-xs font-semibold text-app-primary transition-colors lg:w-auto';
-const CHIP = 'control-focus min-h-[44px] shrink-0 rounded-lg border px-3.5 text-[13px] font-semibold transition-colors';
+const LOGO_BRANDS = [
+  { key: 'Volkswagen', slug: 'volkswagen' }, { key: 'Audi', slug: 'audi' }, { key: 'BMW', slug: 'bmw' }, { key: 'Opel', slug: 'opel' },
+  { key: 'Peugeot', slug: 'peugeot' }, { key: 'Renault', slug: 'renault' }, { key: 'Fiat', slug: 'fiat' }, { key: 'Ford', slug: 'ford' },
+];
+const TILE = 'control-focus relative flex min-h-[86px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 text-xs font-semibold text-app-primary transition-colors';
+const CHIP = 'control-focus min-h-[44px] rounded-full border px-4 text-[13px] font-semibold transition-colors';
 const chip = (on: boolean) => `${CHIP} ${on ? 'border-control bg-control text-control-foreground' : 'border-surface bg-card-surface text-app-primary hover:border-control/60 hover:bg-elevated'}`;
-const FIELD = 'control-focus min-h-[44px] w-full min-w-0 rounded-lg border border-surface bg-card-surface px-3 text-[16px] text-app-primary placeholder:text-app-muted';
-const TITLE = 'mb-2 text-[13px] font-bold text-app-primary';
-const LINK = 'control-focus flex min-h-[40px] items-center gap-2 rounded-lg text-[13px] font-semibold';
+const FIELD = 'control-focus min-h-[48px] w-full min-w-0 rounded-xl border border-surface bg-card-surface px-3 text-[16px] text-app-primary placeholder:text-app-muted lg:min-h-[44px]';
 
 interface SearchPanelProps {
   id: string;
@@ -38,137 +45,252 @@ interface SearchPanelProps {
   count: number;
   /** True when there is no car to compare against, so the doplata is missing. */
   askForCar: boolean;
+  /** Value of the car offered in the swap, if any. */
+  myPrice: number | null;
   onClose: () => void;
   onReset?: () => void;
   className?: string;
+  /** Covers the page on wide screens too, for Svajp which has no bar to hang from. */
+  overlay?: boolean;
 }
 
-/** The quick filters that unfold under "Pretraga i filteri" on a phone. */
-export default function SearchPanel({ id, filters, update, count, askForCar, onClose, onReset, className = '' }: SearchPanelProps) {
+/**
+ * The filters behind "Pretraga i filteri": a full-screen sheet on a phone, a
+ * panel under the bar on a wide screen.
+ */
+export default function SearchPanel({ id, filters, update, count, askForCar, myPrice, onClose, onReset, className = '', overlay = false }: SearchPanelProps) {
   const number = (raw: string) => (raw === '' ? null : Math.max(0, Number(raw)));
   const models = filters.brand ? CAR_BRANDS[filters.brand] ?? [] : [];
-  const otherSelected = OTHER_BODIES.some(body => body.type === filters.bodyType);
-  const [othersOpen, setOthersOpen] = useState(otherSelected);
-  // Open already when something inside is set, so an active filter is never hidden.
-  const [moreOpen, setMoreOpen] = useState(() => [filters.brand, filters.yearMin, filters.yearMax, filters.displacementMin, filters.displacementMax].some(value => value != null));
-  const range = (title: string, minKey: 'yearMin' | 'displacementMin', maxKey: 'yearMax' | 'displacementMax') => (
-    <div role="group" aria-label={title}>
-      <p className={TITLE}>{title}</p>
-      <div className="flex items-center gap-2">
-        <input type="number" inputMode="numeric" min={0} aria-label={`${title}, od`} placeholder="Od" value={filters[minKey] ?? ''} onChange={e => update({ [minKey]: number(e.target.value) })} className={FIELD} />
-        <span className="text-app-muted" aria-hidden="true">–</span>
-        <input type="number" inputMode="numeric" min={0} aria-label={`${title}, do`} placeholder="Do" value={filters[maxKey] ?? ''} onChange={e => update({ [maxKey]: number(e.target.value) })} className={FIELD} />
-      </div>
+  // Only ever rendered after a click, so the window is there to measure.
+  const [phone, setPhone] = useState(() => typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches);
+  const sheet = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 1023px)');
+    const change = () => setPhone(query.matches);
+    query.addEventListener('change', change);
+    return () => query.removeEventListener('change', change);
+  }, []);
+
+  useEffect(() => {
+    if (!phone && !overlay) return;
+    const previous = document.body.style.overflow;
+    const opener = document.activeElement as HTMLElement | null;
+    document.body.style.overflow = 'hidden';
+    sheet.current?.focus();
+    return () => {
+      document.body.style.overflow = previous;
+      opener?.focus?.({ preventScroll: true });
+    };
+  }, [phone, overlay]);
+
+  const modal = phone || overlay;
+  useEffect(() => {
+    if (!overlay) return;
+    const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', escape);
+    return () => document.removeEventListener('keydown', escape);
+  }, [overlay, onClose]);
+
+  const [openRow, setOpenRow] = useState<string | null>(null);
+  const { selectedCar } = useGarage();
+  const { preferences, update: savePreferences, mounted: preferencesReady } = usePreferences();
+  // With a garage car this question is that car's saved condition, the same
+  // value "Uslovi zamene" edits. Without one it is only a price filter.
+  const saved = selectedCar !== null && myPrice !== null;
+
+  const question = myPrice === null ? 'Koliko najviše sme da vredi?' : 'Koliko možeš da doplatiš?';
+  const amounts = myPrice === null ? [3000, 5000, 10000] : [0, 1000, 3000];
+  // The most that may be paid on top, or the highest price; undefined = nothing in this list.
+  const [pending, setPending] = useState<number | null | undefined>(undefined);
+  const stored: number | null | undefined = saved
+    ? preferences.tradePreference !== 'all' ? undefined
+      : preferences.noTopUp ? 0 : preferences.budget || null
+    : filters.priceMin !== null ? undefined
+      : filters.priceMax === null ? null : filters.priceMax - (myPrice ?? 0);
+  const chosen = pending !== undefined ? pending : stored;
+  if (saved && chosen && !amounts.includes(chosen)) amounts.push(chosen);
+  const limits = [...amounts.sort((a, b) => a - b), null];
+  const limitLabel = (amount: number | null) => amount === null ? 'Svejedno' : amount === 0 ? 'Ništa' : `do ${formatEuro(amount)}`;
+
+  async function choose(amount: number | null) {
+    if (!saved) {
+      update({ priceMin: null, priceMax: amount === null ? null : (myPrice ?? 0) + amount });
+      return;
+    }
+    setPending(amount);
+    const result = await savePreferences({ tradePreference: 'all', minReceived: 0, noTopUp: amount === 0, budget: amount });
+    if (!result.ok) toast.error(result.message || 'Uslovi nisu sačuvani. Pokušaj ponovo.');
+    setPending(undefined);
+  }
+
+  const brandValue = [filters.brand ? brandLabel(filters.brand) : null, filters.model ? modelLabel(filters.model) : null, filters.query.trim() || null].filter(Boolean).join(' ') || null;
+  const bodyValue = [...BODY_PHOTOS, ...OTHER_BODIES].find(body => body.type === filters.bodyType)?.label ?? null;
+  const span = (from: number | null, to: number | null, show: (value: number) => string) =>
+    from === null && to === null ? null : from === null ? `do ${show(to!)}` : to === null ? `od ${show(from)}` : `${show(from)} – ${show(to)}`;
+
+  const range = (title: string, minKey: 'priceMin' | 'yearMin' | 'displacementMin', maxKey: 'priceMax' | 'yearMax' | 'displacementMax') => (
+    <div role="group" aria-label={title} className="flex items-center gap-2">
+      <input type="number" inputMode="numeric" min={0} aria-label={`${title}, od`} placeholder="Od" value={filters[minKey] ?? ''} onChange={e => update({ [minKey]: number(e.target.value) })} className={FIELD} />
+      <span className="text-app-muted" aria-hidden="true">–</span>
+      <input type="number" inputMode="numeric" min={0} aria-label={`${title}, do`} placeholder="Do" value={filters[maxKey] ?? ''} onChange={e => update({ [maxKey]: number(e.target.value) })} className={FIELD} />
     </div>
   );
 
-  return (
-    <div id={id} className={`flex max-h-[65vh] flex-col overflow-hidden rounded-xl border border-surface bg-card-surface ${className}`}>
-      <div className="min-h-0 space-y-5 overflow-y-auto overscroll-contain p-3 lg:p-5">
-        <div className="relative">
-          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-app-muted" aria-hidden="true" />
-          <input value={filters.query} onChange={e => update({ query: e.target.value })} aria-label="Pretraga po marki, modelu ili gradu" placeholder="Marka, model, grad..." className={`${FIELD} !bg-elevated !pl-10 !pr-10`} />
-          {filters.query && (
-            <button type="button" onClick={() => update({ query: '' })} aria-label="Obriši pretragu" className="control-focus absolute right-1 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-app-muted">
-              <X size={15} />
+  // One line per filter: its name, what is chosen, and the choices when tapped.
+  const row = (key: string, title: string, value: string | null, choices: ReactNode) => {
+    const open = openRow === key;
+    return (
+      <div className="border-b border-surface">
+        <button type="button" aria-expanded={open} onClick={() => setOpenRow(open ? null : key)} className="control-focus flex min-h-[54px] w-full items-center gap-3 rounded-lg text-left">
+          <span className="shrink-0 text-[15px] font-semibold text-app-primary">{title}</span>
+          <span className={`ml-auto min-w-0 truncate text-[14px] ${value ? 'font-bold text-brand-text' : 'text-app-muted'}`}>{value ?? 'Sve'}</span>
+          <ChevronDown size={18} aria-hidden="true" className={`shrink-0 text-app-muted transition-transform ${open ? 'rotate-180' : ''}`} />
+        </button>
+        {open && <div className="space-y-2 pb-4">{choices}</div>}
+      </div>
+    );
+  };
+
+  const panel = (
+    <div
+      id={id}
+      ref={sheet}
+      tabIndex={-1}
+      role={modal ? 'dialog' : undefined}
+      aria-modal={modal || undefined}
+      aria-label="Pretraga i filteri"
+      className={phone
+        ? 'fixed inset-0 z-[70] flex flex-col bg-card-surface !outline-none'
+        : overlay
+          ? 'flex max-h-[85vh] w-[440px] flex-col overflow-hidden rounded-2xl border border-surface bg-card-surface shadow-2xl !outline-none'
+          : `flex max-h-[max(360px,calc(100vh-330px))] flex-col lg:!right-auto lg:!w-[440px] overflow-hidden rounded-2xl border border-surface bg-card-surface outline-none ${className}`}
+    >
+      {modal && (
+        <div className="safe-top shrink-0 bg-brand-dark">
+          <div className="flex min-h-[60px] items-center gap-2 px-4">
+            <h2 className="mr-auto text-lg font-extrabold text-brand-dark-primary">Filteri</h2>
+            {onReset && (
+              <button type="button" onClick={onReset} className="control-focus min-h-[44px] rounded-lg px-3 text-[14px] font-semibold text-brand-500">Poništi sve</button>
+            )}
+            <button type="button" onClick={onClose} aria-label="Zatvori filtere" className="control-focus flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-brand-dark-primary">
+              <X size={20} />
             </button>
+          </div>
+        </div>
+      )}
+
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-2">
+        <div role="group" aria-label={question} className="py-4">
+          <p className="mb-3 text-[17px] font-extrabold text-app-primary">{question}</p>
+          <div className="grid grid-cols-2 gap-2">
+            {limits.map(amount => (
+              <button key={amount ?? 'any'} type="button" aria-pressed={chosen === amount} disabled={saved && !preferencesReady} onClick={() => { void choose(amount); }} className={`${chip(chosen === amount)} !rounded-xl !text-[14px] min-h-[48px]`}>{limitLabel(amount)}</button>
+            ))}
+          </div>
+          {saved && (
+            <p className="mt-2 text-[12px] text-app-muted">
+              {preferences.tradePreference !== 'all' && pending === undefined
+                ? 'U „Uslovi zamene“ imaš posebno pravilo za ovaj auto. Izbor ovde ga zamenjuje.'
+                : 'Pamti se za ovaj auto, isto kao u „Uslovi zamene“.'}
+            </p>
           )}
         </div>
 
-        <div>
-          <p className={TITLE} aria-hidden="true">Tip vozila</p>
-          <div role="group" aria-label="Tip vozila" className="scrollbar-hide -mx-3 flex gap-2 overflow-x-auto overscroll-x-contain px-3 py-0.5 lg:mx-0 lg:grid lg:grid-cols-7 lg:overflow-visible lg:px-0">
-            {BODY_PHOTOS.map(({ type, label }) => {
-              const on = filters.bodyType === type;
-              return (
-                <button key={type} type="button" aria-pressed={on} onClick={() => update({ bodyType: on ? null : type })} className={`${TILE} ${on ? 'border-control bg-brand-soft ring-1 ring-control' : 'border-surface bg-elevated hover:border-control/60'}`}>
-                  {on && <span className="absolute right-1 top-1 flex h-4 w-4 items-center justify-center rounded-full bg-control text-control-foreground" aria-hidden="true"><Check size={10} strokeWidth={3} /></span>}
-                  <img src={`/images/body/${type.toLowerCase()}.webp`} alt="" className="h-12 w-full object-contain" />
-                  {label}
-                </button>
-              );
-            })}
-            <button type="button" aria-expanded={othersOpen} onClick={() => setOthersOpen(open => !open)} className={`${TILE} bg-card-surface hover:border-control/60 ${otherSelected ? 'border-control ring-1 ring-control' : 'border-surface'}`}>
-              <span className="flex h-12 items-center text-app-muted" aria-hidden="true"><Ellipsis size={24} /></span>
-              Ostali tipovi
-            </button>
-          </div>
-          {othersOpen && (
-            <div className="mt-2 flex flex-wrap gap-2">
-              {OTHER_BODIES.map(({ type, label }) => (
-                <button key={type} type="button" aria-pressed={filters.bodyType === type} onClick={() => update({ bodyType: filters.bodyType === type ? null : type })} className={chip(filters.bodyType === type)}>{label}</button>
-              ))}
-            </div>
-          )}
-        </div>
+        <div className="border-t border-surface">
+          {row('brand', 'Marka i model', brandValue, (
+            <>
+              <div className="grid grid-cols-4 gap-2">
+                {LOGO_BRANDS.map(({ key, slug }) => {
+                  const on = filters.brand === key;
+                  return (
+                    <button key={key} type="button" aria-pressed={on} onClick={() => update({ brand: on ? null : key, model: null })}
+                      className={`control-focus flex min-h-[68px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl border px-1 text-[11.5px] font-semibold text-app-primary ${on ? 'border-control bg-brand-soft ring-1 ring-control' : 'border-surface bg-card-surface'}`}>
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white"><img src={`/brands/${slug}.svg`} alt="" className="h-6 w-6 object-contain" /></span>
+                      <span className="max-w-full truncate">{brandLabel(key)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <select aria-label="Sve marke" value={filters.brand ?? ''} onChange={e => update({ brand: e.target.value || null, model: null })} className={FIELD}>
+                  <option value="">Sve marke</option>
+                  {BRAND_NAMES.map(brand => <option key={brand} value={brand}>{brandLabel(brand)}</option>)}
+                </select>
+                <select aria-label="Model" value={models.includes(filters.model ?? '') ? filters.model ?? '' : ''} onChange={e => update({ model: e.target.value || null })} disabled={!filters.brand} className={`${FIELD} disabled:opacity-50`}>
+                  <option value="">{filters.brand ? 'Svi modeli' : 'Prvo marka'}</option>
+                  {models.map(model => <option key={model} value={model}>{modelLabel(model)}</option>)}
+                </select>
+              </div>
+              <input value={filters.query} onChange={e => update({ query: e.target.value })} aria-label="Pretraga po marki, modelu ili gradu" placeholder="Ili upiši: model, grad..." className={FIELD} />
+            </>
+          ))}
 
-        <div className="space-y-5 lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-8 lg:space-y-0">
-          <div role="group" aria-label="Cena u evrima">
-            <p className={TITLE}>Cena (€)</p>
-            <div className="flex items-center gap-2">
-              <input type="number" inputMode="numeric" min={0} aria-label="Cena od" placeholder="Od" value={filters.priceMin ?? ''} onChange={e => update({ priceMin: number(e.target.value) })} className={FIELD} />
-              <span className="text-app-muted" aria-hidden="true">–</span>
-              <input type="number" inputMode="numeric" min={0} aria-label="Cena do" placeholder="Do" value={filters.priceMax ?? ''} onChange={e => update({ priceMax: number(e.target.value) })} className={FIELD} />
-            </div>
-          </div>
+          {row('body', 'Tip vozila', bodyValue, (
+            <>
+              <div role="group" aria-label="Tip vozila" className="grid grid-cols-3 gap-2">
+                {BODY_PHOTOS.map(({ type, label }) => {
+                  const on = filters.bodyType === type;
+                  return (
+                    <button key={type} type="button" aria-pressed={on} onClick={() => update({ bodyType: on ? null : type })} className={`${TILE} ${on ? 'border-control bg-brand-soft ring-1 ring-control' : 'border-transparent bg-elevated'}`}>
+                      <img src={`/images/body/${type.toLowerCase()}.webp`} alt="" className="h-10 w-full object-contain" />
+                      <span className="max-w-full truncate">{label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {OTHER_BODIES.map(({ type, label }) => (
+                  <button key={type} type="button" aria-pressed={filters.bodyType === type} onClick={() => update({ bodyType: filters.bodyType === type ? null : type })} className={chip(filters.bodyType === type)}>{label}</button>
+                ))}
+              </div>
+            </>
+          ))}
 
-          <div role="group" aria-label="Gorivo i menjač" className="min-w-0">
-            <p className={TITLE}>Gorivo i menjač</p>
-            <div className="scrollbar-hide -mx-3 flex items-center gap-2 overflow-x-auto px-3 py-0.5 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
-              <button type="button" aria-pressed={filters.automaticOnly} onClick={() => update({ automaticOnly: !filters.automaticOnly })} className={chip(filters.automaticOnly)}>Automatik</button>
-              <span className="mx-1 h-6 w-px shrink-0 border-l border-surface" aria-hidden="true" />
+          {row('fuel', 'Gorivo', filters.fuelType ? fuelLabel(filters.fuelType) : null, (
+            <div className="flex flex-wrap gap-2">
               {FUELS.map(fuel => (
                 <button key={fuel} type="button" aria-pressed={filters.fuelType === fuel} onClick={() => update({ fuelType: filters.fuelType === fuel ? null : fuel })} className={chip(filters.fuelType === fuel)}>{fuelLabel(fuel)}</button>
               ))}
             </div>
-          </div>
-        </div>
+          ))}
 
-        <div>
-          <button type="button" aria-expanded={moreOpen} onClick={() => setMoreOpen(open => !open)} className={`${LINK} text-app-primary`}>
-            Još filtera: marka, godište, kubikaža
-            <ChevronDown size={15} aria-hidden="true" className={`transition-transform ${moreOpen ? 'rotate-180' : ''}`} />
+          {row('year', 'Godište', span(filters.yearMin, filters.yearMax, String), range('Godište', 'yearMin', 'yearMax'))}
+          {row('price', 'Cena auta', span(filters.priceMin, filters.priceMax, formatEuro), range('Cena u evrima', 'priceMin', 'priceMax'))}
+          {row('cc', 'Kubikaža', span(filters.displacementMin, filters.displacementMax, value => `${value} cm³`), range('Kubikaža', 'displacementMin', 'displacementMax'))}
+
+          <button type="button" role="switch" aria-checked={filters.automaticOnly} onClick={() => update({ automaticOnly: !filters.automaticOnly })} className="control-focus flex min-h-[54px] w-full items-center justify-between rounded-lg text-left">
+            <span className="text-[15px] font-semibold text-app-primary">Samo automatik</span>
+            <span aria-hidden="true" className={`flex h-7 w-12 items-center rounded-full p-0.5 transition-colors ${filters.automaticOnly ? 'bg-control' : 'bg-hover-surface'}`}>
+              <span className={`h-6 w-6 rounded-full bg-white shadow transition-transform ${filters.automaticOnly ? 'translate-x-5' : ''}`} />
+            </span>
           </button>
-          {moreOpen && (
-            <div className="mt-3 space-y-5 lg:grid lg:grid-cols-4 lg:items-end lg:gap-6 lg:space-y-0">
-              <div className="grid grid-cols-2 gap-2 lg:col-span-2 lg:gap-6">
-                <label className="min-w-0">
-                  <span className={`block ${TITLE}`}>Marka</span>
-                  <select value={filters.brand ?? ''} onChange={e => update({ brand: e.target.value || null, model: null })} className={FIELD}>
-                    <option value="">Sve marke</option>
-                    {BRAND_NAMES.map(brand => <option key={brand} value={brand}>{brandLabel(brand)}</option>)}
-                  </select>
-                </label>
-                <label className="min-w-0">
-                  <span className={`block ${TITLE}`}>Model</span>
-                  <select value={models.includes(filters.model ?? '') ? filters.model ?? '' : ''} onChange={e => update({ model: e.target.value || null })} disabled={!filters.brand} className={`${FIELD} disabled:opacity-50`}>
-                    <option value="">{filters.brand ? 'Svi modeli' : 'Prvo marka'}</option>
-                    {models.map(model => <option key={model} value={model}>{modelLabel(model)}</option>)}
-                  </select>
-                </label>
-              </div>
-              {range('Godište', 'yearMin', 'yearMax')}
-              {range('Kubikaža (cm³)', 'displacementMin', 'displacementMax')}
-            </div>
-          )}
         </div>
       </div>
 
-      <div className="flex shrink-0 flex-col gap-1 border-t border-surface bg-elevated p-3 lg:flex-row-reverse lg:items-center lg:justify-between lg:gap-6 lg:px-5">
-        <button type="button" onClick={onClose} className="btn-primary flex min-h-[48px] w-full items-center justify-center text-[15px] lg:w-[240px]">
-          Prikaži {count} {count % 10 === 1 && count % 100 !== 11 ? 'oglas' : 'oglasa'}
+      <div className={`flex shrink-0 flex-col gap-1 border-t border-surface bg-card-surface p-3 lg:px-4 ${phone ? 'safe-bottom' : ''}`}>
+        <button type="button" onClick={onClose} className="btn-primary flex min-h-[52px] w-full items-center justify-center text-[16px] lg:min-h-[48px]">
+          Prikaži {count} {listingsWord(count)}
         </button>
-        <div className="flex flex-wrap items-center justify-center gap-x-5 lg:justify-start">
-          {onReset && (
-            <button type="button" onClick={onReset} className={`${LINK} text-app-secondary`}>Poništi filtere</button>
+        <div className="flex flex-wrap items-center justify-center gap-x-5">
+          {onReset && !modal && (
+            <button type="button" onClick={onReset} className="control-focus min-h-[40px] rounded-lg text-[13px] font-semibold text-app-secondary">Poništi filtere</button>
           )}
           {askForCar && (
-            <Link href="/zamena" className={`${LINK} text-app-primary`}>
+            <Link href="/zamena" className="control-focus flex min-h-[40px] items-center gap-2 rounded-lg text-[13px] font-semibold text-app-primary">
               Upiši svoj auto i vidi doplatu<ArrowRight size={14} aria-hidden="true" />
             </Link>
           )}
         </div>
       </div>
     </div>
+  );
+
+  // On a phone the sheet leaves the sticky bar's stacking context to cover the menu.
+  if (phone) return createPortal(panel, document.body);
+  if (!overlay) return panel;
+  return createPortal(
+    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-6" onMouseDown={e => { if (e.target === e.currentTarget) onClose(); }}>{panel}</div>,
+    document.body,
   );
 }

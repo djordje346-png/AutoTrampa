@@ -165,29 +165,21 @@ export function useFeedState({
   const toneCounts = useMemo(() => {
     const counts = { all: 0, 'they-add': 0, even: 0, 'you-add': 0 };
     if (!selectedCar) return counts;
-    for (const car of [...smartSwapCars, ...displayCars]) {
+    // Only real matches are counted, so these agree with "Prikaži N oglasa".
+    for (const car of filteredCars) {
       counts.all += 1;
       counts[getTradeLabel(selectedCar, car).tone] += 1;
     }
     return counts;
-  }, [selectedCar, smartSwapCars, displayCars]);
+  }, [selectedCar, filteredCars]);
   // A choice that no longer matches anything falls back to the whole list.
   const tone = selectedCar && toneCounts[toneFilter] > 0 ? toneFilter : 'all';
   const grid = useMemo(() => {
     if (tone === 'all' || !selectedCar) return { smart: smartSwapCars, cars: displayCars, alternativesStartIndex, outsideStartIndex };
-    const fits = (car: Car) => getTradeLabel(selectedCar, car).tone === tone;
-    const before = (index: number | null) => (index === null ? null : displayCars.slice(0, index).filter(fits).length);
-    const cars = displayCars.filter(fits);
-    const outside = before(outsideStartIndex);
-    const alternatives = before(alternativesStartIndex);
-    return {
-      smart: smartSwapCars.filter(fits),
-      cars,
-      // A heading with nothing left under it is dropped.
-      alternativesStartIndex: alternatives !== null && alternatives < (outside ?? cars.length) ? alternatives : null,
-      outsideStartIndex: outside !== null && outside < cars.length ? outside : null,
-    };
-  }, [tone, selectedCar, smartSwapCars, displayCars, alternativesStartIndex, outsideStartIndex]);
+    const matching = new Set(filteredCars.map(car => car.id));
+    const fits = (car: Car) => matching.has(car.id) && getTradeLabel(selectedCar, car).tone === tone;
+    return { smart: smartSwapCars.filter(fits), cars: displayCars.filter(fits), alternativesStartIndex: null, outsideStartIndex: null };
+  }, [tone, selectedCar, filteredCars, smartSwapCars, displayCars, alternativesStartIndex, outsideStartIndex]);
   const pagination = useListingPagination(grid.cars, JSON.stringify([smartSwapCars.map(car => car.id), filters, selectedCar?.id, selectedCar?.price, selectedCar?.city, budget, noTopUp, preferences.minReceived, preferences.radius, preferences.bodyPrefs, preferences.favoriteModels, preferences.prioritizeFavoriteModels, preferences.tradePreference, userId, tone]), marketplaceReady && filtersMounted && mounted && preferencesMounted);
 
   /** The trade-direction bar edits the selected car's preference, not a filter. */

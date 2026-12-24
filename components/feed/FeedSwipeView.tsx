@@ -44,7 +44,7 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                 <h1 className="text-sm font-bold text-app-primary dark:text-app-primary">Svajp</h1>
               </div>
               <button
-                onClick={() => { updateFilters({ query: '' }); setFiltersOpen(true); }}
+                onClick={() => setFiltersOpen(true)}
                 className="flex min-h-[44px] items-center gap-2 rounded-xl bg-elevated px-3 text-xs font-semibold text-app-secondary hover:bg-hover-surface"
                 aria-label={`Filteri${activeFilters > 0 ? ` (${activeFilters} aktivnih)` : ''}`}
               >
