@@ -44,7 +44,8 @@ here.
 **Ko traži moj auto** (`/zamena?prikaz=traze`, `lib/swap-seekers.ts`) turns the question round: owners whose
 "Uslovi zamene" name this model or body style and whose top-up direction fits, with the gap on every card.
 `get_swap_seekers` (`20261225090000_public_swap_seekers.sql`) returns only what each listing already shows
-publicly, never an amount. Until that function exists the tab and the feed line stay hidden.
+publicly, never an amount. The way in is `SeekersLink`, beside the car: above the feed when someone is looking, always in Garaža.
+Until the function exists the tab and the links stay hidden.
 
 `LegalPage` has two kinds: `legal` (terms, privacy: update date and operator line) and `guide`
 (help, safety: no legal furniture). `/safety/ugovor` is a printable sample swap contract.

@@ -1,8 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import Link from 'next/link';
-import { CarFront, Check, ChevronDown, ChevronRight, Plus, UserRoundSearch } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { CarFront, Check, ChevronDown, Plus } from 'lucide-react';
 import { MobilePreferences } from '@/components/MobilePreferences';
 import { ViewSwitch } from '@/components/feed/ViewSwitch';
 import { FeedSearch } from '@/components/feed/FeedSearch';
@@ -11,9 +10,7 @@ import { isActiveCar } from '@/hooks/use-garage';
 import { brandLabel, modelLabel } from '@/lib/car-brands';
 import { formatEuro, formatYear, listingsWord } from '@/lib/cars';
 import { displayValue } from '@/lib/car-row';
-import { setWhatIf } from '@/lib/guest-car';
-import { findSeekers, ownersWord } from '@/lib/swap-seekers';
-import { useSwapSeekers } from '@/hooks/use-swap-seekers';
+import { SeekersLink } from '@/components/SeekersLink';
 import type { SearchFilters } from '@/hooks/use-search-prefs';
 
 const TONES = [
@@ -26,11 +23,6 @@ const TONES = [
 /** The top of the signed-in feed: your car, who pays the difference, search and sort. */
 export function FeedToolbar({ feed }: { feed: FeedState }) {
   const { cars, selectedCar, selectedId, selectCar, canAddCar, handleAddListing: onAddCar, filters, updateFilters, marketplaceReady, filteredCars, outsidePreferenceCars, tone, toneCounts, setToneFilter } = feed;
-  const { rows: seekerRows } = useSwapSeekers();
-  const seekers = useMemo(
-    () => (selectedCar && seekerRows ? findSeekers(selectedCar, selectedCar.bodyType ?? null, feed.marketplaceCars, seekerRows, feed.userId).length : 0),
-    [selectedCar, seekerRows, feed.marketplaceCars, feed.userId],
-  );
   const [carPickerOpen, setCarPickerOpen] = useState(false);
   const carPickerRef = useRef<HTMLDivElement>(null);
 
@@ -153,13 +145,7 @@ export function FeedToolbar({ feed }: { feed: FeedState }) {
         </select>
       </div>
 
-      {seekers > 0 && (
-        <Link href="/zamena?prikaz=traze" onClick={() => setWhatIf(false)} className="control-focus flex min-h-[48px] items-center gap-2.5 rounded-xl border border-brand-500/40 bg-brand-500/10 px-3.5 text-[14px] text-app-primary transition-colors hover:bg-brand-500/15">
-          <UserRoundSearch size={19} className="shrink-0 text-brand-text" aria-hidden="true" />
-          <span className="min-w-0 flex-1 leading-snug"><strong>{seekers} {ownersWord(seekers)}</strong> auto kao tvoj</span>
-          <ChevronRight size={18} className="shrink-0 text-app-muted" aria-hidden="true" />
-        </Link>
-      )}
+      <SeekersLink car={selectedCar} cars={feed.marketplaceCars} userId={feed.userId} />
 
       <div className="flex items-center justify-between gap-3">
       <p className="min-w-0 text-[12px] leading-snug text-app-muted">
