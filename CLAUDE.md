@@ -67,6 +67,10 @@ in — without a car in the garage there is nothing to compare against. Signed-o
 CTA explaining what they are missing. Note these are gated on `authReady && isLoggedIn`, so the
 server render is always the public variant.
 
+**Google sign-in** (`components/GoogleSignInButton.tsx`): with `NEXT_PUBLIC_GOOGLE_CLIENT_ID` set, Google's
+own button returns an ID token (`signInWithIdToken`), so Google names this site; every origin must be in the
+OAuth client's authorized JavaScript origins. Without it, the Supabase redirect flow is used.
+
 ## Filters vs. preferences
 
 With a garage car, "Koliko možeš da doplatiš?" in the filter sheet writes that car's saved budget
