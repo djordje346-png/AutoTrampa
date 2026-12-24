@@ -2,66 +2,28 @@
 
 import { HeartHandshake } from 'lucide-react';
 import { getTradeLabel } from '@/lib/trade';
-import { DesktopFeedSidebar } from '@/components/DesktopFeedSidebar';
-import { MobilePreferences } from '@/components/MobilePreferences';
 import MarketplaceV13Card from '@/components/MarketplaceV13Card';
 import ListingPagination from '@/components/ListingPagination';
 import { LISTINGS_PER_PAGE } from '@/hooks/use-listing-pagination';
 import type { FeedState } from '@/components/feed/use-feed-state';
-import { TRADE_FILTERS } from '@/components/feed/feed-constants';
 
 /** Grid mode: listing cards, alternatives and pagination. */
 export function FeedGrid({ feed }: { feed: FeedState }) {
-  const { marketplaceReady, cars, selectedCar, selectedId, selectCar, canAddCar, saved, isLoggedIn, toggleSave, activeOfferIds, openMessage, messagingId, viewMode, setSwipeIndex, preferences, filters, updateFilters, resetFilters, filteredCars, outsidePreferenceCars, alternativesStartIndex, outsideStartIndex, smartSwapCars, displayCars, pagination, setTradeDirection, activeCarName, openOffer, handleAddListing, showTrade } = feed;
+  const { marketplaceReady, selectedCar, saved, isLoggedIn, toggleSave, activeOfferIds, openMessage, messagingId, viewMode, setSwipeIndex, preferences, filteredCars, outsidePreferenceCars, grid, pagination, activeCarName, openOffer, showTrade } = feed;
 
   return (
     <>
         {viewMode === 'grid' && (
-          <div className="app-container flex flex-col gap-5 pt-3 lg:flex-row lg:items-start desktop:flex-col desktop:items-stretch">
-            {isLoggedIn && (
-              <DesktopFeedSidebar
-                cars={cars}
-                selectedCar={selectedCar}
-                selectedId={selectedId}
-                selectCar={selectCar}
-                canAddCar={canAddCar}
-                onAddCar={handleAddListing}
-                filters={filters}
-                updateFilters={updateFilters}
-                onTradeChange={(trade) => { void setTradeDirection(trade); }}
-                tradeValue={preferences.tradePreference}
-                onResetFilters={resetFilters}
-                tradeOptions={TRADE_FILTERS}
-                showTrade={showTrade}
-              />
-            )}
-
+          <div className="app-container pt-3">
             <div className="min-w-0 flex-1">
-              <div className="mb-3 min-w-0">
-                <div className={`flex min-w-0 items-start justify-between gap-3 ${isLoggedIn && selectedCar ? 'desktop:hidden' : ''}`}>
-                  <div className="min-w-0 flex-1">
-                    <h1 className="text-base font-bold leading-snug text-app-primary dark:text-app-primary sm:text-lg">
-                      {activeCarName ? `Zamene za ${activeCarName}` : 'Istraži automobile'}
-                    </h1>
-                  </div>
-                  {/* Preferences belong to the car named in the title. */}
-                  {selectedCar && <span className="-mr-2 -mt-1 shrink-0 desktop:hidden"><MobilePreferences key={selectedCar.id} hasGarageCar compactTrigger /></span>}
-
+              {!selectedCar && (
+                <div className="mb-3 min-w-0">
+                  <h1 className="text-base font-bold leading-snug text-app-primary sm:text-lg">Istraži automobile</h1>
+                  <p className="mt-1 text-xs text-app-muted">{marketplaceReady ? `Pronađeno ${filteredCars.length} ${filteredCars.length === 1 ? 'oglas' : 'oglasa'}` : 'Oglasi se učitavaju…'}</p>
                 </div>
-                <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-app-muted">
-                  <span>{marketplaceReady
-                    ? `Pronađeno ${filteredCars.length} ${filteredCars.length === 1 ? 'oglas' : 'oglasa'}${outsidePreferenceCars.length > 0 ? ` · još ${outsidePreferenceCars.length} van tvojih uslova` : ''}`
-                    : 'Oglasi se učitavaju…'}</span>
-                  {selectedCar && (
-                    <>
-                      <span className="hidden text-app-muted/60 sm:inline" aria-hidden="true">·</span>
-                      <span className="basis-full sm:basis-auto">Prikazane doplate su procenjene prema vrednosti tvog vozila.</span>
-                    </>
-                  )}
-                </div>
-              </div>
+              )}
 
-              {marketplaceReady && smartSwapCars.length > 0 && (
+              {marketplaceReady && grid.smart.length > 0 && (
                 <section aria-label="Predložene obostrane zamene" className="mb-6">
                   <div className="mb-3 flex items-center gap-2">
                     <HeartHandshake size={19} className="text-brand-text" aria-hidden="true" />
@@ -70,8 +32,8 @@ export function FeedGrid({ feed }: { feed: FeedState }) {
                       <p className="text-xs text-app-secondary">Oba vlasnika traže model koji drugi nudi. Ovo još nije potvrđen dogovor.</p>
                     </div>
                   </div>
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 desktop:grid-cols-3 desktop:gap-5">
-                    {smartSwapCars.map(car => (
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 desktop:gap-5">
+                    {grid.smart.map(car => (
                       <MarketplaceV13Card
                         key={car.id}
                         minimalHome
@@ -94,7 +56,7 @@ export function FeedGrid({ feed }: { feed: FeedState }) {
                 /* Placeholder cards while the first request is in flight: real
                    listings arrive after the demo seed and sort to the front, so
                    without this the grid visibly jumps under the reader. */
-                <div className="grid grid-cols-1 gap-4 pb-4 sm:grid-cols-2 lg:gap-5 desktop:grid-cols-3 desktop:gap-5">
+                <div className="grid grid-cols-1 gap-4 pb-4 sm:grid-cols-2 lg:gap-5 lg:grid-cols-3 desktop:gap-5">
                   {Array.from({ length: 6 }).map((_, i) => (
                     <div
                       key={i}
@@ -115,12 +77,12 @@ export function FeedGrid({ feed }: { feed: FeedState }) {
                 </div>
               )}
             {marketplaceReady && (
-              <div id="listing-results" className="grid scroll-mt-24 grid-cols-1 gap-4 pb-4 sm:grid-cols-2 desktop:grid-cols-3 desktop:gap-5">
+              <div id="listing-results" className="grid scroll-mt-24 grid-cols-1 gap-4 pb-4 sm:grid-cols-2 lg:grid-cols-3 desktop:gap-5">
             {pagination.items.map((car, index) => {
               const tl = showTrade ? getTradeLabel(selectedCar, car) : null;
               const globalIndex = (pagination.page - 1) * LISTINGS_PER_PAGE + index;
-              const startsAlternatives = globalIndex === alternativesStartIndex;
-              const startsOutside = globalIndex === outsideStartIndex;
+              const startsAlternatives = globalIndex === grid.alternativesStartIndex;
+              const startsOutside = globalIndex === grid.outsideStartIndex;
               return (
                 <div key={car.id} className="contents">
                   {startsAlternatives && (
@@ -160,7 +122,7 @@ export function FeedGrid({ feed }: { feed: FeedState }) {
                 </div>
               );
             })}
-                <ListingPagination page={pagination.page} total={displayCars.length} onChange={pagination.changePage} />
+                <ListingPagination page={pagination.page} total={grid.cars.length} onChange={pagination.changePage} />
               </div>
             )}
             </div>

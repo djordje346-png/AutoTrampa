@@ -1,35 +1,20 @@
 'use client';
 
 import { SlidersHorizontal } from 'lucide-react';
-import { DesktopFeedOverview } from '@/components/DesktopFeedOverview';
+import { FeedToolbar } from '@/components/feed/FeedToolbar';
 import { FeedSearch } from '@/components/feed/FeedSearch';
 import type { FeedState } from '@/components/feed/use-feed-state';
 
 /** Prompts above the grid: smart swaps, add-your-car, sign-in and no-results states. */
 export function FeedNotices({ feed }: { feed: FeedState }) {
-  const { marketplaceReady, cars, selectedCar, selectedId, selectCar, canAddCar, isLoggedIn, authReady, requireAuth, viewMode, setSwipeIndex, outsidePreferenceCars, resetFilters, filteredCars, alternativeCars, handleAddListing } = feed;
+  const { marketplaceReady, cars, selectedCar, isLoggedIn, authReady, requireAuth, viewMode, setSwipeIndex, outsidePreferenceCars, resetFilters, filteredCars, alternativeCars, handleAddListing } = feed;
 
   return (
     <>
-        {viewMode === 'grid' && isLoggedIn && selectedCar && (
-          <div className="app-container mt-5 hidden desktop:block">
-            <DesktopFeedOverview
-              cars={cars}
-              selectedCar={selectedCar}
-              selectedId={selectedId}
-              selectCar={selectCar}
-              canAddCar={canAddCar}
-              onAddCar={handleAddListing}
-            >
-              <FeedSearch feed={feed} />
-            </DesktopFeedOverview>
-          </div>
-        )}
-
         {viewMode === 'grid' && authReady && isLoggedIn && (
-          <section className={`app-container mt-3 space-y-3 ${selectedCar ? 'desktop:hidden' : ''}`} aria-label="Filteri">
-            <FeedSearch feed={feed} />
-          </section>
+          selectedCar ? <FeedToolbar feed={feed} /> : (
+            <section className="app-container mt-3" aria-label="Filteri"><FeedSearch feed={feed} /></section>
+          )
         )}
 
         {viewMode === 'grid' && authReady && isLoggedIn && cars.length === 0 && (

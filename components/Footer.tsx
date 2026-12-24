@@ -100,7 +100,7 @@ export default function Footer({ hideDesktopHeader = false }: { hideDesktopHeade
             })}
           </nav>
           <div className="flex shrink-0 items-center gap-2 lg:gap-3">
-            <Link href="/?intent=add-car" className="carbon-header-cta !hidden gap-1.5 lg:!inline-flex">
+            <Link href="/?intent=add-car" className={`${isLoggedIn && cars.length > 0 ? 'carbon-nav-link' : 'carbon-header-cta'} !hidden items-center gap-1.5 lg:!inline-flex`}>
               <Plus size={18} strokeWidth={2.4} aria-hidden="true" /><span>Dodaj auto</span>
             </Link>
             {isLoggedIn ? <>

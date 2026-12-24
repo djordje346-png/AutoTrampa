@@ -2,7 +2,7 @@
 
 import { useMemo, useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import { getTradeLabel } from '@/lib/trade';
+import { getTradeLabel, type TradeTone } from '@/lib/trade';
 import { Car, MyGarageCar } from '@/types';
 import { garageErrorMessage, useGarage } from '@/hooks/use-garage';
 import { useSaved } from '@/hooks/use-saved';
@@ -159,7 +159,36 @@ export function useFeedState({
       outsideStartIndex: outside.length > 0 ? exact.length + relaxed.length : null,
     };
   }, [filteredCars, alternativeCars, outsidePreferenceCars, smartSwapCars]);
-  const pagination = useListingPagination(displayCars, JSON.stringify([smartSwapCars.map(car => car.id), filters, selectedCar?.id, selectedCar?.price, selectedCar?.city, budget, noTopUp, preferences.minReceived, preferences.radius, preferences.bodyPrefs, preferences.favoriteModels, preferences.prioritizeFavoriteModels, preferences.tradePreference, userId]), marketplaceReady && filtersMounted && mounted && preferencesMounted);
+  // A quick look by who pays the difference. It narrows the grid only: unlike the
+  // trade preference it is not saved, and the swipe deck ignores it.
+  const [toneFilter, setToneFilter] = useState<'all' | TradeTone>('all');
+  const toneCounts = useMemo(() => {
+    const counts = { all: 0, 'they-add': 0, even: 0, 'you-add': 0 };
+    if (!selectedCar) return counts;
+    for (const car of [...smartSwapCars, ...displayCars]) {
+      counts.all += 1;
+      counts[getTradeLabel(selectedCar, car).tone] += 1;
+    }
+    return counts;
+  }, [selectedCar, smartSwapCars, displayCars]);
+  // A choice that no longer matches anything falls back to the whole list.
+  const tone = selectedCar && toneCounts[toneFilter] > 0 ? toneFilter : 'all';
+  const grid = useMemo(() => {
+    if (tone === 'all' || !selectedCar) return { smart: smartSwapCars, cars: displayCars, alternativesStartIndex, outsideStartIndex };
+    const fits = (car: Car) => getTradeLabel(selectedCar, car).tone === tone;
+    const before = (index: number | null) => (index === null ? null : displayCars.slice(0, index).filter(fits).length);
+    const cars = displayCars.filter(fits);
+    const outside = before(outsideStartIndex);
+    const alternatives = before(alternativesStartIndex);
+    return {
+      smart: smartSwapCars.filter(fits),
+      cars,
+      // A heading with nothing left under it is dropped.
+      alternativesStartIndex: alternatives !== null && alternatives < (outside ?? cars.length) ? alternatives : null,
+      outsideStartIndex: outside !== null && outside < cars.length ? outside : null,
+    };
+  }, [tone, selectedCar, smartSwapCars, displayCars, alternativesStartIndex, outsideStartIndex]);
+  const pagination = useListingPagination(grid.cars, JSON.stringify([smartSwapCars.map(car => car.id), filters, selectedCar?.id, selectedCar?.price, selectedCar?.city, budget, noTopUp, preferences.minReceived, preferences.radius, preferences.bodyPrefs, preferences.favoriteModels, preferences.prioritizeFavoriteModels, preferences.tradePreference, userId, tone]), marketplaceReady && filtersMounted && mounted && preferencesMounted);
 
   /** The trade-direction bar edits the selected car's preference, not a filter. */
   async function setTradeDirection(direction: TradeDirection) {
@@ -454,6 +483,10 @@ export function useFeedState({
     alternativeCars,
     smartSwapCars,
     displayCars,
+    grid,
+    tone,
+    toneCounts,
+    setToneFilter,
     pagination,
     activeFilters,
     advancedFilterCount,

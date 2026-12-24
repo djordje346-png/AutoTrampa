@@ -96,6 +96,11 @@ made every listing show a confident "Tvoja doplata 2.000 €" derived from a car
 own. Consumers must guard instead: `tradeAware` in the feed, `showTrade` on Pretraga/Sačuvano, and
 a "dodaj svoj auto" prompt where the comparison would have been.
 
+**Signed-in feed top** (`components/feed/FeedToolbar.tsx`): your car with its value and "Uslovi
+zamene", search and sort, then four counts by who pays the difference. Those counts filter the grid
+only (`toneFilter` in `use-feed-state`), are not saved and leave Svajp alone; the saved trade
+preference lives in "Uslovi zamene". There is no feed sidebar.
+
 ## Stack
 
 Next.js 13.5.1 App Router · React 18 · TypeScript strict · Tailwind + shadcn/ui (47 primitives in
