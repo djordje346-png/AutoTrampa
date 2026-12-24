@@ -161,6 +161,15 @@ export default function SearchPanel({ id, filters, update, count, askForCar, onC
           </div>
 
           {range('Cena (€)', 'priceMin', 'priceMax')}
+          <div role="group" aria-label="Gorivo" className="min-w-0 lg:col-span-3">
+            <p className={TITLE}>Gorivo</p>
+            <div className="flex flex-wrap gap-2">
+              {FUELS.map(fuel => (
+                <button key={fuel} type="button" aria-pressed={filters.fuelType === fuel} onClick={() => update({ fuelType: filters.fuelType === fuel ? null : fuel })} className={chip(filters.fuelType === fuel)}>{fuelLabel(fuel)}</button>
+              ))}
+            </div>
+          </div>
+
           {range('Godište', 'yearMin', 'yearMax')}
           {range('Kubikaža (cm³)', 'displacementMin', 'displacementMax')}
 
@@ -172,15 +181,6 @@ export default function SearchPanel({ id, filters, update, count, askForCar, onC
                   className={`control-focus min-h-[40px] rounded-lg text-[13px] font-semibold lg:min-h-[36px] ${filters.automaticOnly === option.on ? 'bg-control text-control-foreground' : 'text-app-secondary'}`}>
                   {option.label}
                 </button>
-              ))}
-            </div>
-          </div>
-
-          <div role="group" aria-label="Gorivo" className="min-w-0 lg:col-span-4">
-            <p className={TITLE}>Gorivo</p>
-            <div className="flex flex-wrap gap-2">
-              {FUELS.map(fuel => (
-                <button key={fuel} type="button" aria-pressed={filters.fuelType === fuel} onClick={() => update({ fuelType: filters.fuelType === fuel ? null : fuel })} className={chip(filters.fuelType === fuel)}>{fuelLabel(fuel)}</button>
               ))}
             </div>
           </div>
