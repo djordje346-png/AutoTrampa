@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 import Link from 'next/link';
-import { Heart, HeartHandshake, Sparkles, Compass, ArrowLeft, ChevronRight, X, CircleCheck as CheckCircle, MapPin, Gauge, CalendarDays, Settings2, Flame, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { Heart, HeartHandshake, Sparkles, Compass, ChevronRight, X, CircleCheck as CheckCircle, MapPin, Gauge, CalendarDays, Settings2, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { MobilePreferences } from '@/components/MobilePreferences';
 import { countActiveFilters } from '@/hooks/use-search-prefs';
 import { brandLabel, modelLabel } from '@/lib/car-brands';
@@ -11,6 +11,7 @@ import { carTitle, formatEuro, formatKm, formatYear } from '@/lib/cars';
 import { transmissionLabel } from '@/lib/labels';
 import { carSubtitle } from '@/lib/car-row';
 import { toast } from 'sonner';
+import { ViewSwitch } from '@/components/feed/ViewSwitch';
 import TradeBadge from '@/components/TradeBadge';
 import type { FeedState } from '@/components/feed/use-feed-state';
 
@@ -31,18 +32,8 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
           <div className="app-swipe-view fixed inset-x-0 bg-app dark:bg-app flex flex-col" aria-label="Svajp oglasi">
             {/* Swipe header */}
             <div className="relative flex items-center justify-between px-4 py-3 border-b border-surface dark:border-surface lg:px-8">
-              <button
-                onClick={exitSwipeMode}
-                className="hidden h-10 items-center gap-2 rounded-xl border border-surface bg-elevated px-4 text-app-secondary transition-colors hover:bg-hover-surface hover:text-app-primary lg:inline-flex dark:border-surface"
-                aria-label="Nazad na oglase"
-              >
-                <ArrowLeft size={17} />
-                <span className="text-sm font-semibold">Nazad na oglase</span>
-              </button>
-              <div className="flex items-center gap-2 lg:absolute lg:left-1/2 lg:-translate-x-1/2">
-                <Flame size={18} className="text-brand-text" />
-                <h1 className="text-sm font-bold text-app-primary dark:text-app-primary">Svajp</h1>
-              </div>
+              <h1 className="sr-only">Svajp</h1>
+              <ViewSwitch onLeaveSwipe={exitSwipeMode} />
               <button
                 onClick={() => setFiltersOpen(true)}
                 className="flex min-h-[44px] items-center gap-2 rounded-xl bg-elevated px-3 text-xs font-semibold text-app-secondary hover:bg-hover-surface"

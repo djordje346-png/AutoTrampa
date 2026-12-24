@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAppPathname } from '@/hooks/use-app-pathname';
-import { Heart, Warehouse, MessageCircle, Plus, Flame, LayoutGrid, User } from 'lucide-react';
+import { Heart, Warehouse, MessageCircle, Plus, LayoutGrid, User } from 'lucide-react';
 import BrandLockup from '@/components/BrandLockup';
 import HeaderCarSelector from '@/components/HeaderCarSelector';
 import { useFeedView } from '@/hooks/use-feed-view';
@@ -16,7 +16,6 @@ import { useGarage } from '@/hooks/use-garage';
 
 const DESKTOP_NAV_ITEMS = [
   { href: '/', label: 'Oglasi', icon: LayoutGrid, view: 'grid' },
-  { href: '/?view=swipe', label: 'Svajp', icon: Flame, view: 'swipe' },
   { href: '/saved', label: 'Sačuvano', icon: Heart },
   { href: '/garage', label: 'Garaža', icon: Warehouse },
   { href: '/messages', label: 'Poruke', icon: MessageCircle },
@@ -25,7 +24,7 @@ const DESKTOP_NAV_ITEMS = [
 const MOBILE_NAV_ITEMS = [
   { href: '/', label: 'Oglasi', icon: LayoutGrid, view: 'grid' },
   { href: '/saved', label: 'Sačuvano', icon: Heart },
-  { href: '/?view=swipe', label: 'Svajp', icon: Flame, view: 'swipe' },
+  { href: '/garage', label: 'Garaža', icon: Warehouse },
   { href: '/messages', label: 'Poruke', icon: MessageCircle },
   { href: '/profile', label: 'Profil', icon: User },
 ] as const;
@@ -67,9 +66,9 @@ export default function Footer({ hideDesktopHeader = false }: { hideDesktopHeade
 
   function badgeFor(href: string): number {
     // Unread messages sit behind sign-in; badging them for a visitor who would
-    // only hit the sign-in prompt is noise.
+    // only hit the sign-in prompt is noise. A new match counts even before a message.
     if (href === '/messages') return authReady && isLoggedIn
-      ? (messagesReady ? totalUnread : 0) + (offersReady ? offerUnread : 0)
+      ? (messagesReady ? totalUnread + unreadMatches.filter(match => match.unread === 0).length : 0) + (offersReady ? offerUnread : 0)
       : 0;
     if (href === '/saved') return savedReady ? savedCount : 0;
     return 0;
@@ -85,7 +84,7 @@ export default function Footer({ hideDesktopHeader = false }: { hideDesktopHeade
               const { label, icon: Icon } = item;
               const view = 'view' in item ? item.view : null;
               const href = view ? hrefForView(view) : item.href;
-              const active = view ? pathname === '/' && viewMode === view : pathname.startsWith(item.href);
+              const active = view ? pathname === '/' : pathname.startsWith(item.href);
               const count = view ? 0 : badgeFor(item.href);
               return <Link key={label} href={href} aria-current={active ? 'page' : undefined}
                 onClick={event => {
@@ -126,9 +125,9 @@ export default function Footer({ hideDesktopHeader = false }: { hideDesktopHeade
             const { label, icon: Icon } = item;
             const view = 'view' in item ? item.view : null;
             const href = view ? hrefForView(view) : item.href;
-            const active = view ? pathname === '/' && viewMode === view : pathname.startsWith(item.href) || (item.href === '/profile' && pathname.startsWith('/garage'));
-            const count = view === 'swipe' ? (isLoggedIn && messagesReady ? unreadMatches.length : 0) : badgeFor(item.href);
-            const badgeLabel = view === 'swipe' ? 'novih poklapanja' : item.href === '/saved' ? 'sačuvanih oglasa' : 'nepročitanih poruka i ponuda';
+            const active = view ? pathname === '/' : pathname.startsWith(item.href);
+            const count = view ? 0 : badgeFor(item.href);
+            const badgeLabel = item.href === '/saved' ? 'sačuvanih oglasa' : 'nepročitanih poruka i ponuda';
             return (
               <Link
                 key={item.href}

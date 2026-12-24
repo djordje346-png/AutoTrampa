@@ -281,9 +281,8 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
 
         <section id="popularne-zamene" className={`${styles.section} ${styles.afterHero}`} aria-labelledby="listings-title">
           <div className="app-container">
-            <div className={styles.head}>
-              <h2 id="listings-title" className={styles.h2}>Najnoviji oglasi</h2>
-            </div>
+            <h2 id="listings-title" className={styles.h2}>Tvoj sledeći auto možda već čeka na tebe.</h2>
+            <p className={styles.sub}>Najnoviji oglasi za zamenu</p>
             {!listingsReady && showcase.length === 0 ? (
               <p className={styles.muted} role="status">Oglasi se učitavaju…</p>
             ) : showcase.length ? (
@@ -331,7 +330,8 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
 
         <section id="kako-funkcionise" className={`${styles.section} ${styles.noTop}`} aria-labelledby="how-title">
           <div className="app-container">
-            <h2 id="how-title" className={styles.h2}>Kako funkcioniše</h2>
+            <h2 id="how-title" className={styles.h2}>Manje pregovaranja. Više vožnje.</h2>
+            <p className={styles.sub}>Kako funkcioniše zamena, u tri koraka</p>
             <ol className={styles.steps}>
               {STEPS.map(step => (
                 <li key={step.title}>
@@ -340,6 +340,13 @@ export default function PublicLanding({ cars, listingsReady, onAddCar, onSignIn,
                 </li>
               ))}
             </ol>
+            <div className={styles.valueBand}>
+              <div>
+                <h3>Tvoj auto ima vrednost. Iskoristi je pametno.</h3>
+                <p>Dodaj ga besplatno i vlasnici će moći da ti ponude zamenu.</p>
+              </div>
+              <button type="button" className={`${styles.btn} ${styles.btnOrange}`} onClick={onAddCar}>Dodaj svoj auto<ArrowRight size={18} strokeWidth={2.4} aria-hidden="true" /></button>
+            </div>
           </div>
         </section>
 

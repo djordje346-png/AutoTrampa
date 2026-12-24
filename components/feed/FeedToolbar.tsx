@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CarFront, Check, ChevronDown, Plus } from 'lucide-react';
 import { MobilePreferences } from '@/components/MobilePreferences';
+import { ViewSwitch } from '@/components/feed/ViewSwitch';
 import { FeedSearch } from '@/components/feed/FeedSearch';
 import type { FeedState } from '@/components/feed/use-feed-state';
 import { isActiveCar } from '@/hooks/use-garage';
@@ -143,11 +144,14 @@ export function FeedToolbar({ feed }: { feed: FeedState }) {
         </select>
       </div>
 
-      <p className="text-[12px] text-app-muted">
+      <div className="flex items-center justify-between gap-3">
+      <p className="min-w-0 text-[12px] leading-snug text-app-muted">
         {marketplaceReady
           ? `${count} ${listingsWord(count)}${tone === 'all' && outsidePreferenceCars.length > 0 ? ` · još ${outsidePreferenceCars.length} van tvojih uslova` : ''} · doplate su procena`
           : 'Oglasi se učitavaju…'}
       </p>
+      <ViewSwitch />
+      </div>
     </div>
     </>
   );
