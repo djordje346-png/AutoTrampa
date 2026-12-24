@@ -6,6 +6,7 @@ import { useCallback, useEffect } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { createMemoryStore, usePersistentStore } from '@/lib/persistent-store';
 import { getSupabase } from '@/lib/supabase';
+import { getAuthRedirect } from '@/lib/auth-redirect';
 
 interface AuthState {
   user: User | null;
@@ -114,6 +115,20 @@ export function useAuth() {
     }
   }, []);
 
+  /** Sign-in with the ID token from Google's own button: no redirect through the database's address. */
+  const signInWithGoogleToken = useCallback(async (token: string, nonce: string): Promise<AuthResult> => {
+    // Read before signing in: the auth listener clears the prompt.
+    const next = promptStore.get()?.next;
+    try {
+      const { error } = await getSupabase().auth.signInWithIdToken({ provider: 'google', token, nonce });
+      if (error) return { ok: false, message: error.message };
+      if (next) window.location.assign(getAuthRedirect(window.location.href, next));
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, message: error instanceof Error ? error.message : 'Google prijava nije uspela.' };
+    }
+  }, []);
+
   const signUp = useCallback(async (
     email: string,
     password: string,
@@ -190,6 +205,7 @@ export function useAuth() {
     error: auth.error,
     signIn,
     signInWithGoogle,
+    signInWithGoogleToken,
     signUp,
     resetPassword,
     updatePassword,

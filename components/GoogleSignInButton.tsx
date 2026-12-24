@@ -1,9 +1,93 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 
+/**
+ * With a client ID, Google's own button signs in from this site, so Google names
+ * autotrampa.rs. Without one (or if its script is blocked) the redirect button
+ * is used, which names the database's address.
+ */
+const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+const SCRIPT = 'https://accounts.google.com/gsi/client?hl=sr-Latn';
+
+type GoogleId = {
+  initialize: (options: { client_id: string; nonce: string; callback: (response: { credential: string }) => void }) => void;
+  renderButton: (parent: HTMLElement, options: Record<string, string | number>) => void;
+};
+const googleId = () => (window as unknown as { google?: { accounts?: { id?: GoogleId } } }).google?.accounts?.id;
+
+let script: Promise<void> | null = null;
+function loadScript() {
+  if (googleId()) return Promise.resolve();
+  script ??= new Promise<void>((resolve, reject) => {
+    const tag = document.createElement('script');
+    tag.src = SCRIPT;
+    tag.async = true;
+    tag.onload = () => resolve();
+    tag.onerror = () => { script = null; tag.remove(); reject(new Error('gsi')); };
+    document.head.appendChild(tag);
+  });
+  return script;
+}
+
+/** Google gets the hash, Supabase the raw value: a stolen token cannot be replayed. */
+async function createNonce() {
+  const raw = Array.from(crypto.getRandomValues(new Uint8Array(32)), byte => byte.toString(16).padStart(2, '0')).join('');
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw));
+  return { raw, hashed: Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('') };
+}
+
 export default function GoogleSignInButton() {
+  const [blocked, setBlocked] = useState(false);
+  return CLIENT_ID && !blocked ? <OwnDomainButton clientId={CLIENT_ID} onBlocked={() => setBlocked(true)} /> : <RedirectButton />;
+}
+
+function OwnDomainButton({ clientId, onBlocked }: { clientId: string; onBlocked: () => void }) {
+  const { signInWithGoogleToken } = useAuth();
+  const holder = useRef<HTMLDivElement>(null);
+  const [error, setError] = useState('');
+  const blockedRef = useRef(onBlocked);
+  blockedRef.current = onBlocked;
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const [nonce] = await Promise.all([createNonce(), loadScript()]);
+        const google = googleId();
+        const parent = holder.current;
+        if (cancelled || !google || !parent) return;
+        google.initialize({
+          client_id: clientId,
+          nonce: nonce.hashed,
+          callback: ({ credential }) => {
+            setError('');
+            void signInWithGoogleToken(credential, nonce.raw).then(result => { if (!result.ok) setError(result.message); });
+          },
+        });
+        google.renderButton(parent, {
+          type: 'standard', size: 'large', text: 'continue_with', shape: 'rectangular', logo_alignment: 'center', locale: 'sr-Latn',
+          theme: document.documentElement.classList.contains('dark') ? 'filled_black' : 'outline',
+          width: Math.min(400, Math.round(parent.clientWidth)),
+        });
+      } catch {
+        if (!cancelled) blockedRef.current();
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [clientId, signInWithGoogleToken]);
+
+  return (
+    <div className="space-y-2">
+      {/* Google draws a light frame around its button, so the holder keeps a light scheme. */}
+      <div ref={holder} className="flex min-h-[44px] w-full justify-center [color-scheme:light]" />
+      {error && <p role="alert" className="text-center text-xs text-tone-negative">{error}</p>}
+    </div>
+  );
+}
+
+function RedirectButton() {
   const { signInWithGoogle } = useAuth();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
