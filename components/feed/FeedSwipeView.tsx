@@ -1,7 +1,11 @@
 'use client';
 
+import { useState } from 'react';
+
 import Link from 'next/link';
 import { Heart, HeartHandshake, Sparkles, Compass, ArrowLeft, ChevronRight, X, CircleCheck as CheckCircle, MapPin, Gauge, CalendarDays, Settings2, Flame, RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { MobilePreferences } from '@/components/MobilePreferences';
+import { countActiveFilters } from '@/hooks/use-search-prefs';
 import { brandLabel, modelLabel } from '@/lib/car-brands';
 import { carTitle, formatEuro, formatKm, formatYear } from '@/lib/cars';
 import { transmissionLabel } from '@/lib/labels';
@@ -12,11 +16,17 @@ import type { FeedState } from '@/components/feed/use-feed-state';
 
 /** Mobile swipe mode: card stack, drag gestures and like/skip actions. */
 export function FeedSwipeView({ feed }: { feed: FeedState }) {
-  const { cars, saved, likedCarIds, resetPasses, viewMode, unreadMatches, swipeIndex, setSwipeIndex, filters, updateFilters, resetFilters, setFiltersOpen, dragX, setDragX, isAnimating, setIsAnimating, showSwipeHint, setSessionReviewedIds, setReplaySkippedIds, dragStart, activeFilters, handleSwipeLike, handleSwipeSkip, handlePointerDown, handlePointerMove, handlePointerUp, exitSwipeMode, swipeEligibleCars, swipeCars, swipeCar, swipeIsAlternative, swipeIsSmartSwap, smartSwapsSettled, noSwipeResults, swipeTl } = feed;
+  const { cars, saved, likedCarIds, resetPasses, viewMode, unreadMatches, swipeIndex, setSwipeIndex, filters, updateFilters, resetFilters, setFiltersOpen, dragX, setDragX, isAnimating, setIsAnimating, showSwipeHint, setSessionReviewedIds, setReplaySkippedIds, dragStart, activeFilters, handleSwipeLike, handleSwipeSkip, handlePointerDown, handlePointerMove, handlePointerUp, exitSwipeMode, swipeEligibleCars, swipeCars, swipeCar, swipeIsAlternative, swipeIsSmartSwap, smartSwapsSettled, noSwipeResults, swipeTl, selectedCar, outsidePreferenceCars } = feed;
+  const [termsOpen, setTermsOpen] = useState(false);
+  // Filters can be cleared here; swap terms are the other thing that can empty the deck.
+  const blockedByTerms = noSwipeResults && countActiveFilters(filters, true) === 0 && outsidePreferenceCars.length > 0 && selectedCar !== null;
 
   return (
     <>
-        {/* Mobile swipe keeps the shared header and bottom navigation available. */}
+        {/* Outside the swipe layer, so the sheet sits above the bottom navigation. */}
+        {termsOpen && selectedCar && (
+          <MobilePreferences key={selectedCar.id} hasGarageCar autoOpen hideTrigger onDismiss={() => setTermsOpen(false)} />
+        )}
         {viewMode === 'swipe' && (
           <div className="app-swipe-view fixed inset-x-0 bg-app dark:bg-app flex flex-col" aria-label="Svajp oglasi">
             {/* Swipe header */}
@@ -122,6 +132,13 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                           </span>
                         )}
 
+                        {showSwipeHint && (
+                          <div className="pointer-events-none absolute inset-x-3 bottom-10 flex justify-between gap-3">
+                            <span className="rounded bg-card-surface px-2.5 py-1.5 text-xs font-bold uppercase tracking-wider text-tone-negative">← Preskoči</span>
+                            <span className="rounded bg-card-surface px-2.5 py-1.5 text-xs font-bold uppercase tracking-wider text-tone-positive">Sviđa mi se →</span>
+                          </div>
+                        )}
+
                         {/* LIKE badge */}
                         <div
                           className="absolute top-8 left-6 -rotate-12 border-4 border-tone-positive text-tone-positive font-black text-3xl px-4 py-1.5 rounded-xl pointer-events-none"
@@ -216,11 +233,11 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                   <div className="w-20 h-20 rounded-full bg-tone-positive-surface flex items-center justify-center mb-4">
                     <CheckCircle size={40} className="text-tone-positive" />
                   </div>
-                  <h2 className="text-xl font-bold text-app-primary dark:text-app-primary mb-2">{noSwipeResults ? 'Nema oglasa za ove filtere' : 'Sve pregledano!'}</h2>
-                  <p className="text-sm text-app-secondary dark:text-app-secondary mb-1">{noSwipeResults ? 'Promeni filtere da vidiš više vozila.' : swipeEligibleCars.length === 0 ? 'Trenutno nema dostupnih oglasa za svajp.' : 'Nema više novih oglasa za svajp.'}</p>
+                  <h2 className="text-xl font-bold text-app-primary dark:text-app-primary mb-2">{!noSwipeResults ? 'Sve pregledano!' : blockedByTerms ? 'Nema oglasa po tvojim uslovima zamene' : 'Nema oglasa za ove filtere'}</h2>
+                  <p className="text-sm text-app-secondary dark:text-app-secondary mb-1">{blockedByTerms ? 'Uslovi za tvoj auto isključuju sve oglase. Ublaži ih da vidiš više vozila.' : noSwipeResults ? 'Promeni filtere da vidiš više vozila.' : swipeEligibleCars.length === 0 ? 'Trenutno nema dostupnih oglasa za svajp.' : 'Nema više novih oglasa za svajp.'}</p>
                   <p className="text-xs text-app-muted mb-6">Sačuvano: {saved.length} oglasa</p>
                   <div className="flex gap-3">
-                    {noSwipeResults ? <button onClick={resetFilters} className="rounded-xl bg-elevated px-4 py-2.5 text-sm font-semibold text-app-primary hover:bg-hover-surface">Resetuj filtere</button> : <button onClick={async () => {
+                    {blockedByTerms ? <button onClick={() => setTermsOpen(true)} className="min-h-[44px] rounded-lg bg-brand-500 px-4 text-sm font-semibold text-on-accent">Promeni uslove zamene</button> : noSwipeResults ? <button onClick={() => { resetFilters(); setSwipeIndex(0); }} className="rounded-xl bg-elevated px-4 py-2.5 text-sm font-semibold text-app-primary hover:bg-hover-surface">Resetuj filtere</button> : <button onClick={async () => {
                       const reset = await resetPasses();
                       if (!reset.ok) {
                         toast.error(reset.message || 'Preskočeni oglasi nisu vraćeni. Pokušaj ponovo.');
@@ -260,7 +277,7 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                     }} className="flex items-center gap-2 bg-elevated hover:bg-hover-surface text-app-primary dark:text-app-primary font-semibold px-4 py-2.5 rounded-xl text-sm transition-all">
                       <RotateCcw size={15} /> Ponovi preskočene
                     </button>}
-                    <button onClick={exitSwipeMode} className="btn-primary text-sm">
+                    <button onClick={exitSwipeMode} className={blockedByTerms ? 'min-h-[44px] rounded-lg border border-surface bg-elevated px-4 text-sm font-semibold text-app-primary' : 'btn-primary text-sm'}>
                       Nazad na oglase
                     </button>
                   </div>
@@ -268,25 +285,6 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
               )}
             </div>
 
-            {/* Swipe hint overlay */}
-            {showSwipeHint && swipeIndex < swipeCars.length && (
-              <div className="absolute inset-0 z-[70] flex items-start justify-center pt-36 pointer-events-none">
-                <div className="flex items-center gap-10">
-                  <div className="flex flex-col items-center gap-2">
-                    <div className="w-16 h-16 rounded-full bg-tone-negative-surface border-2 border-tone-negative flex items-center justify-center animate-pulse">
-                      <X size={32} className="text-tone-negative-ring" strokeWidth={3} />
-                    </div>
-                    <p className="rounded bg-card-surface px-2 py-1 text-xs font-bold text-tone-negative uppercase tracking-wider">← Preskoči</p>
-                  </div>
-                  <div className="flex flex-col items-center gap-2">
-                    <div className="w-16 h-16 rounded-full bg-tone-positive-surface border-2 border-tone-positive flex items-center justify-center animate-pulse">
-                      <Heart size={32} className="text-tone-positive" fill="currentColor" />
-                    </div>
-                    <p className="rounded bg-card-surface px-2 py-1 text-xs font-bold text-tone-positive uppercase tracking-wider">Sviđa mi se →</p>
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
         )}
     </>
