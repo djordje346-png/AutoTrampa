@@ -14,8 +14,10 @@ import { useGarage } from '@/hooks/use-garage';
 import { useSaved } from '@/hooks/use-saved';
 import { useActiveOfferIds } from '@/hooks/use-offers';
 import { useAuth } from '@/hooks/use-auth';
-import { countActiveFilters, useSearchPrefs } from '@/hooks/use-search-prefs';
-import { filterCars, getAlternativeCars } from '@/hooks/use-filtered-cars';
+import { countActiveFilters, useSearchPrefs, useDistanceNeedsCity } from '@/hooks/use-search-prefs';
+import { hasCityCoordinates } from '@/lib/city-coordinates';
+import { FarDivider } from '@/components/FarDivider';
+import { farStart, filterCars, getAlternativeCars, nearTest } from '@/hooks/use-filtered-cars';
 import { matchesCarPreferences, partitionByPreferences, realFirst } from '@/lib/listing-ranking';
 import { usePreferences } from '@/hooks/use-preferences';
 import { useMarketplace } from '@/hooks/use-marketplace';
@@ -31,7 +33,7 @@ import { Car } from '@/types';
 import { brandLabel, modelLabel } from '@/lib/car-brands';
 
 export default function SearchClient() {
-  const { selectedCar, mounted } = useGarage();
+  const { selectedCar, mounted, loadedFor } = useGarage();
   const activeOfferIds = useActiveOfferIds(selectedCar?.id);
   const { openMessage, messagingId } = useListingMessage();
   const { cars: marketplaceCars, ready: marketplaceReady } = useMarketplace();
@@ -60,6 +62,7 @@ export default function SearchClient() {
 
   // Same split as the feed: search filters first, then whether each result
   // suits the selected car's preferences. Misfits are listed last, labelled.
+  useDistanceNeedsCity(hasCityCoordinates(selectedCar?.city ?? ''), authReady && mounted && loadedFor === userId);
   const myCarForTrade = showTrade ? selectedCar : null;
   const searchResults = useMemo(() => {
     const list = filterCars(marketplaceCars, { ...filters, sortBy: effectiveSort }, selectedCar, preferences, selectedCar?.city ?? '');
@@ -85,10 +88,14 @@ export default function SearchClient() {
     () => [...results, ...alternativeCars, ...outsideCars],
     [results, alternativeCars, outsideCars],
   );
+  const homeCity = selectedCar?.city ?? '';
+  const farStartIndex = farStart(results, filters, homeCity);
+  const near = nearTest(filters, homeCity);
+  const nearCount = near ? results.filter(near).length : null;
   const alternativesStart = alternativeCars.length > 0 ? results.length : null;
   const outsideStart = outsideCars.length > 0 ? results.length + alternativeCars.length : null;
 
-  const pagination = useListingPagination(displayCars, JSON.stringify([filters, selectedCar?.id, selectedCar?.price, selectedCar?.city, preferences.budget, preferences.noTopUp, preferences.radius, preferences.bodyPrefs, preferences.favoriteModels, preferences.prioritizeFavoriteModels, preferences.tradePreference, userId]), marketplaceReady && filtersMounted && mounted && preferencesMounted);
+  const pagination = useListingPagination(displayCars, JSON.stringify([filters, selectedCar?.id, selectedCar?.price, selectedCar?.city, preferences.budget, preferences.noTopUp, preferences.bodyPrefs, preferences.favoriteModels, preferences.prioritizeFavoriteModels, preferences.tradePreference, userId]), marketplaceReady && filtersMounted && mounted && preferencesMounted);
 
   function openOffer(car: Car) {
     const continueToOffer = () => setOfferCar(car);
@@ -151,6 +158,7 @@ export default function SearchClient() {
             filters={filters}
             update={updateFilters}
             count={results.length}
+            nearCount={nearCount}
             askForCar={authReady && !badgeCar && !showTrade}
             myPrice={badgeCar?.price ?? null}
             onClose={() => setPanelOpen(false)}
@@ -214,6 +222,7 @@ export default function SearchClient() {
             const startsOutside = globalIndex === outsideStart;
             return (
               <div key={car.id} className="contents">
+                {globalIndex === farStartIndex && filters.maxDistance != null && <FarDivider hasNear={globalIndex > 0} km={filters.maxDistance} />}
                 {startsAlternatives && (
                   <div className="col-span-full rounded-xl border border-surface bg-elevated/50 px-4 py-3" role="status">
                     <p className="text-[13px] font-semibold text-app-primary">
@@ -239,6 +248,7 @@ export default function SearchClient() {
                 <MarketplaceV13Card
                   minimalHome
                   car={car}
+                  fromCity={selectedCar?.city}
                   favoriteModel={preferences.favoriteModels.some(key => key.toLocaleLowerCase('sr').trim() === `${car.brand}::${car.model}`.toLocaleLowerCase('sr').trim())}
                   trade={tl}
                   onLike={(listing) => { void toggleSave(listing.id); }}

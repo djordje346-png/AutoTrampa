@@ -8,6 +8,7 @@ import { BRAND_NAMES, CAR_BRANDS, brandLabel, modelLabel } from '@/lib/car-brand
 import { toast } from 'sonner';
 import { formatEuro, listingsWord } from '@/lib/cars';
 import { useGarage } from '@/hooks/use-garage';
+import { getSerbianPlace } from '@/lib/city-coordinates';
 import { usePreferences } from '@/hooks/use-preferences';
 import { fuelLabel } from '@/lib/labels';
 import type { SearchFilters } from '@/hooks/use-search-prefs';
@@ -38,11 +39,17 @@ const CHIP = 'control-focus min-h-[44px] rounded-full border px-4 text-[13px] fo
 const chip = (on: boolean) => `${CHIP} ${on ? 'border-control bg-control text-control-foreground' : 'border-surface bg-card-surface text-app-primary hover:border-control/60 hover:bg-elevated'}`;
 const FIELD = 'control-focus min-h-[48px] w-full min-w-0 rounded-xl border border-surface bg-card-surface px-3 text-[16px] text-app-primary placeholder:text-app-muted lg:min-h-[44px]';
 
+/** The slider's last stop is no preference, not another number. */
+const ANYWHERE = 400;
+const DISTANCE_STEP = 25;
+
 interface SearchPanelProps {
   id: string;
   filters: SearchFilters;
   update: (patch: Partial<SearchFilters>) => void;
   count: number;
+  /** How many of those are within the chosen distance; null when none is chosen. */
+  nearCount?: number | null;
   /** True when there is no car to compare against, so the doplata is missing. */
   askForCar: boolean;
   /** Value of the car offered in the swap, if any. */
@@ -58,7 +65,7 @@ interface SearchPanelProps {
  * The filters behind "Pretraga i filteri": a full-screen sheet on a phone, a
  * panel under the bar on a wide screen.
  */
-export default function SearchPanel({ id, filters, update, count, askForCar, myPrice, onClose, onReset, className = '', overlay = false }: SearchPanelProps) {
+export default function SearchPanel({ id, filters, update, count, nearCount = null, askForCar, myPrice, onClose, onReset, className = '', overlay = false }: SearchPanelProps) {
   const number = (raw: string) => (raw === '' ? null : Math.max(0, Number(raw)));
   const models = filters.brand ? CAR_BRANDS[filters.brand] ?? [] : [];
   // Only ever rendered after a click, so the window is there to measure.
@@ -102,6 +109,9 @@ export default function SearchPanel({ id, filters, update, count, askForCar, myP
   const question = myPrice === null ? 'Koliko najviše sme da vredi?' : 'Koliko možeš da doplatiš?';
   const amounts = myPrice === null ? [3000, 5000, 10000] : [0, 1000, 3000];
   // The most that may be paid on top, or the highest price; undefined = nothing in this list.
+  const home = selectedCar ? getSerbianPlace(selectedCar.city) : null;
+  const distance = filters.maxDistance ?? ANYWHERE;
+  const distanceLabel = filters.maxDistance == null ? 'Svejedno' : `do ${filters.maxDistance} km`;
   const [pending, setPending] = useState<number | null | undefined>(undefined);
   const stored: number | null | undefined = saved
     ? preferences.tradePreference !== 'all' ? undefined
@@ -196,6 +206,21 @@ export default function SearchPanel({ id, filters, update, count, askForCar, myP
             </p>
           )}
         </div>
+
+        {home && (
+          <div className="border-t border-surface py-4">
+            <div className="flex items-baseline justify-between gap-3">
+              <label htmlFor={`${id}-distance`} className="text-[17px] font-extrabold text-app-primary">Prvo oglasi u blizini</label>
+              <output htmlFor={`${id}-distance`} className={`text-[15px] font-bold tabular-nums ${filters.maxDistance == null ? 'text-app-muted' : 'text-brand-text'}`}>{distanceLabel}</output>
+            </div>
+            <input id={`${id}-distance`} type="range" min={DISTANCE_STEP} max={ANYWHERE} step={DISTANCE_STEP} value={distance} aria-valuetext={distanceLabel}
+              onChange={e => { const km = Number(e.target.value); update({ maxDistance: km >= ANYWHERE ? null : km }); }}
+              className="distance-slider mt-1" style={{ ['--fill' as string]: `${((distance - DISTANCE_STEP) / (ANYWHERE - DISTANCE_STEP)) * 100}%` }} />
+            <p className="text-[12px] leading-relaxed text-app-muted">
+              {nearCount === null ? `Računa se od mesta iz tvog oglasa: ${home.name}.` : nearCount === 0 ? `Nema oglasa do ${distance} km, pokazujemo dalje. Tvoje mesto: ${home.name}.` : `${nearCount} ${listingsWord(nearCount)} do ${distance} km, dalji idu posle. Tvoje mesto: ${home.name}.`}
+            </p>
+          </div>
+        )}
 
         <div className="border-t border-surface">
           {row('brand', 'Marka i model', brandValue, (

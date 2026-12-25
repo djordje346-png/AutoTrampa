@@ -1,15 +1,14 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { CarFront, Check, ChevronDown, Plus } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { CarFront, ChevronDown } from 'lucide-react';
+import { CarPicker, usePhone } from '@/components/CarPicker';
 import { MobilePreferences } from '@/components/MobilePreferences';
 import { ViewSwitch } from '@/components/feed/ViewSwitch';
 import { FeedSearch } from '@/components/feed/FeedSearch';
 import type { FeedState } from '@/components/feed/use-feed-state';
-import { isActiveCar } from '@/hooks/use-garage';
 import { brandLabel, modelLabel } from '@/lib/car-brands';
-import { formatEuro, formatYear, listingsWord } from '@/lib/cars';
-import { displayValue } from '@/lib/car-row';
+import { formatEuro, listingsWord } from '@/lib/cars';
 import { SeekersLink } from '@/components/SeekersLink';
 import type { SearchFilters } from '@/hooks/use-search-prefs';
 
@@ -22,12 +21,15 @@ const TONES = [
 
 /** The top of the signed-in feed: your car, who pays the difference, search and sort. */
 export function FeedToolbar({ feed }: { feed: FeedState }) {
-  const { cars, selectedCar, selectedId, selectCar, canAddCar, handleAddListing: onAddCar, filters, updateFilters, marketplaceReady, filteredCars, outsidePreferenceCars, tone, toneCounts, setToneFilter } = feed;
+  const { cars, selectedCar, selectCar, handleAddListing: onAddCar, filters, updateFilters, marketplaceReady, filteredCars, outsidePreferenceCars, tone, toneCounts, setToneFilter } = feed;
   const [carPickerOpen, setCarPickerOpen] = useState(false);
+  const closePicker = useCallback(() => setCarPickerOpen(false), []);
+  const phone = usePhone();
   const carPickerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!carPickerOpen) return;
+    // The sheet on a phone closes itself.
+    if (!carPickerOpen || phone) return;
 
     function closeOnOutsideClick(event: MouseEvent) {
       if (carPickerRef.current && !carPickerRef.current.contains(event.target as Node)) {
@@ -44,7 +46,7 @@ export function FeedToolbar({ feed }: { feed: FeedState }) {
       document.removeEventListener('mousedown', closeOnOutsideClick);
       document.removeEventListener('keydown', closeOnEscape);
     };
-  }, [carPickerOpen]);
+  }, [carPickerOpen, phone]);
 
   if (!selectedCar) return null;
   const count = tone === 'all' ? filteredCars.length : toneCounts[tone];
@@ -74,48 +76,7 @@ export function FeedToolbar({ feed }: { feed: FeedState }) {
                 </span>
               </button>
             </h1>
-        {carPickerOpen && (
-          <div className="motion-dropdown absolute left-0 top-full z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] max-h-72 overflow-y-auto rounded-lg border border-surface bg-card-surface p-2 shadow-xl">
-            <p className="px-2 pb-1 pt-1 text-xs font-semibold text-app-secondary dark:text-app-secondary">Moja vozila</p>
-            {cars.filter(isActiveCar).map((car) => {
-              const active = car.id === selectedId;
-              return (
-                <button
-                  key={car.id}
-                  type="button"
-                  onClick={() => {
-                    selectCar(car.id);
-                    setCarPickerOpen(false);
-                  }}
-                  className={`flex w-full min-w-0 items-center gap-2.5 rounded-xl p-2 text-left transition-colors ${active ? 'bg-brand-500/10' : 'hover:bg-elevated dark:hover:bg-elevated'}`}
-                >
-                  <span className="h-10 w-14 flex-shrink-0 overflow-hidden rounded-lg bg-elevated dark:bg-app">
-                    {car.image && <img src={car.image} alt="" className="h-full w-full object-cover" />}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-xs font-semibold text-app-primary dark:text-app-primary">
-                      {brandLabel(car.brand)} {modelLabel(car.model)} {displayValue(car.generation)}
-                    </span>
-                    <span className="mt-0.5 block text-[11px] text-app-muted">{formatYear(car.year)} · {formatEuro(car.price)}</span>
-                  </span>
-                  {active && <Check size={16} className="flex-shrink-0 text-brand-text" />}
-                </button>
-              );
-            })}
-            {canAddCar && (
-              <button
-                type="button"
-                onClick={() => {
-                  setCarPickerOpen(false);
-                  onAddCar();
-                }}
-                className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-surface px-3 py-2.5 text-xs font-semibold text-brand-text transition-colors hover:bg-brand-500/5 dark:border-surface"
-              >
-                <Plus size={15} /> Dodaj auto
-              </button>
-            )}
-          </div>
-        )}
+            {carPickerOpen && <CarPicker phone={phone} cars={cars} selectedId={selectedCar.id} selectCar={selectCar} onClose={closePicker} onAddCar={onAddCar} />}
           </div>
           <MobilePreferences key={selectedCar.id} hasGarageCar compactTrigger triggerClassName="absolute bottom-0 right-0 min-h-[36px] shrink-0 border !border-white/20 !bg-white/10 px-2.5 !text-brand-dark-primary lg:static lg:min-h-[44px] [&_*]:!text-brand-dark-primary" />
         </div>

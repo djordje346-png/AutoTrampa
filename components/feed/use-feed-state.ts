@@ -10,8 +10,9 @@ import { useSwipes } from '@/hooks/use-swipes';
 import { useMatchLike } from '@/hooks/use-match-like';
 import { useActiveOfferIds } from '@/hooks/use-offers';
 import { usePreferences } from '@/hooks/use-preferences';
-import { getAlternativeCars, useFilteredCars } from '@/hooks/use-filtered-cars';
-import { countActiveFilters, useSearchPrefs } from '@/hooks/use-search-prefs';
+import { farStart, getAlternativeCars, nearTest, useFilteredCars } from '@/hooks/use-filtered-cars';
+import { countActiveFilters, useSearchPrefs, useDistanceNeedsCity } from '@/hooks/use-search-prefs';
+import { hasCityCoordinates } from '@/lib/city-coordinates';
 import { useAuth } from '@/hooks/use-auth';
 import { useUser } from '@/hooks/use-user';
 import { toast } from 'sonner';
@@ -41,7 +42,7 @@ export function useFeedState({
   onPendingAddCarHandled: () => void;
 }) {
   const router = useRouter();
-  const { cars, selectedCar, selectedId, selectCar, addCar, canAddCar, limit, mounted } = useGarage();
+  const { cars, selectedCar, selectedId, selectCar, addCar, canAddCar, limit, mounted, loadedFor } = useGarage();
   const { saved, save, toggleSave } = useSaved();
   const { isLoggedIn, userId, mounted: authReady, requireAuth } = useAuth();
   const { user: profile, profileReady } = useUser();
@@ -127,6 +128,7 @@ export function useFeedState({
    */
   const myCarForTrade = tradeAware ? selectedCar : null;
   const originCity = selectedCar?.city ?? '';
+  useDistanceNeedsCity(hasCityCoordinates(originCity), authReady && mounted && loadedFor === userId);
   const searchResults = useFilteredCars(marketplaceCars, filters, myCarForTrade, preferences, originCity);
   const { matching: filteredCars, outside: outsidePreferenceCars } = useMemo(
     () => partitionByPreferences(searchResults, myCarForTrade, preferences),
@@ -150,7 +152,7 @@ export function useFeedState({
       .slice(0, 3),
     [filteredCars, alternativeCars, smartSwapScores],
   );
-  const { displayCars, alternativesStartIndex, outsideStartIndex } = useMemo(() => {
+  const { displayCars, farStartIndex, alternativesStartIndex, outsideStartIndex } = useMemo(() => {
     const smartIds = new Set(smartSwapCars.map(car => car.id));
     const notSmart = (car: Car) => !smartIds.has(car.id);
     const exact = filteredCars.filter(notSmart);
@@ -158,10 +160,15 @@ export function useFeedState({
     const outside = outsidePreferenceCars.filter(notSmart);
     return {
       displayCars: [...exact, ...relaxed, ...outside],
+      farStartIndex: farStart(exact, filters, originCity),
       alternativesStartIndex: relaxed.length > 0 ? exact.length : null,
       outsideStartIndex: outside.length > 0 ? exact.length + relaxed.length : null,
     };
-  }, [filteredCars, alternativeCars, outsidePreferenceCars, smartSwapCars]);
+  }, [filteredCars, alternativeCars, outsidePreferenceCars, smartSwapCars, filters, originCity]);
+  const nearCount = useMemo(() => {
+    const near = nearTest(filters, originCity);
+    return near ? filteredCars.filter(near).length : null;
+  }, [filteredCars, filters, originCity]);
   // A quick look by who pays the difference. It narrows the grid only: unlike the
   // trade preference it is not saved, and the swipe deck ignores it.
   const [toneFilter, setToneFilter] = useState<'all' | TradeTone>('all');
@@ -178,12 +185,13 @@ export function useFeedState({
   // A choice that no longer matches anything falls back to the whole list.
   const tone = selectedCar && toneCounts[toneFilter] > 0 ? toneFilter : 'all';
   const grid = useMemo(() => {
-    if (tone === 'all' || !selectedCar) return { smart: smartSwapCars, cars: displayCars, alternativesStartIndex, outsideStartIndex };
+    if (tone === 'all' || !selectedCar) return { smart: smartSwapCars, cars: displayCars, farStartIndex, alternativesStartIndex, outsideStartIndex };
     const matching = new Set(filteredCars.map(car => car.id));
     const fits = (car: Car) => matching.has(car.id) && getTradeLabel(selectedCar, car).tone === tone;
-    return { smart: smartSwapCars.filter(fits), cars: displayCars.filter(fits), alternativesStartIndex: null, outsideStartIndex: null };
-  }, [tone, selectedCar, filteredCars, smartSwapCars, displayCars, alternativesStartIndex, outsideStartIndex]);
-  const pagination = useListingPagination(grid.cars, JSON.stringify([smartSwapCars.map(car => car.id), filters, selectedCar?.id, selectedCar?.price, selectedCar?.city, budget, noTopUp, preferences.minReceived, preferences.radius, preferences.bodyPrefs, preferences.favoriteModels, preferences.prioritizeFavoriteModels, preferences.tradePreference, userId, tone]), marketplaceReady && filtersMounted && mounted && preferencesMounted);
+    const cars = displayCars.filter(fits);
+    return { smart: smartSwapCars.filter(fits), cars, farStartIndex: farStart(cars, filters, originCity), alternativesStartIndex: null, outsideStartIndex: null };
+  }, [tone, selectedCar, filteredCars, smartSwapCars, displayCars, farStartIndex, alternativesStartIndex, outsideStartIndex, filters, originCity]);
+  const pagination = useListingPagination(grid.cars, JSON.stringify([smartSwapCars.map(car => car.id), filters, selectedCar?.id, selectedCar?.price, selectedCar?.city, budget, noTopUp, preferences.minReceived, preferences.bodyPrefs, preferences.favoriteModels, preferences.prioritizeFavoriteModels, preferences.tradePreference, userId, tone]), marketplaceReady && filtersMounted && mounted && preferencesMounted);
 
   /** The trade-direction bar edits the selected car's preference, not a filter. */
   async function setTradeDirection(direction: TradeDirection) {
@@ -413,6 +421,7 @@ export function useFeedState({
 
   return {
     marketplaceCars,
+    originCity,
     marketplaceReady,
     pendingAddCar,
     onPendingAddCarHandled,
@@ -519,6 +528,8 @@ export function useFeedState({
     swipeIsSmartSwap,
     smartSwapsSettled,
     outsidePreferenceCars,
+    nearCount,
+    isNear: nearTest(filters, originCity),
     alternativesStartIndex,
     outsideStartIndex,
     setTradeDirection,
