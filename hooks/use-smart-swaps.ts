@@ -25,7 +25,7 @@ export function useSmartSwaps(
   const bodiesKey = JSON.stringify(preferences.bodyPrefs);
   const key = [
     userId, myCar?.id, favoriteKey, bodiesKey, preferences.tradePreference,
-    preferences.budget, preferences.noTopUp, preferences.radius, preferences.minReceived,
+    preferences.budget, preferences.noTopUp, preferences.minReceived,
   ].join('|');
 
   useEffect(() => {
@@ -65,7 +65,7 @@ export function useSmartSwaps(
     void load();
     return () => { disposed = true; };
     // Keys are primitives to avoid rerunning because the preference object is recreated during render.
-  }, [key, ready, userId, myCar?.id, favoriteKey, bodiesKey, preferences.tradePreference, preferences.budget, preferences.noTopUp, preferences.radius, preferences.minReceived]);
+  }, [key, ready, userId, myCar?.id, favoriteKey, bodiesKey, preferences.tradePreference, preferences.budget, preferences.noTopUp, preferences.minReceived]);
 
   const candidates = snapshot.key === key ? snapshot.candidates : [];
   // Whether the recommendation for the current car and preferences is known.

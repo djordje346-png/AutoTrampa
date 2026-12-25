@@ -20,7 +20,6 @@ const MONEY: { value: Money; label: string; detail: string }[] = [
   { value: 'none', label: 'Ne doplaćujem', detail: 'Ravna zamena ili jeftiniji auto' },
   { value: 'receive', label: 'Želim da dobijem doplatu', detail: 'Jeftiniji auto i razlika u novcu' },
 ];
-const distances = [50, 100, 200, 300, 550];
 
 function moneyFrom(p: Preferences): Money {
   if (p.tradePreference === 'cheaper') return 'receive';
@@ -37,7 +36,6 @@ export function MobilePreferences({ hasGarageCar, autoOpen = false, hideTrigger 
   const [saving, setSaving] = useState(false);
   const [money, setMoney] = useState<Money>('pay');
   const [amount, setAmount] = useState('');
-  const [radius, setRadius] = useState(50);
   const [bodies, setBodies] = useState<string[]>([]);
   const [more, setMore] = useState(false);
 
@@ -45,7 +43,6 @@ export function MobilePreferences({ hasGarageCar, autoOpen = false, hideTrigger 
     const m = moneyFrom(preferences);
     setMoney(m);
     setAmount(m === 'receive' ? (preferences.minReceived > 0 ? String(preferences.minReceived) : '') : m === 'pay' && preferences.budget ? String(preferences.budget) : '');
-    setRadius(preferences.radius);
     setBodies([...preferences.bodyPrefs]);
     setMore(preferences.bodyPrefs.length > 0 || preferences.favoriteModels.length > 0);
     setOpen(true);
@@ -94,7 +91,7 @@ export function MobilePreferences({ hasGarageCar, autoOpen = false, hideTrigger 
         : money === 'none'
           ? { tradePreference: 'all' as const, noTopUp: true, budget: 0, minReceived: 0 }
           : { tradePreference: 'all' as const, noTopUp: false, budget: value, minReceived: 0 };
-      const result = await update({ ...money_patch, radius, bodyPrefs: bodies });
+      const result = await update({ ...money_patch, bodyPrefs: bodies });
       if (!result.ok) { toast.error(result.message || 'Uslovi nisu sačuvani. Pokušaj ponovo.'); return; }
       toast.success('Uslovi zamene su sačuvani.');
       close();
@@ -118,7 +115,7 @@ export function MobilePreferences({ hasGarageCar, autoOpen = false, hideTrigger 
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-bold text-app-primary dark:text-app-primary">Uslovi zamene</span>
           <span className="mt-0.5 block truncate text-[11px] text-app-secondary dark:text-app-secondary">
-            {mounted ? `${preferences.noTopUp ? 'Bez doplate' : preferences.budget ? `Do ${formatEuro(preferences.budget)}` : 'Budžet nije zadat'} · ${preferences.radius >= 550 ? '500+ km' : `${preferences.radius} km`}${preferences.favoriteModels.length ? ` · ${preferences.favoriteModels.length} omiljenih modela` : ''}` : 'Podesi uslove za svoj auto'}
+            {mounted ? `${preferences.noTopUp ? 'Bez doplate' : preferences.budget ? `Do ${formatEuro(preferences.budget)}` : 'Budžet nije zadat'}${preferences.favoriteModels.length ? ` · ${preferences.favoriteModels.length} omiljenih modela` : ''}` : 'Podesi uslove za svoj auto'}
           </span>
         </span>
         <span className="flex items-center gap-1 text-xs font-semibold text-brand-text">Uredi <ChevronRight size={15}/></span>
@@ -168,18 +165,6 @@ export function MobilePreferences({ hasGarageCar, autoOpen = false, hideTrigger 
                 </div>
               </fieldset>
             )}
-
-            <fieldset>
-              <legend className="mb-2.5 text-[15px] font-bold text-app-primary">Koliko daleko</legend>
-              <div className="flex flex-wrap gap-2">
-                {distances.map(distance => (
-                  <button key={distance} type="button" aria-pressed={radius === distance} onClick={() => setRadius(distance)} className={chip(radius === distance)}>
-                    {distance >= 550 ? 'Cela Srbija' : `${distance} km`}
-                  </button>
-                ))}
-              </div>
-              <p className="mt-2 text-[13px] text-app-muted">Bliži oglasi idu prvi, udaljeniji se i dalje vide.</p>
-            </fieldset>
 
             <div className="border-t border-surface pt-5">
               <button type="button" aria-expanded={more} onClick={() => setMore(v => !v)} className="control-focus flex min-h-[44px] w-full items-center justify-between gap-3 rounded-lg text-left">

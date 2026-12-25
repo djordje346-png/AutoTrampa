@@ -1,5 +1,6 @@
 'use client';
 
+import { distanceBetweenCitiesKm, hasCityCoordinates } from '@/lib/city-coordinates';
 import { useMemo } from 'react';
 import type { Car } from '@/types';
 import { modelFamily, sameBrand } from '@/lib/car-brands';
@@ -78,7 +79,27 @@ export function filterCars(
     return true;
   });
 
-  return rankListings(matched, filters.sortBy, myCar, prefs, originCity);
+  const ranked = rankListings(matched, filters.sortBy, myCar, prefs, originCity);
+  // Distance orders, it never hides: near ones first, the rest after, each in the chosen order.
+  const near = nearTest(filters, originCity);
+  return near ? [...ranked.filter(near), ...ranked.filter((car) => !near(car))] : ranked;
+}
+
+/** Whether a listing is within the chosen distance; null when no distance is chosen or the start is unknown. */
+export function nearTest(filters: SearchFilters, originCity: string): ((car: Pick<Car, 'city'>) => boolean) | null {
+  const limit = filters.maxDistance;
+  if (limit == null || !hasCityCoordinates(originCity)) return null;
+  return (car) => {
+    const km = distanceBetweenCitiesKm(originCity, car.city);
+    return km != null && km <= limit;
+  };
+}
+
+/** Where the farther listings begin in a near-first list, or null when there is no such border. */
+export function farStart(cars: Car[], filters: SearchFilters, originCity: string): number | null {
+  const near = nearTest(filters, originCity);
+  const index = near ? cars.findIndex((car) => !near(car)) : -1;
+  return index === -1 ? null : index;
 }
 
 /**
@@ -96,7 +117,7 @@ export function getAlternativeCars(
 ): Car[] {
   const exactIds = new Set(exactMatches.map(car => car.id));
   // The price limit is what the user can afford, so it is never relaxed.
-  return filterCars(cars, { ...DEFAULT_FILTERS, sortBy: filters.sortBy, priceMin: filters.priceMin, priceMax: filters.priceMax }, myCar, prefs, originCity)
+  return filterCars(cars, { ...DEFAULT_FILTERS, sortBy: filters.sortBy, priceMin: filters.priceMin, priceMax: filters.priceMax, maxDistance: filters.maxDistance }, myCar, prefs, originCity)
     .filter(car => !exactIds.has(car.id));
 }
 
