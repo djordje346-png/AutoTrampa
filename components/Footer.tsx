@@ -46,7 +46,7 @@ export default function Footer({ hideDesktopHeader = false }: { hideDesktopHeade
   const { count: savedCount, mounted: savedReady } = useSaved();
   const { isLoggedIn, mounted: authReady, userId, requireAuth } = useAuth();
   const { user: profile } = useUser();
-  const { cars, selectedCar, selectCar, canAddCar, mounted: garageReady } = useGarage();
+  const { cars, selectedCar, selectCar, mounted: garageReady } = useGarage();
   const router = useRouter();
   const name = profile.id === userId ? profile.name.trim() || 'Moj nalog' : 'Moj nalog';
   const initials = name.split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase();
@@ -58,10 +58,6 @@ export default function Footer({ hideDesktopHeader = false }: { hideDesktopHeade
     }
     url.searchParams.set('intent', 'add-car');
     router.push(url.pathname + url.search, { scroll: false });
-  }
-
-  function editVehicle() {
-    if (selectedCar) router.push(`/garage?edit=${encodeURIComponent(selectedCar.id)}`);
   }
 
   function badgeFor(href: string): number {
@@ -104,7 +100,7 @@ export default function Footer({ hideDesktopHeader = false }: { hideDesktopHeade
             </Link>
             {isLoggedIn ? <>
               {/* The feed's own band already shows and switches the car. */}
-              {!(pathname === '/' && viewMode === 'grid' && selectedCar) && <HeaderCarSelector cars={cars} selectedCar={selectedCar} ready={garageReady} canAddCar={canAddCar} selectCar={selectCar} onAddCar={addVehicle} onEditCar={editVehicle} />}
+              {!(pathname === '/' && viewMode === 'grid' && selectedCar) && <HeaderCarSelector cars={cars} selectCar={selectCar} selectedCar={selectedCar} ready={garageReady} onAddCar={addVehicle} />}
               <div className="hidden lg:block lg:border-l lg:border-white/10 lg:pl-3">
                 <Link href="/profile" aria-label="Moj profil" aria-current={pathname === '/profile' ? 'page' : undefined} className="app-header-icon !h-11 !w-11 gap-2 lg:!h-9 lg:!w-auto lg:px-1">
                   <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/10 text-[10px] font-bold text-brand-dark-primary">{initials}</span>
