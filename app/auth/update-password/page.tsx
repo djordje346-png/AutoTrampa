@@ -4,11 +4,13 @@ import { FormEvent, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { LockKeyhole } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
+import { authErrorMessage } from '@/lib/auth-errors';
+import BrandLockup from '@/components/BrandLockup';
 import { getSupabase } from '@/lib/supabase';
 import { MIN_NEW_PASSWORD_LENGTH, NEW_PASSWORD_ERROR } from '@/lib/password-policy';
 
 export default function UpdatePasswordPage() {
-  const { updatePassword, mounted, isLoggedIn } = useAuth();
+  const { updatePassword, mounted, isLoggedIn, requireAuth } = useAuth();
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
   const [message, setMessage] = useState('');
@@ -31,7 +33,7 @@ export default function UpdatePasswordPage() {
         const { error } = await getSupabase().auth.exchangeCodeForSession(code);
         if (error) throw error;
       } catch (error) {
-        setMessage(error instanceof Error ? error.message : 'Link za promenu lozinke nije važeći.');
+        setMessage(authErrorMessage(error, 'Link za promenu lozinke nije važeći. Zatraži novi.'));
       } finally {
         setCallbackChecked(true);
       }
@@ -59,7 +61,8 @@ export default function UpdatePasswordPage() {
   }
 
   return (
-    <div className="flex min-h-[80vh] items-center justify-center px-5 py-12">
+    <div className="flex min-h-[80vh] flex-col items-center justify-center gap-6 px-5 py-12">
+      {!isLoggedIn && <Link href="/" aria-label="AutoTrampa — početna"><BrandLockup variant="auto" /></Link>}
       <section className="w-full max-w-sm rounded-2xl border border-surface dark:border-surface bg-card-surface dark:bg-card-surface p-6">
         <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-brand-500 text-on-accent">
           <LockKeyhole size={21} />
@@ -74,7 +77,11 @@ export default function UpdatePasswordPage() {
             <Link href="/profile" className="btn-primary text-sm">Nastavi u profil</Link>
           </div>
         ) : !isLoggedIn ? (
-          <p role="alert" className="mt-3 text-sm text-app-secondary dark:text-app-secondary">{message || 'Link je istekao ili nije važeći. Zatraži novi link za promenu lozinke.'}</p>
+          <div className="mt-3 space-y-4">
+            <p role="alert" className="text-sm text-app-secondary dark:text-app-secondary">{message || 'Link je istekao ili nije važeći. Zatraži novi link za promenu lozinke.'}</p>
+            <button type="button" onClick={() => requireAuth('Upiši e-mail, pa dodirni „Zaboravljena lozinka?“', undefined, undefined, 'login')} className="btn-primary min-h-[44px] w-full text-sm">Zatraži novi link</button>
+            <Link href="/" className="flex min-h-[44px] items-center justify-center text-sm font-semibold text-app-secondary hover:text-app-primary">Nazad na početnu</Link>
+          </div>
         ) : (
           <form onSubmit={submit} className="mt-4 space-y-3">
             <label className="block text-xs font-medium text-app-secondary dark:text-app-secondary" htmlFor="new-password">Nova lozinka</label>

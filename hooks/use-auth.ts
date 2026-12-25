@@ -1,5 +1,6 @@
 'use client';
 
+import { authErrorMessage } from '@/lib/auth-errors';
 import { MIN_NEW_PASSWORD_LENGTH, NEW_PASSWORD_ERROR } from '@/lib/password-policy';
 
 import { useCallback, useEffect } from 'react';
@@ -92,9 +93,9 @@ export function useAuth() {
   const signIn = useCallback(async (email: string, password: string): Promise<AuthResult> => {
     try {
       const { error } = await getSupabase().auth.signInWithPassword({ email, password });
-      return error ? { ok: false, message: error.message } : { ok: true };
+      return error ? { ok: false, message: authErrorMessage(error, 'Prijava nije uspela.') } : { ok: true };
     } catch (error) {
-      return { ok: false, message: error instanceof Error ? error.message : 'Prijava nije uspela.' };
+      return { ok: false, message: authErrorMessage(error, 'Prijava nije uspela.') };
     }
   }, []);
 
@@ -109,9 +110,9 @@ export function useAuth() {
           redirectTo: callbackUrl.toString(),
         },
       });
-      return error ? { ok: false, message: error.message } : { ok: true };
+      return error ? { ok: false, message: authErrorMessage(error, 'Google prijava nije uspela.') } : { ok: true };
     } catch (error) {
-      return { ok: false, message: error instanceof Error ? error.message : 'Google prijava nije uspela.' };
+      return { ok: false, message: authErrorMessage(error, 'Google prijava nije uspela.') };
     }
   }, []);
 
@@ -121,11 +122,11 @@ export function useAuth() {
     const next = promptStore.get()?.next;
     try {
       const { error } = await getSupabase().auth.signInWithIdToken({ provider: 'google', token, nonce });
-      if (error) return { ok: false, message: error.message };
+      if (error) return { ok: false, message: authErrorMessage(error, 'Google prijava nije uspela.') };
       if (next) window.location.assign(getAuthRedirect(window.location.href, next));
       return { ok: true };
     } catch (error) {
-      return { ok: false, message: error instanceof Error ? error.message : 'Google prijava nije uspela.' };
+      return { ok: false, message: authErrorMessage(error, 'Google prijava nije uspela.') };
     }
   }, []);
 
@@ -147,10 +148,10 @@ export function useAuth() {
           emailRedirectTo: callbackUrl.toString(),
         },
       });
-      if (error) return { ok: false, message: error.message };
+      if (error) return { ok: false, message: authErrorMessage(error, 'Registracija nije uspela.') };
       return { ok: true, needsEmailConfirmation: !data.session };
     } catch (error) {
-      return { ok: false, message: error instanceof Error ? error.message : 'Registracija nije uspela.' };
+      return { ok: false, message: authErrorMessage(error, 'Registracija nije uspela.') };
     }
   }, []);
 
@@ -159,9 +160,9 @@ export function useAuth() {
       const { error } = await getSupabase().auth.resetPasswordForEmail(email, {
         redirectTo: typeof window === 'undefined' ? undefined : `${window.location.origin}/auth/update-password`,
       });
-      return error ? { ok: false, message: error.message } : { ok: true };
+      return error ? { ok: false, message: authErrorMessage(error, 'Slanje linka nije uspelo.') } : { ok: true };
     } catch (error) {
-      return { ok: false, message: error instanceof Error ? error.message : 'Slanje linka nije uspelo.' };
+      return { ok: false, message: authErrorMessage(error, 'Slanje linka nije uspelo.') };
     }
   }, []);
 
@@ -169,18 +170,18 @@ export function useAuth() {
     if (password.length < MIN_NEW_PASSWORD_LENGTH) return { ok: false, message: NEW_PASSWORD_ERROR };
     try {
       const { error } = await getSupabase().auth.updateUser({ password });
-      return error ? { ok: false, message: error.message } : { ok: true };
+      return error ? { ok: false, message: authErrorMessage(error, 'Promena lozinke nije uspela.') } : { ok: true };
     } catch (error) {
-      return { ok: false, message: error instanceof Error ? error.message : 'Promena lozinke nije uspela.' };
+      return { ok: false, message: authErrorMessage(error, 'Promena lozinke nije uspela.') };
     }
   }, []);
 
   const logout = useCallback(async (): Promise<AuthResult> => {
     try {
       const { error } = await getSupabase().auth.signOut();
-      return error ? { ok: false, message: error.message } : { ok: true };
+      return error ? { ok: false, message: authErrorMessage(error, 'Odjava nije uspela.') } : { ok: true };
     } catch (error) {
-      return { ok: false, message: error instanceof Error ? error.message : 'Odjava nije uspela.' };
+      return { ok: false, message: authErrorMessage(error, 'Odjava nije uspela.') };
     }
   }, []);
 

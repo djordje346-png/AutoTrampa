@@ -13,7 +13,8 @@ import type { FormStep } from '@/lib/car-form';
 
 
 interface AddCarFormProps {
-  onSave: (car: MyGarageCar) => void;
+  /** Resolves once saved or refused; the form stays locked until then. */
+  onSave: (car: MyGarageCar) => void | Promise<void>;
   onCancel: () => void;
   editingCar?: MyGarageCar | null;
 }
@@ -34,6 +35,11 @@ export default function CarFormComponent({
   const [mounted, setMounted] =
     useState(false);
 
+  const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
+  const [confirmClose, setConfirmClose] = useState(false);
+  const touched = useRef(false);
+
   const [step, setStep] = useState<FormStep>(1);
   const [validatedStep, setValidatedStep] = useState<FormStep | null>(null);
   const [focusRequest, setFocusRequest] = useState(0);
@@ -42,6 +48,20 @@ export default function CarFormComponent({
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Keyboard starts inside the form, and the page behind it stays put.
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!mounted) return;
+    const opener = document.activeElement as HTMLElement | null;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    dialogRef.current?.focus({ preventScroll: true });
+    return () => {
+      document.body.style.overflow = overflow;
+      opener?.focus?.({ preventScroll: true });
+    };
+  }, [mounted]);
 
   // What was typed on the landing page or /zamena is not asked for twice.
   const [, guestReady] = usePersistentStore(guestCarStore);
@@ -106,7 +126,15 @@ export default function CarFormComponent({
     scrollToTop();
   }
 
-  function handleSave() {
+  /** Typed data and photos are not thrown away by one stray tap. */
+  function requestClose() {
+    if (savingRef.current) return;
+    if (touched.current) setConfirmClose(true);
+    else onCancel();
+  }
+
+  async function handleSave() {
+    if (savingRef.current) return;
     const errors = validateCarForm(form);
     if (Object.keys(errors).length > 0) {
       const targetStep: FormStep = errors.brand || errors.model || errors.year || errors.bodyType || errors.fuelType || errors.transmission
@@ -130,11 +158,15 @@ export default function CarFormComponent({
       `garage-${Date.now()}`;
 
     const car = formToMyGarageCar(form, id, images, editingCar);
-    if (editingCar) {
-      onSave(car);
-      return;
+    // Photos take a while to upload; a second tap must not publish a second listing.
+    savingRef.current = true;
+    setSaving(true);
+    try {
+      await onSave(car);
+    } finally {
+      savingRef.current = false;
+      setSaving(false);
     }
-    onSave(car);
   }
 
   if (!mounted) {
@@ -143,19 +175,20 @@ export default function CarFormComponent({
 
   return createPortal(
     <div
+      ref={dialogRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-labelledby="car-form-title"
       onKeyDown={(event) => {
-        if (event.key === 'Escape' && !event.defaultPrevented) onCancel();
+        if (event.key === 'Escape' && !event.defaultPrevented) requestClose();
       }}
-      className="fixed inset-0 z-[2147483647] flex h-[100dvh] w-screen items-center justify-center overflow-hidden app-scrim motion-scrim p-0 sm:p-4"
+      className="fixed inset-0 z-[95] flex h-[100dvh] w-screen items-center justify-center overflow-hidden app-scrim motion-scrim p-0 outline-none sm:p-4"
       style={{
         position: 'fixed',
         inset: 0,
         width: '100vw',
         height: '100dvh',
-        zIndex: 2147483647,
       }}
     >
       <div className="motion-sheet flex h-full w-full flex-col overflow-hidden bg-app dark:bg-app sm:h-[94dvh] sm:max-h-[800px] sm:max-w-[960px] sm:rounded-2xl sm:border sm:border-surface sm:shadow-2xl dark:sm:border-surface">
@@ -170,7 +203,7 @@ export default function CarFormComponent({
               </div>
               <button
                 type="button"
-                onClick={onCancel}
+                onClick={requestClose}
                 aria-label="Zatvori"
                 className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-surface bg-elevated text-app-secondary transition hover:border-brand-500/40 hover:bg-hover-surface hover:text-app-primary dark:border-surface"
               >
@@ -221,9 +254,10 @@ export default function CarFormComponent({
               <CarFormFields
                 key={editingCar?.id ?? 'new-car-form'}
                 form={form}
-                setForm={setForm}
+                setForm={(next) => { touched.current = true; setForm(next); }}
                 images={images}
                 setImages={(nextImages) => {
+                  touched.current = true;
                   setImages(nextImages);
                   if (nextImages.length > 0) setPhotoError('');
                 }}
@@ -237,11 +271,25 @@ export default function CarFormComponent({
 
         <footer className="safe-bottom shrink-0 border-t border-surface bg-app dark:border-surface dark:bg-app">
           <div className="mx-auto flex w-full max-w-[880px] items-center justify-between gap-3 px-4 py-3 sm:px-6">
-            {step === 1 ? (
+            {confirmClose ? (
+              <div role="alertdialog" aria-labelledby="discard-title" className="w-full sm:flex sm:items-center sm:gap-4">
+                <p id="discard-title" className="mb-2.5 text-sm font-semibold text-app-primary sm:mb-0 sm:flex-1">
+                  {editingCar ? 'Zatvoriti bez čuvanja izmena?' : 'Zatvoriti? Ono što si uneo neće biti sačuvano.'}
+                </p>
+                <div className="flex gap-3">
+                  <button type="button" onClick={onCancel} className="h-11 flex-1 rounded-xl border border-surface bg-elevated px-4 text-sm font-semibold text-tone-negative transition hover:bg-hover-surface sm:flex-none">
+                    Zatvori
+                  </button>
+                  <button type="button" autoFocus onClick={() => setConfirmClose(false)} className="btn-primary h-11 flex-1 text-sm sm:flex-none sm:px-5">
+                    Nastavi unos
+                  </button>
+                </div>
+              </div>
+            ) : step === 1 ? (
               <>
                 <button
                   type="button"
-                  onClick={onCancel}
+                  onClick={requestClose}
                   className="h-11 flex-1 rounded-xl border border-surface bg-elevated px-4 text-sm font-semibold text-app-secondary transition hover:border-brand-500/40 hover:bg-hover-surface hover:text-app-primary dark:border-surface sm:flex-none sm:min-w-36"
                 >
                   Otkaži
@@ -255,6 +303,7 @@ export default function CarFormComponent({
                 <button
                   type="button"
                   onClick={previousStep}
+                  disabled={saving}
                   className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-surface bg-elevated px-4 text-sm font-semibold text-app-secondary transition hover:border-brand-500/40 hover:bg-hover-surface hover:text-app-primary dark:border-surface sm:flex-none sm:min-w-36"
                 >
                   <ChevronLeft size={16} aria-hidden="true" /> Nazad
@@ -264,8 +313,8 @@ export default function CarFormComponent({
                     Nastavi <ChevronRight size={16} aria-hidden="true" />
                   </button>
                 ) : (
-                  <button type="button" onClick={handleSave} className="btn-primary flex h-11 flex-1 items-center justify-center gap-2 text-sm sm:flex-none sm:min-w-44">
-                    {editingCar ? 'Sačuvaj izmene' : 'Objavi oglas'}
+                  <button type="button" onClick={() => void handleSave()} disabled={saving} aria-busy={saving} className="btn-primary flex h-11 flex-1 items-center justify-center gap-2 text-sm sm:flex-none sm:min-w-44">
+                    {saving ? (editingCar ? 'Čuvam…' : 'Objavljujem…') : editingCar ? 'Sačuvaj izmene' : 'Objavi oglas'}
                   </button>
                 )}
               </>

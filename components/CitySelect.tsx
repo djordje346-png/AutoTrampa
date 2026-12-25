@@ -75,7 +75,9 @@ export function CitySelect({ value, onChange, className, invalid, required, id }
             setQuery('');
           }}
           onKeyDown={(event) => {
-            if (event.key === 'Escape') {
+            if (event.key === 'Escape' && open) {
+              // Closes the list only, not the form or sheet around it.
+              event.preventDefault();
               setOpen(false);
               setQuery('');
             } else if (event.key === 'Enter' && open && options[0]) {

@@ -50,12 +50,12 @@ const MEMBER_GROUPS: FooterGroup[] = [
 const LINK_CLASS =
   'flex min-h-[40px] w-fit items-center rounded text-[13px] leading-5 lg:min-h-0 lg:leading-6 text-brand-dark-secondary transition-colors hover:text-brand-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-500';
 
-export function DesktopFooter({ showOnMobile = false }: { showOnMobile?: boolean }) {
+export function DesktopFooter({ showOnMobile = false, aboveBottomBar = false }: { showOnMobile?: boolean; aboveBottomBar?: boolean }) {
   const { isLoggedIn, mounted } = useAuth();
   const groups = mounted && isLoggedIn ? MEMBER_GROUPS : VISITOR_GROUPS;
 
   return (
-    <footer className={`${showOnMobile ? 'block' : 'hidden lg:block'} mt-auto border-t border-brand-dark bg-brand-dark text-brand-dark-secondary`}>
+    <footer className={`${showOnMobile ? 'block' : 'hidden lg:block'} ${aboveBottomBar ? 'pb-[calc(72px+env(safe-area-inset-bottom))] lg:pb-0' : ''} mt-auto border-t border-brand-dark bg-brand-dark text-brand-dark-secondary`}>
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
         <div className="grid gap-5 py-7 sm:gap-7 sm:py-9 lg:grid-cols-[minmax(200px,1.3fr)_minmax(0,3fr)] lg:gap-14 lg:py-14">
           <div className="max-w-[290px]">

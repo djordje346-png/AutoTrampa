@@ -7,6 +7,7 @@ import AuthOverlay from '@/components/AuthOverlay';
 import Footer from '@/components/Footer';
 import { DesktopFooter } from '@/components/DesktopFooter';
 import { Toaster } from '@/components/ui/sonner';
+import { ScrollMemory } from '@/components/ScrollMemory';
 import PublicHeader from '@/components/PublicHeader';
 
 /**
@@ -53,10 +54,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
 
-      {!isPublicLanding && <DesktopFooter showOnMobile={isLegalPage} />}
+      {!isPublicLanding && <DesktopFooter showOnMobile={isLegalPage} aboveBottomBar={hasDesktopAppNavigation} />}
 
       {promptOpen && <AuthOverlay />}
       <Toaster />
+      <ScrollMemory />
     </div>
   );
 }
