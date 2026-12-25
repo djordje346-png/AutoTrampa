@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { fetchRecentListings } from '@/lib/listings';
 import FeedClient, { LandingFallback } from './FeedClient';
@@ -25,6 +26,8 @@ const HOME_JSON_LD = JSON.stringify({
     },
   ],
 }).replace(/</g, '\\u003c');
+
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 /** Same freshness as a listing page: a new car reaches the landing within a minute. */
 export const revalidate = 60;
