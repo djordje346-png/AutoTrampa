@@ -5,7 +5,7 @@ import { LEGAL } from '@/lib/legal';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { Repeat, Settings2, Plus, Pencil as Edit3, Trash2, Check, TriangleAlert } from 'lucide-react';
+import { Repeat, Settings2, Plus, Pencil as Edit3, Trash2, Check } from 'lucide-react';
 import { toast } from 'sonner';
 import { carTitle, formatEuro, formatKm } from '@/lib/cars';
 import { transmissionLabel, fuelLabel } from '@/lib/labels';
@@ -15,6 +15,7 @@ import { garageErrorMessage, useGarage, isActiveCar } from '@/hooks/use-garage';
 import { useAuth } from '@/hooks/use-auth';
 import { useUser } from '@/hooks/use-user';
 import { SignedOutPage } from '@/components/SignedOut';
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import CarForm from '@/components/CarForm';
 import { SeekersLink } from '@/components/SeekersLink';
 import { useMarketplace } from '@/hooks/use-marketplace';
@@ -34,6 +35,7 @@ export default function GarageClient() {
   const [preferencesCarId, setPreferencesCarId] = useState<string | null>(null);
   const [editingCar, setEditingCar] = useState<MyGarageCar | null>(null);
   const [pendingDelete, setPendingDelete] = useState<MyGarageCar | null>(null);
+  const [pendingTraded, setPendingTraded] = useState<MyGarageCar | null>(null);
   const [statusBusyId, setStatusBusyId] = useState<string | null>(null);
   const handledEdit = useRef<string | null>(null);
   const editId = params.get('edit');
@@ -265,7 +267,7 @@ export default function GarageClient() {
                     </button>)}
                     {(car.status ?? 'active') === 'active' && <ShareListing car={car} label="Podeli" className={ACTION} />}
                     {car.status !== 'hidden' && (
-                      <button type="button" disabled={statusBusyId === car.id} onClick={() => void toggleTraded(car)} className={`${ACTION} disabled:opacity-60 ${isActiveCar(car) ? 'col-span-2' : ''}`}>
+                      <button type="button" disabled={statusBusyId === car.id} onClick={() => { if (car.status === 'traded') void toggleTraded(car); else setPendingTraded(car); }} className={`${ACTION} disabled:opacity-60 ${isActiveCar(car) ? 'col-span-2' : ''}`}>
                         <Repeat size={15} className="shrink-0" />{car.status === 'traded' ? 'Vrati oglas' : 'Označi kao zamenjen'}
                       </button>
                     )}
@@ -297,40 +299,19 @@ export default function GarageClient() {
       </div>
 
       {pendingDelete && (
-        <div
-          className="fixed inset-0 z-[80] flex items-center justify-center p-4"
-          role="alertdialog"
-          aria-modal="true"
-          aria-labelledby="delete-title"
-        >
-          <div className="app-scrim motion-scrim absolute inset-0" onClick={() => setPendingDelete(null)} />
-          <div className="motion-dialog relative w-full max-w-sm rounded-2xl border border-surface dark:border-surface bg-card-surface dark:bg-card-surface p-6 shadow-2xl">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-tone-negative-surface">
-              <TriangleAlert size={22} className="text-tone-negative" />
-            </div>
-            <h3 id="delete-title" className="text-center text-base font-bold text-app-primary dark:text-app-primary">
-              Obrisati vozilo?
-            </h3>
-            <p className="mt-2 text-center text-sm leading-relaxed text-app-secondary dark:text-app-secondary">
-              {brandLabel(pendingDelete.brand)} {modelLabel(pendingDelete.model)} {pendingDelete.generation} će biti trajno
-              uklonjen iz garaže, zajedno sa fotografijama. Poruke koje ste razmenili ostaju sačuvane.
-            </p>
-            <div className="mt-6 flex gap-2">
-              <button
-                onClick={() => setPendingDelete(null)}
-                className="flex-1 rounded-xl bg-elevated py-3 text-sm font-semibold text-app-primary dark:text-app-primary transition-colors hover:bg-hover-surface"
-              >
-                Odustani
-              </button>
-              <button
-                onClick={confirmRemove}
-                className="flex-1 rounded-xl bg-tone-negative py-3 text-sm font-bold text-on-tone-negative transition-opacity hover:opacity-90"
-              >
-                Obriši
-              </button>
-            </div>
-          </div>
-        </div>
+        <ConfirmDialog title="Obrisati vozilo?" confirmLabel="Obriši" onConfirm={confirmRemove} onCancel={() => setPendingDelete(null)}>
+          {brandLabel(pendingDelete.brand)} {modelLabel(pendingDelete.model)} će biti trajno uklonjen iz garaže, zajedno sa
+          fotografijama. Poruke koje ste razmenili ostaju sačuvane.
+        </ConfirmDialog>
+      )}
+
+      {pendingTraded && (
+        <ConfirmDialog title="Auto je zamenjen?" confirmLabel="Da, zamenjen je" tone="primary"
+          onConfirm={async () => { await toggleTraded(pendingTraded); setPendingTraded(null); }}
+          onCancel={() => setPendingTraded(null)}>
+          {brandLabel(pendingTraded.brand)} {modelLabel(pendingTraded.model)} se više neće prikazivati u oglasima, a otvorene
+          ponude za njega se zatvaraju.
+        </ConfirmDialog>
       )}
 
       {preferencesCarId && selectedId === preferencesCarId && (

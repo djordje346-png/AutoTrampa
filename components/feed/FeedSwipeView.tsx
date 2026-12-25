@@ -27,7 +27,7 @@ function SwipeCardBody({ car, preview = false }: { car: Car; preview?: boolean }
       {carSubtitle(car) && (
         <p className="mt-1 truncate text-[12px] leading-[1.5] text-app-secondary">{carSubtitle(car)}</p>
       )}
-      <div className="mt-3 grid min-w-0 grid-cols-[0.76fr_1.26fr_1.08fr_1.17fr] items-center text-[11px] leading-[1.5] text-app-secondary">
+      <div className="mt-3 grid min-w-0 grid-cols-[max-content_minmax(0,1.26fr)_minmax(0,1.08fr)_minmax(0,1.17fr)] items-center text-[11px] leading-[1.5] text-app-secondary">
         {[
           { Icon: CalendarDays, text: formatYear(car.year), label: 'Godište' },
           { Icon: Gauge, text: formatKm(car.mileage), label: 'Kilometraža' },
@@ -36,7 +36,7 @@ function SwipeCardBody({ car, preview = false }: { car: Car; preview?: boolean }
         ].map(({ Icon, text, label }, index) => (
           <span key={label} title={`${label}: ${text}`}
             className={`flex min-w-0 items-center justify-start gap-1 px-1.5 first:pl-0 last:pr-0 ${index > 0 ? 'border-l border-surface' : ''}`}>
-            <Icon size={12} strokeWidth={1.7} className="shrink-0 text-app-muted" aria-hidden="true" />
+            <Icon size={12} strokeWidth={1.7} className="shrink-0 text-app-muted max-[374px]:hidden" aria-hidden="true" />
             <span className="min-w-0 truncate tabular-nums">{text}</span>
           </span>
         ))}
@@ -91,7 +91,7 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
               <span className="flex items-center gap-2"><HeartHandshake size={18} className="text-brand-text" />{unreadMatches.length === 1 ? 'Novo poklapanje!' : `${unreadMatches.length} novih poklapanja`}</span><span className="text-xs">Pogledaj →</span>
             </Link>}
             {/* Scroll on short phones rather than hiding the actions behind navigation. */}
-            <div className="app-swipe-content min-h-0 flex-1 flex flex-col items-center px-4 py-4 overflow-y-auto overflow-x-hidden lg:justify-center lg:overflow-hidden lg:py-3">
+            <div className="app-swipe-content min-h-0 flex-1 flex flex-col items-center px-4 py-4 [@media(max-height:760px)]:py-2 overflow-y-auto overflow-x-hidden lg:justify-center lg:overflow-hidden lg:py-3">
               {!smartSwapsSettled ? (
                 // Best matches lead the deck, so wait for them instead of
                 // reordering the cards once they arrive.
@@ -132,7 +132,7 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                     {/* Next card peeking behind */}
                     {swipeCars[swipeIndex + 1] && (
                       <div className="absolute inset-0 overflow-hidden rounded-lg border border-surface bg-card-surface shadow-lg dark:border-surface dark:bg-card-surface" key={swipeCars[swipeIndex + 1].id} aria-hidden="true" style={isAnimating ? { transform: 'none', opacity: 1, transition: 'transform 280ms var(--ease-out), opacity 280ms ease' } : { transform: 'translateY(10px) scale(0.95)', opacity: 0.5 }}>
-                        <div className="relative aspect-[4/3] w-full sm:aspect-[16/10]">
+                        <div className="app-swipe-photo relative aspect-[4/3] w-full sm:aspect-[16/10]">
                           <img src={swipeCars[swipeIndex + 1].image} alt="" className="w-full h-full object-cover" draggable={false} />
                         </div>
                         <SwipeCardBody car={swipeCars[swipeIndex + 1]} preview />
@@ -156,7 +156,7 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                       onPointerCancel={handlePointerCancel}
                     >
                       {/* Image */}
-                      <div className="relative aspect-[4/3] w-full sm:aspect-[16/10]">
+                      <div className="app-swipe-photo relative aspect-[4/3] w-full sm:aspect-[16/10]">
                         <img src={swipeCar.image} alt={`${brandLabel(swipeCar.brand)} ${modelLabel(swipeCar.model)}`} className="w-full h-full object-cover pointer-events-none" draggable={false} />
                         <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/35 pointer-events-none" />
 
@@ -168,7 +168,7 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                         )}
 
                         {showSwipeHint && (
-                          <div className="pointer-events-none absolute inset-x-3 bottom-10 flex justify-between gap-3">
+                          <div className="pointer-events-none absolute inset-x-3 bottom-10 flex justify-between gap-3 [@media(max-height:600px)]:hidden">
                             <span className="rounded bg-card-surface px-2.5 py-1.5 text-xs font-bold uppercase tracking-wider text-tone-negative">← Preskoči</span>
                             <span className="rounded bg-card-surface px-2.5 py-1.5 text-xs font-bold uppercase tracking-wider text-tone-positive">Sviđa mi se →</span>
                           </div>

@@ -126,7 +126,7 @@ and a new match is counted in the Poruke badge.
 
 ## Stack
 
-Next.js 13.5.1 App Router · React 18 · TypeScript strict · Tailwind + shadcn/ui (47 primitives in
+Next.js 15.5 App Router · React 18 · TypeScript strict · Tailwind + shadcn/ui (47 primitives in
 `components/ui`, all unused except `sonner`) · lucide-react · sonner for toasts. Generated from the
 bolt.new `nextjs-shadcn` template (`.bolt/`), deployed to **Vercel** (Next.js is auto-detected;
 `netlify.toml` and `@netlify/plugin-nextjs` are leftovers from an earlier host).
@@ -207,7 +207,7 @@ lib/cars.ts | car-brands.ts | equipment.ts | labels.ts   seed and reference data
 ```
 
 Every route is a small server `page.tsx` (metadata + `robots`) rendering a `'use client'` view. Do
-**not** add a pass-through nested `layout.tsx` for this — on Next 13.5 a layout that merely
+**not** add a pass-through nested `layout.tsx` for this — on Next 13.5 (where this was found) a layout that merely
 returns `children` breaks the RSC client manifest and the route fails to prerender, which is why
 the metadata lives on the page shells. The demo listings are statically generated from
 `MARKETPLACE_CARS`.
@@ -255,6 +255,8 @@ route views must use `<section>`/`<div>` and must not repeat that id.
   title lines up with the content below). Never re-state `max-w-*` or horizontal `px-*` per screen —
   a divergence there is what makes a header look off-centre against its cards. Vertical padding
   stays per screen. The grid in `components/feed/FeedGrid.tsx` is the reference implementation.
+- **Overlays**: `CarForm` is `z-[95]`, under `AuthOverlay` and toasts, so its errors stay visible. Anything irreversible asks through
+  `components/ConfirmDialog.tsx`. Auth errors go through `lib/auth-errors.ts`, never raw. `ScrollMemory` (AppShell) puts "nazad" back where the list was left.
 - **No context providers**: state is module-level stores, by design.
 - **Tailwind is 3.3**: the numeric `min-h-10/11/12` utilities do not exist there (added in 3.4) and
   silently do nothing. Use `min-h-[40px]`/`[44px]`/`[48px]` for touch targets.

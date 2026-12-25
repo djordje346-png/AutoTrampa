@@ -1,10 +1,11 @@
 'use client';
 
+import { ConfirmDialog } from '@/components/ConfirmDialog';
 import { listingsWord } from '@/lib/cars';
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Heart, ArrowRight, TriangleAlert } from 'lucide-react';
+import { Heart, ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { getTradeLabel, type TradeTone } from '@/lib/trade';
 import { useSaved } from '@/hooks/use-saved';
@@ -160,42 +161,9 @@ export default function SavedClient() {
       </div>
 
       {confirmClear && (
-        <div
-          className="fixed inset-0 z-[80] flex items-center justify-center p-4"
-          role="alertdialog"
-          aria-modal="true"
-          aria-labelledby="clear-title"
-        >
-          <div
-            className="app-scrim motion-scrim absolute inset-0"
-            onClick={() => setConfirmClear(false)}
-          />
-          <div className="motion-dialog relative w-full max-w-sm rounded-2xl border border-surface dark:border-surface bg-card-surface dark:bg-card-surface p-6 shadow-2xl">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-tone-negative-surface">
-              <TriangleAlert size={22} className="text-tone-negative" />
-            </div>
-            <h3 id="clear-title" className="text-center text-base font-bold text-app-primary dark:text-app-primary">
-              Obrisati celu listu?
-            </h3>
-            <p className="mt-2 text-center text-sm leading-relaxed text-app-secondary dark:text-app-secondary">
-              {savedCars.length} sačuvanih oglasa biće uklonjeno.
-            </p>
-            <div className="mt-6 flex gap-2">
-              <button
-                onClick={() => setConfirmClear(false)}
-                className="flex-1 rounded-xl bg-elevated py-3 text-sm font-semibold text-app-primary dark:text-app-primary transition-colors hover:bg-hover-surface"
-              >
-                Odustani
-              </button>
-              <button
-                onClick={clearAll}
-                className="flex-1 rounded-xl bg-tone-negative py-3 text-sm font-bold text-on-tone-negative transition-opacity hover:opacity-90"
-              >
-                Obriši sve
-              </button>
-            </div>
-          </div>
-        </div>
+        <ConfirmDialog title="Obrisati celu listu?" confirmLabel="Obriši sve" onConfirm={clearAll} onCancel={() => setConfirmClear(false)}>
+          Iz sačuvanih se uklanja {savedCars.length} {listingsWord(savedCars.length)}.
+        </ConfirmDialog>
       )}
 
       <TradeOfferSheet car={offerCar} myCar={selectedCar} onClose={() => setOfferCar(null)} />

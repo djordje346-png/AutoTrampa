@@ -28,6 +28,10 @@ export function BottomSheet({
 }: BottomSheetProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const restoreFocus = useRef<HTMLElement | null>(null);
+  // Callers pass a new function on every render; the effect below must not rerun
+  // for that, or a background refresh would pull focus out of the field in use.
+  const close = useRef(onClose);
+  useEffect(() => { close.current = onClose; });
 
   useEffect(() => {
     if (!open) return;
@@ -38,9 +42,9 @@ export function BottomSheet({
     panelRef.current?.focus({ preventScroll: true });
 
     function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !e.defaultPrevented) {
         e.stopPropagation();
-        onClose();
+        close.current();
       }
     }
     document.addEventListener('keydown', onKey);
@@ -50,7 +54,7 @@ export function BottomSheet({
       document.body.style.overflow = previousOverflow;
       restoreFocus.current?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 

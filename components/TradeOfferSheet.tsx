@@ -28,6 +28,9 @@ interface TradeOfferSheetProps {
   onClose: () => void;
 }
 
+/** The database allows 500; the line with the top-up takes up to 60 of them. */
+const NOTE_LIMIT = 440;
+
 export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
   const { cars: garageCars } = useGarage();
   const cars = garageCars.filter(isActiveCar);
@@ -308,13 +311,13 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
             id="offer-note"
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            maxLength={500}
+            maxLength={NOTE_LIMIT}
             disabled={pending}
             placeholder="Na primer: Zanima me zamena. Kada možemo da pogledamo automobile?"
             className="h-20 w-full resize-none rounded-xl border border-surface bg-elevated px-4 py-3 text-sm text-app-primary placeholder:text-app-muted focus:outline-none focus:ring-2 focus:ring-brand-500"
           />
           <p className="mt-1 text-right text-xs text-app-muted">
-            {message.length}/500
+            {message.length}/{NOTE_LIMIT}
           </p>
           <ul className="mt-3 space-y-1 text-xs leading-relaxed text-app-muted">
             <li>Vlasnik dobija obaveštenje i odgovara u Porukama.</li>

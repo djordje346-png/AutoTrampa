@@ -158,8 +158,8 @@ export default function ProfileClient() {
       {header}
 
       {/* Phones: one column. Desktop: you and your swaps on the left, settings and help on the right. */}
-      <div className="app-container grid items-start gap-5 pt-5 lg:grid-cols-2 lg:gap-8">
-      <div className="grid gap-5">
+      <div className="app-container grid grid-cols-1 items-start gap-5 pt-5 lg:grid-cols-2 lg:gap-8">
+      <div className="grid min-w-0 grid-cols-1 gap-5">
       {/* Who you are, with one way to change it. */}
       <div>
         <div className="flex items-center gap-4 rounded-2xl border border-surface bg-card-surface p-4">
@@ -213,7 +213,7 @@ export default function ProfileClient() {
       </Group>
 
       </div>
-      <div className="grid gap-5">
+      <div className="grid min-w-0 grid-cols-1 gap-5">
       <Group title="Podešavanja">
         <button type="button" role="switch" aria-checked={user.emailNotifications} onClick={() => void toggleEmail()} disabled={!profileReady || saving === 'email'} className={rowClass}>
           <RowBody icon={<Bell size={18} />} title="Obaveštenja na e-mail" detail="Kad stigne ponuda, odgovor ili nova poruka" right={<Toggle on={user.emailNotifications} />} />
