@@ -5,7 +5,7 @@ import { createPersistentStore, usePersistentStore } from '@/lib/persistent-stor
 import { getSupabase } from '@/lib/supabase';
 import { PUBLIC_DEMO_CARS } from '@/lib/cars';
 import { useAuth } from '@/hooks/use-auth';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 
 /**
  * Saved listing ids. Shared store rather than per-page state so the heart on

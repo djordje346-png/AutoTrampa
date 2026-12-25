@@ -43,7 +43,7 @@ export default function ContractPage() {
         <p className="mb-6 rounded-xl border border-surface bg-elevated p-4 text-sm leading-6 text-app-secondary print:hidden">
           Ovo je primer, ne pravni savet. Proverite sa javnim beležnikom ili pravnikom da li odgovara vašem slučaju i šta je potrebno za overu potpisa i prenos vlasništva.
         </p>
-        <div className="space-y-6 rounded-2xl border border-surface bg-card-surface p-6 text-[15px] leading-7 text-app-secondary sm:p-10 print:border-0 print:p-0 print:text-black">
+        <div className="space-y-6 rounded-2xl border border-surface bg-card-surface p-6 text-[16px] leading-7 text-app-secondary sm:p-10 print:border-0 print:p-0 print:text-black">
           <h1 className="text-center font-heading text-2xl font-bold text-app-primary">Ugovor o zameni motornih vozila sa doplatom</h1>
           <p>Zaključen dana ____________ u mestu ____________ između:</p>
           <Party n={1} title="Ugovorna strana (u daljem tekstu: Prvi)" />

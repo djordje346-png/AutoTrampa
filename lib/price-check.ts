@@ -65,7 +65,7 @@ export function checkPrice(
       tone: 'high',
       median: typical,
       sampleSize: prices.length,
-      message: `Cena je znatno iznad sličnih oglasa (oko ${formatEuro(typical)}). Previsoka cena daje nerealnu doplatu i odbija ponude.`,
+      message: `Vrednost je znatno iznad sličnih oglasa (oko ${formatEuro(typical)}). Previsoka vrednost daje nerealnu doplatu i odbija ponude.`,
     };
   }
   if (ratio < LOW_RATIO) {
@@ -73,7 +73,7 @@ export function checkPrice(
       tone: 'low',
       median: typical,
       sampleSize: prices.length,
-      message: `Cena je znatno ispod sličnih oglasa (oko ${formatEuro(typical)}). Proveri da nisi izostavio cifru.`,
+      message: `Vrednost je znatno ispod sličnih oglasa (oko ${formatEuro(typical)}). Proveri da nisi izostavio cifru.`,
     };
   }
   return null;

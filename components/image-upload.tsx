@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import type { ChangeEvent, DragEvent as ReactDragEvent } from 'react';
 import { CloudUpload as UploadCloud, X, Star, Loader as Loader2 } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import {
   processImageFile,
   dataUrlBytes,
@@ -100,7 +100,7 @@ export function ImageUpload({ images, onChange, maxImages = 20 }: ImageUploadPro
       className={`space-y-3 rounded-xl transition-colors ${dragActive ? 'bg-brand-500/5 ring-2 ring-inset ring-brand-500/50' : ''}`}
     >
       <div className="flex items-center justify-between gap-2">
-        <label className="text-xs font-medium text-app-muted">Fotografije vozila</label>
+        <label className="text-xs font-medium text-app-muted">Fotografije</label>
         <span className="text-xs text-app-muted">
           {images.length}/{maxImages}
           {images.length > 0 && ` · ${formatBytes(totalBytes)}`}
@@ -120,8 +120,8 @@ export function ImageUpload({ images, onChange, maxImages = 20 }: ImageUploadPro
             />
 
             {index === 0 ? (
-              <span className="absolute bottom-1.5 left-1.5 rounded bg-brand-500 px-1.5 py-0.5 text-[9px] font-extrabold text-on-accent shadow">
-                GLAVNA
+              <span className="absolute bottom-1.5 left-1.5 rounded bg-brand-500 px-1.5 py-0.5 text-[12px] font-bold text-on-accent shadow">
+                Glavna
               </span>
             ) : (
               <button
@@ -129,10 +129,10 @@ export function ImageUpload({ images, onChange, maxImages = 20 }: ImageUploadPro
                 onClick={() => makeCover(index)}
                 title="Postavi kao glavnu"
                 aria-label={`Postavi sliku ${index + 1} kao glavnu`}
-                className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded bg-black/70 px-1.5 py-0.5 text-[9px] font-bold text-white backdrop-blur-sm transition hover:bg-brand-500 hover:text-on-accent"
+                className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded bg-black/70 px-1.5 py-0.5 text-[12px] font-bold text-white backdrop-blur-sm transition hover:bg-brand-500 hover:text-on-accent"
               >
                 <Star size={9} />
-                GLAVNA
+                Glavna
               </button>
             )}
 
@@ -165,17 +165,16 @@ export function ImageUpload({ images, onChange, maxImages = 20 }: ImageUploadPro
             <div className="mb-1 flex h-8 w-8 items-center justify-center rounded-full bg-hover-surface text-app-muted transition group-hover:text-brand-text">
               {busy ? <Loader2 size={16} className="animate-spin" /> : <UploadCloud size={16} />}
             </div>
-            <span className="text-[11px] font-semibold text-app-secondary dark:text-app-secondary transition group-hover:text-brand-text">
+            <span className="text-[12px] font-semibold text-app-secondary dark:text-app-secondary transition group-hover:text-brand-text">
               {busy ? 'Obrada…' : 'Dodaj sliku'}
             </span>
-            <span className="mt-0.5 text-[9px] text-app-muted">Prevuci ili izaberi · JPG, PNG, WebP</span>
+            <span className="mt-0.5 hidden text-[12px] text-app-muted lg:block">Prevuci ili izaberi · JPG, PNG, WebP</span>
           </label>
         )}
       </div>
 
-      <p className="text-[11px] leading-relaxed text-app-muted">
-        Prva slika je naslovna. Za najbolji prikaz oglasa, izaberi jasnu fotografiju spoljašnjosti vozila kao prvu sliku. Najkorisnije su i fotografije enterijera, instrument table i poznatih oštećenja.
-        Slike se optimizuju pri izboru i čuvaju uz oglas nakon objave.
+      <p className="text-[12px] leading-relaxed text-app-muted">
+        Prva slika je naslovna, neka bude auto spolja. Dodaj i enterijer, instrument tablu i oštećenja ako ih ima.
       </p>
     </div>
   );

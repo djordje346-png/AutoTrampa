@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { useAuth } from '@/hooks/use-auth';
 import { useGarage } from '@/hooks/use-garage';
 import { getSupabase } from '@/lib/supabase';

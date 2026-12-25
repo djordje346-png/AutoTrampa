@@ -110,17 +110,17 @@ export function validateCarFormStep(
 
 export function validateCarForm(form: CarFormType): Partial<Record<keyof CarFormType, string>> {
   const errors: Partial<Record<keyof CarFormType, string>> = {};
-  if (!form.brand.trim()) errors.brand = 'Izaberi marku vozila.';
+  if (!form.brand.trim()) errors.brand = 'Izaberi marku.';
   if (!form.model.trim()) errors.model = 'Izaberi model.';
   if (!getSerbianPlace(form.city)) errors.city = 'Izaberi grad ili naselje iz liste.';
 
   const price = parseInt(form.price, 10);
-  if (!form.price.trim()) errors.price = 'Unesi cenu.';
-  else if (!Number.isFinite(price) || price <= 0) errors.price = 'Cena mora biti veća od nule.';
-  else if (price > 1_000_000) errors.price = 'Cena deluje nerealno.';
+  if (!form.price.trim()) errors.price = 'Unesi koliko auto vredi, otprilike.';
+  else if (!Number.isFinite(price) || price <= 0) errors.price = 'Vrednost mora biti veća od nule.';
+  else if (price > 1_000_000) errors.price = 'Vrednost deluje nerealno.';
 
   if (!form.year.trim()) {
-    errors.year = 'Unesi godište vozila.';
+    errors.year = 'Unesi godište.';
   } else {
     const year = parseInt(form.year, 10);
     if (!Number.isFinite(year) || year < MIN_YEAR || year > CURRENT_YEAR + 1) {

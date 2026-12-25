@@ -28,7 +28,7 @@ export function ViewSwitch({ onLeaveSwipe }: { onLeaveSwipe?: () => void }) {
           if (value === 'grid' && onLeaveSwipe) onLeaveSwipe();
           else setViewMode(value);
         }}
-          className={`control-focus flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold transition-colors ${viewMode === value ? 'text-control-foreground' : 'text-app-secondary hover:text-app-primary'}`}>
+          className={`control-focus flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg px-3 text-[14px] font-semibold transition-colors ${viewMode === value ? 'text-control-foreground' : 'text-app-secondary hover:text-app-primary'}`}>
           <Icon size={16} strokeWidth={2.2} aria-hidden="true" />{label}
         </button>
       ))}

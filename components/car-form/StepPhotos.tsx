@@ -10,17 +10,8 @@ export function StepPhotos({ form, images, setImages, openEquipmentGroups, toggl
   return (
     <>
           {/* FOTOGRAFIJE */}
-          <section className="border-t border-surface pt-4 dark:border-surface lg:pt-3">
-
-            <div className="mb-3 lg:mb-2">
-              <h2 className="text-base font-semibold text-app-primary dark:text-app-primary">
-                Fotografije
-              </h2>
-
-              <p className="mt-1 text-xs text-app-muted">
-                Obavezna je najmanje jedna fotografija. Preporuka za dobar oglas: 4–6 fotografija.
-              </p>
-            </div>
+          <section>
+            <p className="mb-3 text-sm text-app-secondary">Obavezna je bar jedna fotografija. Najbolje je 4–6.</p>
 
             <div className="rounded-2xl border border-surface dark:border-surface bg-app dark:bg-app p-3 lg:p-3">
               <ImageUpload
@@ -36,10 +27,10 @@ export function StepPhotos({ form, images, setImages, openEquipmentGroups, toggl
           <section className="border-t border-surface pt-4 dark:border-surface lg:pt-3">
             <details>
               <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-app-secondary dark:text-app-secondary">
-                <span>Oprema vozila <span className="font-normal text-app-muted">(opciono{form.equipment.length ? ` · ${form.equipment.length} izabrano` : ''})</span></span>
+                <span>Oprema <span className="font-normal text-app-muted">(opciono{form.equipment.length ? ` · ${form.equipment.length} izabrano` : ''})</span></span>
                 <ChevronDown size={16} className="shrink-0 text-app-muted" />
               </summary>
-              <p className="mb-3 mt-1 text-xs text-app-muted">Označi samo opremu koju vozilo zaista poseduje.</p>
+              <p className="mb-3 mt-1 text-xs text-app-muted">Označi samo opremu koju auto zaista ima.</p>
             <div className="space-y-2">
               {EQUIPMENT_CATEGORIES.map((category) => {
                 const CatIcon = category.icon;
@@ -57,7 +48,7 @@ export function StepPhotos({ form, images, setImages, openEquipmentGroups, toggl
                         <CatIcon size={14} />
                       </span>
                       <span className="min-w-0 flex-1 text-xs font-semibold text-app-primary dark:text-app-primary">{category.label}</span>
-                      {selectedCount > 0 && <span className="rounded-full bg-brand-500/15 px-2 py-0.5 text-[10px] font-semibold text-brand-text">{selectedCount} izabrano</span>}
+                      {selectedCount > 0 && <span className="rounded-full bg-brand-500/15 px-2 py-0.5 text-[12px] font-semibold text-brand-text">{selectedCount} izabrano</span>}
                       <ChevronDown size={15} className={`shrink-0 text-app-muted transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                     </button>
                     {isOpen && (
@@ -72,7 +63,7 @@ export function StepPhotos({ form, images, setImages, openEquipmentGroups, toggl
                               onClick={() => toggleEquipment(item.id)}
                               className={`flex min-h-9 items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium transition ${
                                 active
-                                  ? 'border-brand-500 bg-brand-500 text-on-accent'
+                                  ? 'border-control bg-control text-control-foreground'
                                   : 'border-surface bg-elevated text-app-secondary hover:border-brand-500/40 hover:bg-hover-surface hover:text-app-primary dark:border-surface'
                               }`}
                             >

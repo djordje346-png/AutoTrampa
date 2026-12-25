@@ -52,8 +52,8 @@ export function offerError(error: { message?: string } | null | undefined) {
   if (/CAR_NOT_ACTIVE/.test(message))
     return "Ovaj auto je već zamenjen i ne prima ponude.";
   if (/CAR_NOT_FOUND|OFFER_NOT_ACTIVE/.test(message))
-    return "Jedno od vozila više nije dostupno za ovu zamenu.";
-  if (/NOT_OWNED/.test(message)) return "Izaberi svoj automobil iz garaže.";
+    return "Jedan od automobila više nije dostupan za ovu zamenu.";
+  if (/NOT_OWNED/.test(message)) return "Izaberi svoj auto iz garaže.";
   if (/OWN_CAR/.test(message)) return "Ova radnja nije dostupna za tvoj oglas.";
   if (/NOTE_TOO_LONG/.test(message))
     return "Napomena može da ima najviše 500 znakova.";
@@ -93,7 +93,7 @@ export async function sendTradeOffer(
     return {
       ok: false as const,
       message:
-        "Za ponudu izaberi stvarni oglas i svoj automobil iz garaže. Demo oglasi ne primaju ponude.",
+        "Za ponudu izaberi stvarni oglas i svoj auto iz garaže. Demo oglasi ne primaju ponude.",
     };
   }
   try {

@@ -38,7 +38,7 @@ export default function TradeBadge({ trade, compact = false, variant = 'default'
 
   if (variant === 'soft') {
     return (
-      <span className={`max-w-full whitespace-nowrap rounded-md px-2.5 py-1.5 text-[13px] font-extrabold leading-none tabular-nums ${SOFT[trade.tone]} ${className}`}>
+      <span className={`max-w-full whitespace-nowrap rounded-md px-2.5 py-1.5 text-[14px] font-extrabold leading-none tabular-nums ${SOFT[trade.tone]} ${className}`}>
         {trade.label}
       </span>
     );
@@ -49,7 +49,7 @@ export default function TradeBadge({ trade, compact = false, variant = 'default'
   return (
     <span
       className={`inline-flex min-w-0 max-w-full items-center gap-1.5 rounded font-display font-bold leading-none text-white shadow-[0_2px_8px_rgba(0,0,0,0.2)] ring-1 ring-inset ring-white/35 ${backgroundClass} ${
-        isPhotoBadge ? 'min-h-[28px] px-2.5 py-1 text-[15px]' : compact ? 'px-1.5 py-1 text-[12px]' : 'px-2.5 py-1.5 text-[14px]'
+        isPhotoBadge ? 'min-h-[28px] px-2.5 py-1 text-[16px]' : compact ? 'px-1.5 py-1 text-[12px]' : 'px-2.5 py-1.5 text-[14px]'
       } ${className}`}
       aria-label={trade.label}
       title={trade.label}

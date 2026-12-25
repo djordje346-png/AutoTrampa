@@ -33,9 +33,9 @@
     --radius: 0.5rem;
 
     /* Denim blue denotes selections and switches with light labels. */
-    --control: 26.03 90.43% 59.02%;
-    --control-hover: 25.4 81.12% 54.31%;
-    --control-foreground: 219.13 41.82% 10.78%;
+    --control: 217 50% 19%;
+    --control-hover: 217 45% 27%;
+    --control-foreground: 210 40% 98%;
     --control-thumb: 210.00000 40.00000% 98.03922%;
     --control-ring: 210.37975 39.30348% 39.41176%;
 
@@ -110,9 +110,9 @@
     --radius: 0.5rem;
 
     /* Denim blue denotes selections and switches with light labels. */
-    --control: 26.03 90.43% 59.02%;
-    --control-hover: 25.4 81.12% 54.31%;
-    --control-foreground: 219.13 41.82% 10.78%;
+    --control: 213 45% 45%;
+    --control-hover: 213 45% 51%;
+    --control-foreground: 210 40% 98%;
     --control-thumb: 210.00000 40.00000% 98.03922%;
     --control-ring: 210.38961 35.15982% 57.05882%;
 
@@ -398,7 +398,7 @@
   }
   .listing-overlay-button::after { content: ""; position: absolute; inset: -4px; border-radius: 9999px; }
   @media (hover: hover) and (pointer: fine) { .listing-overlay-button:hover:not(.is-active) { background: rgb(15 23 42 / .5); } }
-  .listing-overlay-button.is-active { background: hsl(var(--primary)); border-color: hsl(var(--primary)); color: hsl(var(--control-foreground)); }
+  .listing-overlay-button.is-active { background: rgb(15 23 42 / .72); color: hsl(var(--primary)); }
   .listing-overlay-button:disabled { opacity: .5; }
   .listing-overlay-button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; box-shadow: 0 0 0 4px hsl(var(--primary)); }
   .listing-photo-control {
@@ -451,11 +451,11 @@
   }
   .app-header-car:hover, .app-header-car[data-state=open] { background: rgb(255 255 255 / .09); }
   .app-header-car:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
-  .app-header-car small { display: block; font-size: 10px; line-height: 1.25; letter-spacing: .08em; text-transform: uppercase; color: hsl(var(--text-brand-dark-secondary)); }
-  .app-header-car strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; line-height: 1.5; }
+  .app-header-car small { display: block; font-size: 12px; line-height: 1.25; color: hsl(var(--text-brand-dark-secondary)); }
+  .app-header-car strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 1.25; }
   .app-header-car-photo { display: none; width: 24px; height: 28px; flex-shrink: 0; align-items: center; justify-content: center; overflow: hidden; border-radius: 8px; }
   .app-header-car-photo img { width: 100%; height: 100%; object-fit: cover; }
-  .app-header-car-empty { justify-content: center; font-size: 11px; font-weight: 600; color: hsl(var(--primary)); }
+  .app-header-car-empty { justify-content: center; font-size: 14px; font-weight: 600; color: hsl(var(--primary)); }
   .app-swipe-view { top: 64px; bottom: calc(65px + env(safe-area-inset-bottom, 0px)); z-index: 40; }
   .app-swipe-content > * { flex-shrink: 0; }
   @media (min-width: 375px) { .app-header-car-photo { display: flex; } }
@@ -470,7 +470,7 @@
   .app-header-link {
     position: relative; display: inline-flex; height: 100%; align-items: center;
     justify-content: center; gap: 7px; padding: 0 10px; white-space: nowrap;
-    font-size: 15px; font-weight: 500; color: hsl(var(--text-brand-dark-secondary));
+    font-size: 16px; font-weight: 500; color: hsl(var(--text-brand-dark-secondary));
     transition: color 160ms ease;
   }
   .app-header-link:hover { color: hsl(var(--text-brand-dark-primary)); }
@@ -519,7 +519,7 @@
     padding: 0 0.75rem;
     border-radius: 8px;
     font-family: var(--font-display),  ui-sans-serif, system-ui, sans-serif;
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.25;
     font-weight: 500;
     white-space: nowrap;
@@ -635,7 +635,6 @@
   padding: 0.75rem 1.5rem;
   color: hsl(var(--primary-foreground));
   font-weight: 700;
-  box-shadow: 0 2px 4px rgb(0 0 0 / 0.10), 0 8px 18px rgb(0 0 0 / 0.08);
   transition: transform 160ms ease, scale 160ms var(--ease-out), background-color 160ms ease, box-shadow 160ms ease;
 }
 
@@ -643,14 +642,12 @@
   .btn-primary:hover:not(:disabled) {
     transform: translateY(-1px);
     background-color: hsl(var(--brand-hover));
-    box-shadow: 0 3px 6px rgb(0 0 0 / 0.12), 0 10px 22px rgb(0 0 0 / 0.12);
   }
 }
 
 .btn-primary:active:not(:disabled) {
   transform: translateY(0);
   background-color: hsl(var(--brand-pressed));
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
 }
 
 .btn-primary:disabled {
@@ -780,14 +777,14 @@ button, a {
   min-height: 40px;
   padding-inline: 18px;
   border-radius: 8px;
-  font-size: 15px;
+  font-size: 16px;
   line-height: 1;
   font-weight: 700;
   white-space: nowrap;
 }
 .carbon-header .carbon-nav-link {
   height: 40px;
-  font-size: 15px;
+  font-size: 16px;
 }
 @media (max-width: 1023px) {
   .carbon-header .carbon-nav-link {
@@ -797,7 +794,7 @@ button, a {
     justify-content: flex-start;
     height: 48px;
     padding-inline: 12px;
-    font-size: 17px;
+    font-size: 18px;
   }
   .carbon-header .carbon-menu-link + .carbon-menu-link { border-top: 1px solid hsl(var(--text-brand-dark-primary) / 0.06); border-radius: 0; }
   .carbon-header .carbon-menu-link[aria-current] { border-radius: 8px; }
@@ -813,6 +810,16 @@ input:not([type='checkbox']):not([type='radio']):not([type='range']),
 select,
 textarea {
   border-radius: 4px !important;
+}
+
+/* One arrow for every list, instead of the browser's own. */
+.select-chevron {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23708299' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
 }
 
 /* iPhone zooms the page when a focused field has text under 16px and stays zoomed. */
@@ -883,3 +890,13 @@ a[class*="bg-brand-500"]:active,
     max-height: max(92px, calc(100dvh - 478px - env(safe-area-inset-bottom)));
   }
 }
+
+/* Errors stay until closed, so the close button is a real target, inside the toast on the right. */
+[data-sonner-toast][data-type='error'] { padding-right: 52px !important; }
+[data-sonner-toast] [data-close-button] {
+  left: auto !important; right: 4px !important; top: 50% !important;
+  width: 44px !important; height: 44px !important;
+  transform: translateY(-50%) !important;
+  border: 0 !important; background: transparent !important; color: hsl(var(--text-secondary)) !important;
+}
+[data-sonner-toast] [data-close-button] svg { width: 18px; height: 18px; }

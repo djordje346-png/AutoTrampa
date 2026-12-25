@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Copy, Download, Share2 } from 'lucide-react';
 import { createPortal } from 'react-dom';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { BottomSheet } from '@/components/BottomSheet';
 import { renderShareImage, shareText, shareTitle, wishLine, type ShareCar } from '@/lib/share-card';
 
@@ -80,11 +80,11 @@ export function ShareListing({ car, className, label = 'Podeli u Facebook grupe'
         {preview
           ? <img src={preview} alt="Slika oglasa za deljenje" className="mx-auto max-h-[38vh] w-auto rounded-lg border border-surface" />
           : <p role="status" className="rounded-lg border border-surface bg-elevated p-6 text-center text-sm text-app-secondary">{failed ? 'Slika nije mogla da se napravi. Tekst i dalje možeš da kopiraš.' : 'Pravim sliku…'}</p>}
-        {text && <pre className="mt-3 whitespace-pre-wrap break-words rounded-lg border border-surface bg-elevated p-3 font-sans text-[13px] leading-relaxed text-app-secondary">{text}</pre>}
-        <button type="button" onClick={() => void share()} disabled={!file} className="btn-primary mt-4 min-h-[48px] w-full text-sm disabled:opacity-60"><Share2 size={17} aria-hidden="true" />Podeli</button>
+        {text && <pre className="mt-3 whitespace-pre-wrap break-words rounded-lg border border-surface bg-elevated p-3 font-sans text-[14px] leading-relaxed text-app-secondary">{text}</pre>}
+        <button type="button" onClick={() => void share()} disabled={!file} className="btn-primary text-[16px] mt-4 min-h-[48px] w-full disabled:opacity-60"><Share2 size={17} aria-hidden="true" />Podeli</button>
         <div className="mt-2 grid grid-cols-2 gap-2">
-          <button type="button" onClick={() => void copyText()} disabled={!text} className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-surface bg-elevated text-[13px] font-semibold text-app-secondary disabled:opacity-60"><Copy size={15} aria-hidden="true" />Kopiraj tekst</button>
-          <button type="button" onClick={download} disabled={!file} className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-surface bg-elevated text-[13px] font-semibold text-app-secondary disabled:opacity-60"><Download size={15} aria-hidden="true" />Sačuvaj sliku</button>
+          <button type="button" onClick={() => void copyText()} disabled={!text} className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-surface bg-elevated text-[14px] font-semibold text-app-secondary disabled:opacity-60"><Copy size={15} aria-hidden="true" />Kopiraj tekst</button>
+          <button type="button" onClick={download} disabled={!file} className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-surface bg-elevated text-[14px] font-semibold text-app-secondary disabled:opacity-60"><Download size={15} aria-hidden="true" />Sačuvaj sliku</button>
         </div>
       </BottomSheet>, document.body)}
     </>

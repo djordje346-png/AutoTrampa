@@ -13,7 +13,7 @@ export const selectClass =
 export const errorRing = 'border-tone-negative focus:border-tone-negative focus:ring-ring/15';
 
 export const labelClass =
-  'mb-2 block text-xs font-medium text-app-muted lg:mb-1.5';
+  'mb-1.5 block text-sm font-semibold text-app-primary';
 
 export interface CarFormFieldsProps {
   form: CarFormType;

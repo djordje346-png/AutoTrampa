@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowLeftRight, Bell, Car, ChevronRight, CircleHelp, FileText, Inbox, LogOut, MapPin, Moon, Pencil, Phone, Plus, Shield, ShieldAlert, ShieldCheck } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { useAuth } from '@/hooks/use-auth';
 import { SignedOutPage } from '@/components/SignedOut';
 import { garageErrorMessage, useGarage } from '@/hooks/use-garage';
@@ -33,7 +33,7 @@ function swapTerms(p: Preferences): string {
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section aria-label={title}>
-      <h2 className="mb-2 px-1 text-[13px] font-semibold text-app-muted">{title}</h2>
+      <h2 className="mb-2 px-1 text-[14px] font-semibold text-app-muted">{title}</h2>
       <div className="divide-y divide-[hsl(var(--surface-border))] overflow-hidden rounded-2xl border border-surface bg-card-surface">{children}</div>
     </section>
   );
@@ -46,8 +46,8 @@ function RowBody({ icon, title, detail, right }: { icon: ReactNode; title: strin
     <>
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-elevated text-app-secondary" aria-hidden="true">{icon}</span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-semibold text-app-primary">{title}</span>
-        {detail && <span className="mt-0.5 block text-[13px] leading-snug text-app-muted">{detail}</span>}
+        <span className="block text-[16px] font-semibold text-app-primary">{title}</span>
+        {detail && <span className="mt-0.5 block text-[14px] leading-snug text-app-muted">{detail}</span>}
       </span>
       {right ?? <ChevronRight size={18} className="shrink-0 text-app-muted" aria-hidden="true" />}
     </>
@@ -167,19 +167,19 @@ export default function ProfileClient() {
             {initials(user.name)}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[17px] font-bold text-app-primary">{user.name}</p>
-            <p className="truncate text-[13px] text-app-muted">{user.email}</p>
-            <p className="mt-0.5 flex items-center gap-1 text-[13px] text-app-muted">
+            <p className="truncate text-[18px] font-bold text-app-primary">{user.name}</p>
+            <p className="truncate text-[14px] text-app-muted">{user.email}</p>
+            <p className="mt-0.5 flex items-center gap-1 text-[14px] text-app-muted">
               {user.city && <><MapPin size={12} aria-hidden="true" />{user.city}</>}
               {user.verified && <span className="ml-2 inline-flex items-center gap-1 font-semibold text-tone-positive"><Shield size={12} aria-hidden="true" />Verifikovan</span>}
             </p>
           </div>
-          <button type="button" onClick={() => setShowEditProfile(true)} className="control-focus inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-surface px-3 text-[13px] font-semibold text-app-primary hover:bg-hover-surface">
+          <button type="button" onClick={() => setShowEditProfile(true)} className="control-focus inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-xl border border-surface px-3 text-[14px] font-semibold text-app-primary hover:bg-hover-surface">
             <Pencil size={14} aria-hidden="true" />Uredi
           </button>
         </div>
         {user.trades > 0 && (
-          <p className="mt-2 px-1 text-[13px] text-app-muted">
+          <p className="mt-2 px-1 text-[14px] text-app-muted">
             {user.trades} {user.trades % 10 >= 2 && user.trades % 10 <= 4 && (user.trades % 100 < 12 || user.trades % 100 > 14) ? 'zamene' : 'zamena'} · ocena {user.rating}
           </p>
         )}
@@ -194,7 +194,7 @@ export default function ProfileClient() {
             icon={<Car size={18} />}
             title="Moja garaža"
             detail={activeCar ? `${brandLabel(activeCar.brand)} ${modelLabel(activeCar.model)} · ${formatEuro(activeCar.price)}${cars.length > 1 ? ` i još ${cars.length - 1}` : ''}` : 'Još nemaš dodat auto'}
-            right={<span className="flex shrink-0 items-center gap-1 text-[13px] font-semibold text-app-muted">{cars.length}/{garageLimit}<ChevronRight size={18} aria-hidden="true" /></span>}
+            right={<span className="flex shrink-0 items-center gap-1 text-[14px] font-semibold text-app-muted">{cars.length}/{garageLimit}<ChevronRight size={18} aria-hidden="true" /></span>}
           />
         </Link>
         {activeCar ? (
@@ -234,7 +234,7 @@ export default function ProfileClient() {
       </Group>
 
       <div>
-        <button type="button" onClick={() => void handleLogout()} className="control-focus flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl border border-surface bg-card-surface text-[15px] font-semibold text-tone-negative hover:bg-hover-surface">
+        <button type="button" onClick={() => void handleLogout()} className="control-focus flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl border border-surface bg-card-surface text-[16px] font-semibold text-tone-negative hover:bg-hover-surface">
           <LogOut size={17} aria-hidden="true" />Odjavi se
         </button>
       </div>

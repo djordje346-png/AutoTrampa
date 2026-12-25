@@ -34,7 +34,7 @@ export function FeedHeader({ feed }: { feed: FeedState }) {
                   <button
                     onClick={() => setSelectorOpen(p => !p)}
                     className="flex max-w-full min-w-0 items-center gap-2 bg-elevated hover:bg-hover-surface rounded-xl pl-2 pr-2.5 py-1.5 transition duration-200 border border-surface dark:border-surface"
-                    aria-label="Izaberi vozilo"
+                    aria-label="Izaberi auto"
                   >
                     {mounted && selectedCar ? (
                       <>
@@ -44,8 +44,8 @@ export function FeedHeader({ feed }: { feed: FeedState }) {
                           )}
                         </div>
                         <div className="text-left min-w-0 max-w-[120px]">
-                          <p className="text-[8px] text-app-muted font-medium uppercase tracking-widest leading-none mb-0.5">Moj auto</p>
-                          <p className="text-[11px] font-bold text-app-primary dark:text-app-primary truncate leading-tight">
+                          <p className="text-[12px] text-app-muted font-medium uppercase tracking-widest leading-none mb-0.5">Moj auto</p>
+                          <p className="text-[12px] font-bold text-app-primary dark:text-app-primary truncate leading-tight">
                             {brandLabel(selectedCar.brand)} {modelLabel(selectedCar.model)}
                           </p>
                         </div>
@@ -62,8 +62,8 @@ export function FeedHeader({ feed }: { feed: FeedState }) {
                   {selectorOpen && mounted && selectedCar && (
                     <div className="absolute right-0 top-full mt-2 w-72 max-w-[calc(100vw-2rem)] bg-card-surface dark:bg-card-surface border border-surface dark:border-surface rounded-2xl shadow-2xl shadow-black/50 overflow-hidden z-50">
                       <div className="px-4 py-3 border-b border-surface dark:border-surface">
-                        <p className="text-xs font-bold text-app-primary dark:text-app-primary">Moja vozila</p>
-                        <p className="text-[10px] text-app-muted mt-0.5">Izaberi vozilo za trampu</p>
+                        <p className="text-xs font-bold text-app-primary dark:text-app-primary">Moji automobili</p>
+                        <p className="text-[12px] text-app-muted mt-0.5">Izaberi auto za zamenu</p>
                       </div>
                       <div className="max-h-64 overflow-y-auto p-2 space-y-1">
                         {cars.filter(isActiveCar).map(car => {
@@ -81,7 +81,7 @@ export function FeedHeader({ feed }: { feed: FeedState }) {
                               </div>
                               <div className="flex-1 min-w-0">
                                 <p className="text-xs font-bold text-app-primary dark:text-app-primary truncate">{[car.brand, car.model, displayValue(car.generation)].filter(Boolean).join(' ')}</p>
-                                <p className="text-[10px] text-app-muted dark:text-app-secondary">{formatYear(car.year)} · {formatEuro(car.price)}</p>
+                                <p className="text-[12px] text-app-muted dark:text-app-secondary">{formatYear(car.year)} · {formatEuro(car.price)}</p>
                               </div>
                               {isActive && (
                                 <div className="w-5 h-5 rounded-full bg-brand-500 flex items-center justify-center flex-shrink-0">
@@ -98,7 +98,7 @@ export function FeedHeader({ feed }: { feed: FeedState }) {
                           className="w-full flex items-center justify-center gap-2 text-brand-text text-xs font-semibold rounded-xl py-2.5 border border-dashed border-surface dark:border-surface hover:bg-hover-surface transition"
                         >
                           <Plus size={15} />
-                          Dodaj vozilo
+                          Dodaj auto
                         </button>
                       </div>
                     </div>
@@ -120,7 +120,7 @@ export function FeedHeader({ feed }: { feed: FeedState }) {
                   disabled={!showTrade && key !== 'all'}
                   title={!showTrade && key !== 'all' ? 'Dodaj svoj auto da koristiš filtere doplate' : undefined}
                   onClick={() => { void setTradeDirection(key); }}
-                  className={`control-focus flex-shrink-0 rounded-lg border px-3 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45 ${
+                  className={`control-focus flex-shrink-0 rounded-lg border px-3 py-1.5 text-[12px] font-semibold whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45 ${
                     preferences.tradePreference === key
                       ? 'border-control bg-control text-control-foreground hover:bg-control-hover'
                       : 'border-surface bg-elevated text-app-secondary hover:bg-hover-surface hover:border-control/40 hover:text-app-primary'

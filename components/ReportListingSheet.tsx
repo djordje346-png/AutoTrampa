@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { BottomSheet } from '@/components/BottomSheet';
 import { getSupabase } from '@/lib/supabase';
 
@@ -54,7 +54,7 @@ export function ReportListingSheet({ carId, open, onClose }: { carId: string; op
         <legend className="mb-3 text-sm text-app-secondary">Šta nije u redu sa ovim oglasom?</legend>
         <div className="space-y-2">
           {REASONS.map(({ key, label }) => (
-            <label key={key} className={`flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl border px-3 text-sm ${reason === key ? 'border-brand-500 bg-brand-500/10 text-app-primary' : 'border-surface bg-elevated text-app-secondary'}`}>
+            <label key={key} className={`flex min-h-[44px] cursor-pointer items-center gap-3 rounded-xl border px-3 text-sm ${reason === key ? 'border-control bg-elevated text-app-primary' : 'border-surface bg-elevated text-app-secondary'}`}>
               <input type="radio" name="report-reason" value={key} checked={reason === key} onChange={() => setReason(key)} className="accent-[hsl(var(--primary))]" />
               {label}
             </label>
@@ -70,7 +70,7 @@ export function ReportListingSheet({ carId, open, onClose }: { carId: string; op
         rows={3}
         className="w-full rounded-xl border border-surface bg-elevated px-3 py-2.5 text-sm text-app-primary outline-none focus:border-brand-500"
       />
-      <button type="button" disabled={!reason || sending} onClick={() => void send()} className="btn-primary mt-4 min-h-[48px] w-full text-sm disabled:opacity-50">
+      <button type="button" disabled={!reason || sending} onClick={() => void send()} className="btn-primary text-[16px] mt-4 min-h-[48px] w-full disabled:opacity-50">
         {sending ? 'Šaljem…' : 'Pošalji prijavu'}
       </button>
     </BottomSheet>

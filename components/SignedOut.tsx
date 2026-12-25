@@ -23,7 +23,7 @@ export function SignedOut({ title, description, reason }: SignedOutProps) {
 
       <button
         onClick={() => openAuthPrompt(reason)}
-        className="btn-primary mt-6 text-sm"
+        className="btn-primary text-[14px] mt-6"
       >
         Prijavi se
       </button>

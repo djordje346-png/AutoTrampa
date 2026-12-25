@@ -92,31 +92,31 @@ function classifyGarageError(error: unknown, fallback: GarageError = 'unknown'):
 }
 
 export function garageErrorMessage(error: GarageError, operation: GarageOperation = 'add', limit = GARAGE_LIMIT) {
-  const savedAction = operation === 'update' ? 'Izmene nisu sačuvane.' : 'Vozilo nije sačuvano.';
+  const savedAction = operation === 'update' ? 'Izmene nisu sačuvane.' : 'Auto nije sačuvan.';
 
   switch (error) {
     case 'limit':
-      return `Dostignut je limit od ${limit} vozila u garaži. Obriši vozilo da bi dodao novo.`;
+      return `Dostignut je limit od ${limit} auta u garaži. Obriši neki da bi dodao novi.`;
     case 'duplicate':
-      return 'Vozilo je već evidentirano. Osveži garažu i pokušaj ponovo.';
+      return 'Ovaj auto je već dodat. Osveži garažu i pokušaj ponovo.';
     case 'permission':
       return operation === 'remove'
-        ? 'Nemaš dozvolu da obrišeš ovo vozilo. Osveži stranicu i pokušaj ponovo.'
+        ? 'Nemaš dozvolu da obrišeš ovaj auto. Osveži stranicu i pokušaj ponovo.'
         : `${savedAction} Nemaš dozvolu za ovu izmenu.`;
     case 'invalid-data':
-      return `${savedAction} Proveri unete podatke o vozilu.`;
+      return `${savedAction} Proveri unete podatke o autu.`;
     case 'image-too-large':
       return 'Fotografija je prevelika. Izaberi manju fotografiju i pokušaj ponovo.';
     case 'storage':
       return 'Fotografija nije mogla da se sačuva. Proveri vezu i pokušaj ponovo.';
     case 'network':
-      return `${operation === 'remove' ? 'Vozilo nije obrisano.' : savedAction} Proveri internet vezu i pokušaj ponovo.`;
+      return `${operation === 'remove' ? 'Auto nije obrisan.' : savedAction} Proveri internet vezu i pokušaj ponovo.`;
     case 'not-found':
-      return 'Vozilo više nije dostupno. Osveži garažu i pokušaj ponovo.';
+      return 'Auto više nije dostupan. Osveži garažu i pokušaj ponovo.';
     case 'unauthorized':
       return 'Sesija je istekla. Prijavi se ponovo pa pokušaj ponovo.';
     default:
-      return operation === 'remove' ? 'Vozilo nije obrisano. Pokušaj ponovo.' : `${savedAction} Pokušaj ponovo.`;
+      return operation === 'remove' ? 'Auto nije obrisan. Pokušaj ponovo.' : `${savedAction} Pokušaj ponovo.`;
   }
 }
 

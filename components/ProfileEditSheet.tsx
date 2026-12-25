@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { TriangleAlert } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { BottomSheet } from '@/components/BottomSheet';
 import { useUser, shortName, type UserProfile } from '@/hooks/use-user';
 import { garageErrorMessage, useGarage } from '@/hooks/use-garage';
@@ -102,7 +102,7 @@ export function ProfileEditSheet({ open, onClose }: ProfileEditSheetProps) {
       <div className="space-y-4">
         {fields.map(({ key, label, placeholder, type }) => (
           <div key={key}>
-            <label htmlFor={`profile-${key}`} className="mb-2 block text-xs font-medium text-app-muted">
+            <label htmlFor={`profile-${key}`} className="mb-2 block text-sm font-semibold text-app-primary">
               {key === 'phone' ? 'Broj telefona' : label}
             </label>
             {key === 'city' ? (
@@ -134,7 +134,7 @@ export function ProfileEditSheet({ open, onClose }: ProfileEditSheetProps) {
           </div>
         ))}
 
-        <p className="text-[11px] leading-relaxed text-app-muted">
+        <p className="text-[12px] leading-relaxed text-app-muted">
           Ime i grad se prikazuju na oglasima. Broj telefona ostaje privatan.
         </p>
 
@@ -147,7 +147,7 @@ export function ProfileEditSheet({ open, onClose }: ProfileEditSheetProps) {
           </button>
           <button
             onClick={save}
-            className="btn-primary flex-1 text-sm"
+            className="btn-primary text-[14px] flex-1"
           >
             Sačuvaj
           </button>

@@ -14,7 +14,7 @@ export default function NotFound() {
       </p>
       <Link
         href="/search"
-        className="btn-primary mt-6 text-sm"
+        className="btn-primary text-[14px] mt-6"
       >
         Pogledaj oglase
       </Link>

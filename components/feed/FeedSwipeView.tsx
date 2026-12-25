@@ -10,7 +10,7 @@ import { brandLabel, modelLabel } from '@/lib/car-brands';
 import { carTitle, formatEuro, formatKm, formatYear } from '@/lib/cars';
 import { transmissionLabel } from '@/lib/labels';
 import { carSubtitle } from '@/lib/car-row';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { ViewSwitch } from '@/components/feed/ViewSwitch';
 import TradeBadge from '@/components/TradeBadge';
 import type { Car } from '@/types';
@@ -21,13 +21,13 @@ function SwipeCardBody({ car, preview = false }: { car: Car; preview?: boolean }
   const Title = preview ? 'p' : 'h2';
   return (
     <div className="relative flex min-w-0 flex-col px-4 pb-4 pt-3.5 sm:px-[18px] sm:pb-[18px]">
-      <Title title={carTitle(car)} className="truncate font-heading text-[19px] font-bold leading-[1.3] tracking-tight text-app-primary sm:text-[20px]">
+      <Title title={carTitle(car)} className="truncate font-heading text-[20px] font-bold leading-[1.3] tracking-tight text-app-primary">
         {brandLabel(car.brand)} {modelLabel(car.model)}
       </Title>
       {carSubtitle(car) && (
         <p className="mt-1 truncate text-[12px] leading-[1.5] text-app-secondary">{carSubtitle(car)}</p>
       )}
-      <div className="mt-3 grid min-w-0 grid-cols-[max-content_minmax(0,1.26fr)_minmax(0,1.08fr)_minmax(0,1.17fr)] items-center text-[11px] leading-[1.5] text-app-secondary">
+      <div className="mt-3 grid min-w-0 grid-cols-[max-content_minmax(0,1.26fr)_minmax(0,1.08fr)_minmax(0,1.17fr)] items-center text-[12px] leading-[1.5] text-app-secondary">
         {[
           { Icon: CalendarDays, text: formatYear(car.year), label: 'Godište' },
           { Icon: Gauge, text: formatKm(car.mileage), label: 'Kilometraža' },
@@ -42,10 +42,10 @@ function SwipeCardBody({ car, preview = false }: { car: Car; preview?: boolean }
         ))}
       </div>
       <div className="mt-4 flex min-h-[42px] items-center justify-between gap-3 border-t border-surface pt-3.5">
-        <strong className="min-w-0 shrink-0 whitespace-nowrap font-sans text-[22px] font-bold leading-none tracking-tight tabular-nums text-app-primary sm:text-[24px]">
+        <strong className="min-w-0 shrink-0 whitespace-nowrap font-sans text-[24px] font-bold leading-none tracking-tight tabular-nums text-app-primary">
           {formatEuro(car.price)}
         </strong>
-        {preview ? <span className="text-[12px] font-medium leading-[18px] text-brand-text sm:text-[13px]">Pogledaj oglas</span> : <Link href={`/car/${car.id}`} className="inline-flex shrink-0 items-center gap-[3px] whitespace-nowrap text-[12px] font-medium leading-[18px] text-brand-text sm:text-[13px]"
+        {preview ? <span className="text-[12px] font-medium leading-[18px] text-brand-text sm:text-[14px]">Pogledaj oglas</span> : <Link href={`/car/${car.id}`} className="inline-flex shrink-0 items-center gap-[3px] whitespace-nowrap text-[12px] font-medium leading-[18px] text-brand-text sm:text-[14px]"
           onPointerDown={(event) => event.stopPropagation()}
           onPointerUp={(event) => event.stopPropagation()}>
           <span className="leading-[18px]">Pogledaj oglas</span>
@@ -82,7 +82,7 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
               >
                 <SlidersHorizontal size={16} />Filteri
                 {activeFilters > 0 && (
-                  <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-brand-500 px-1.5 text-[10px] font-bold text-on-accent">{activeFilters}</span>
+                  <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-brand-500 px-1.5 text-[12px] font-bold text-on-accent">{activeFilters}</span>
                 )}
               </button>
             </div>
@@ -160,9 +160,9 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                         <img src={swipeCar.image} alt={`${brandLabel(swipeCar.brand)} ${modelLabel(swipeCar.model)}`} className="w-full h-full object-cover pointer-events-none" draggable={false} />
                         <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/35 pointer-events-none" />
 
-                        {!swipeCar.ownerId && <span className="pointer-events-none absolute bottom-3 left-3 text-[10px] font-bold uppercase tracking-wide text-white drop-shadow">Demo</span>}
+                        {!swipeCar.ownerId && <span className="pointer-events-none absolute bottom-3 left-3 text-[12px] font-bold uppercase tracking-wide text-white drop-shadow">Demo</span>}
                         {swipeIsSmartSwap && (
-                          <span className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-1 rounded bg-black/55 px-2.5 py-1 text-[11px] font-bold text-white backdrop-blur-sm">
+                          <span className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-1 rounded bg-black/55 px-2.5 py-1 text-[12px] font-bold text-white backdrop-blur-sm">
                             <Sparkles size={12} aria-hidden="true" />Dobro se poklapa
                           </span>
                         )}
@@ -236,10 +236,10 @@ export function FeedSwipeView({ feed }: { feed: FeedState }) {
                     <CheckCircle size={40} className="text-tone-positive" />
                   </div>
                   <h2 className="text-xl font-bold text-app-primary dark:text-app-primary mb-2">{!noSwipeResults ? 'Sve pregledano!' : blockedByTerms ? 'Nema oglasa po tvojim uslovima zamene' : 'Nema oglasa za ove filtere'}</h2>
-                  <p className="text-sm text-app-secondary dark:text-app-secondary mb-1">{blockedByTerms ? 'Uslovi za tvoj auto isključuju sve oglase. Ublaži ih da vidiš više vozila.' : noSwipeResults ? 'Promeni filtere da vidiš više vozila.' : swipeEligibleCars.length === 0 ? 'Trenutno nema dostupnih oglasa za svajp.' : 'Nema više novih oglasa za svajp.'}</p>
+                  <p className="text-sm text-app-secondary dark:text-app-secondary mb-1">{blockedByTerms ? 'Uslovi za tvoj auto isključuju sve oglase. Ublaži ih da vidiš više oglasa.' : noSwipeResults ? 'Promeni filtere da vidiš više oglasa.' : swipeEligibleCars.length === 0 ? 'Trenutno nema dostupnih oglasa za svajp.' : 'Nema više novih oglasa za svajp.'}</p>
                   <p className="text-xs text-app-muted mb-6">Sačuvano: {saved.length} oglasa</p>
                   <div className="flex gap-3">
-                    {blockedByTerms ? <button onClick={() => setTermsOpen(true)} className="min-h-[44px] rounded-lg bg-brand-500 px-4 text-sm font-semibold text-on-accent">Promeni uslove zamene</button> : noSwipeResults ? <button onClick={() => { resetFilters(); setSwipeIndex(0); }} className="rounded-xl bg-elevated px-4 py-2.5 text-sm font-semibold text-app-primary hover:bg-hover-surface">Resetuj filtere</button> : <button onClick={async () => {
+                    {blockedByTerms ? <button onClick={() => setTermsOpen(true)} className="min-h-[44px] rounded-lg bg-brand-500 px-4 text-sm font-bold text-on-accent">Promeni uslove zamene</button> : noSwipeResults ? <button onClick={() => { resetFilters(); setSwipeIndex(0); }} className="rounded-xl bg-elevated px-4 py-2.5 text-sm font-semibold text-app-primary hover:bg-hover-surface">Resetuj filtere</button> : <button onClick={async () => {
                       const reset = await resetPasses();
                       if (!reset.ok) {
                         toast.error(reset.message || 'Preskočeni oglasi nisu vraćeni. Pokušaj ponovo.');

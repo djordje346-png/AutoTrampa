@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { ArrowRight, ChevronDown, X } from 'lucide-react';
 import { BRAND_NAMES, CAR_BRANDS, brandLabel, modelLabel } from '@/lib/car-brands';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { formatEuro, listingsWord } from '@/lib/cars';
 import { useGarage } from '@/hooks/use-garage';
 import { getSerbianPlace } from '@/lib/city-coordinates';
@@ -35,7 +35,7 @@ const LOGO_BRANDS = [
   { key: 'Peugeot', slug: 'peugeot' }, { key: 'Renault', slug: 'renault' }, { key: 'Fiat', slug: 'fiat' }, { key: 'Ford', slug: 'ford' },
 ];
 const TILE = 'control-focus relative flex min-h-[86px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 text-xs font-semibold text-app-primary transition-colors';
-const CHIP = 'control-focus min-h-[44px] rounded-full border px-4 text-[13px] font-semibold transition-colors';
+const CHIP = 'control-focus min-h-[44px] rounded-full border px-4 text-[14px] font-semibold transition-colors';
 const chip = (on: boolean) => `${CHIP} ${on ? 'border-control bg-control text-control-foreground' : 'border-surface bg-card-surface text-app-primary hover:border-control/60 hover:bg-elevated'}`;
 const FIELD = 'control-focus min-h-[48px] w-full min-w-0 rounded-xl border border-surface bg-card-surface px-3 text-[16px] text-app-primary placeholder:text-app-muted lg:min-h-[44px]';
 
@@ -153,7 +153,7 @@ export default function SearchPanel({ id, filters, update, count, nearCount = nu
     return (
       <div className="border-b border-surface">
         <button type="button" aria-expanded={open} onClick={() => setOpenRow(open ? null : key)} className="control-focus flex min-h-[54px] w-full items-center gap-3 rounded-lg text-left">
-          <span className="shrink-0 text-[15px] font-semibold text-app-primary">{title}</span>
+          <span className="shrink-0 text-[16px] font-semibold text-app-primary">{title}</span>
           <span className={`ml-auto min-w-0 truncate text-[14px] ${value ? 'font-bold text-brand-text' : 'text-app-muted'}`}>{value ?? 'Sve'}</span>
           <ChevronDown size={18} aria-hidden="true" className={`shrink-0 text-app-muted transition-transform ${open ? 'rotate-180' : ''}`} />
         </button>
@@ -192,7 +192,7 @@ export default function SearchPanel({ id, filters, update, count, nearCount = nu
 
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-2">
         <div role="group" aria-label={question} className="py-4">
-          <p className="mb-3 text-[17px] font-extrabold text-app-primary">{question}</p>
+          <p className="mb-3 text-[18px] font-extrabold text-app-primary">{question}</p>
           <div className="grid grid-cols-2 gap-2">
             {limits.map(amount => (
               <button key={amount ?? 'any'} type="button" aria-pressed={chosen === amount} disabled={saved && !preferencesReady} onClick={() => { void choose(amount); }} className={`${chip(chosen === amount)} !rounded-xl !text-[14px] min-h-[48px]`}>{limitLabel(amount)}</button>
@@ -210,8 +210,8 @@ export default function SearchPanel({ id, filters, update, count, nearCount = nu
         {home && (
           <div className="border-t border-surface py-4">
             <div className="flex items-baseline justify-between gap-3">
-              <label htmlFor={`${id}-distance`} className="text-[17px] font-extrabold text-app-primary">Prvo oglasi u blizini</label>
-              <output htmlFor={`${id}-distance`} className={`text-[15px] font-bold tabular-nums ${filters.maxDistance == null ? 'text-app-muted' : 'text-brand-text'}`}>{distanceLabel}</output>
+              <label htmlFor={`${id}-distance`} className="text-[18px] font-extrabold text-app-primary">Prvo oglasi u blizini</label>
+              <output htmlFor={`${id}-distance`} className={`text-[16px] font-bold tabular-nums ${filters.maxDistance == null ? 'text-app-muted' : 'text-brand-text'}`}>{distanceLabel}</output>
             </div>
             <input id={`${id}-distance`} type="range" min={DISTANCE_STEP} max={ANYWHERE} step={DISTANCE_STEP} value={distance} aria-valuetext={distanceLabel}
               onChange={e => { const km = Number(e.target.value); update({ maxDistance: km >= ANYWHERE ? null : km }); }}
@@ -230,7 +230,7 @@ export default function SearchPanel({ id, filters, update, count, nearCount = nu
                   const on = filters.brand === key;
                   return (
                     <button key={key} type="button" aria-pressed={on} onClick={() => update({ brand: on ? null : key, model: null })}
-                      className={`control-focus flex min-h-[68px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl border px-1 text-[11.5px] font-semibold text-app-primary ${on ? 'border-control bg-brand-soft ring-1 ring-control' : 'border-surface bg-card-surface'}`}>
+                      className={`control-focus flex min-h-[68px] min-w-0 flex-col items-center justify-center gap-1 rounded-xl border px-1 text-[12px] font-semibold text-app-primary ${on ? 'border-control bg-brand-soft ring-1 ring-control' : 'border-surface bg-card-surface'}`}>
                       <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white"><img src={`/brands/${slug}.svg`} alt="" className="h-6 w-6 object-contain" /></span>
                       <span className="max-w-full truncate">{brandLabel(key)}</span>
                     </button>
@@ -238,7 +238,7 @@ export default function SearchPanel({ id, filters, update, count, nearCount = nu
                 })}
               </div>
               <div className="grid grid-cols-2 gap-2">
-                <select aria-label="Sve marke" value={filters.brand ?? ''} onChange={e => update({ brand: e.target.value || null, model: null })} className={FIELD}>
+                <select aria-label="Sve marke" value={filters.brand ?? ''} onChange={e => update({ brand: e.target.value || null, model: null })} className={`select-chevron ${FIELD}`}>
                   <option value="">Sve marke</option>
                   {BRAND_NAMES.map(brand => <option key={brand} value={brand}>{brandLabel(brand)}</option>)}
                 </select>
@@ -247,7 +247,7 @@ export default function SearchPanel({ id, filters, update, count, nearCount = nu
                   {models.map(model => <option key={model} value={model}>{modelLabel(model)}</option>)}
                 </select>
               </div>
-              <input value={filters.query} onChange={e => update({ query: e.target.value })} aria-label="Pretraga po marki, modelu ili gradu" placeholder="Ili upiši: model, grad..." className={FIELD} />
+              <input value={filters.query} onChange={e => update({ query: e.target.value })} aria-label="Pretraga po marki, modelu ili gradu" placeholder="Ili upiši: model, grad..." className={`select-chevron ${FIELD}`} />
             </>
           ))}
 
@@ -281,11 +281,11 @@ export default function SearchPanel({ id, filters, update, count, nearCount = nu
           ))}
 
           {row('year', 'Godište', span(filters.yearMin, filters.yearMax, String), range('Godište', 'yearMin', 'yearMax'))}
-          {row('price', 'Cena auta', span(filters.priceMin, filters.priceMax, formatEuro), range('Cena u evrima', 'priceMin', 'priceMax'))}
+          {row('price', 'Vrednost', span(filters.priceMin, filters.priceMax, formatEuro), range('Vrednost u evrima', 'priceMin', 'priceMax'))}
           {row('cc', 'Kubikaža', span(filters.displacementMin, filters.displacementMax, value => `${value} cm³`), range('Kubikaža', 'displacementMin', 'displacementMax'))}
 
           <button type="button" role="switch" aria-checked={filters.automaticOnly} onClick={() => update({ automaticOnly: !filters.automaticOnly })} className="control-focus flex min-h-[54px] w-full items-center justify-between rounded-lg text-left">
-            <span className="text-[15px] font-semibold text-app-primary">Samo automatik</span>
+            <span className="text-[16px] font-semibold text-app-primary">Samo automatik</span>
             <span aria-hidden="true" className={`flex h-7 w-12 items-center rounded-full p-0.5 transition-colors ${filters.automaticOnly ? 'bg-control' : 'bg-hover-surface'}`}>
               <span className={`h-6 w-6 rounded-full bg-white shadow transition-transform ${filters.automaticOnly ? 'translate-x-5' : ''}`} />
             </span>
@@ -294,15 +294,15 @@ export default function SearchPanel({ id, filters, update, count, nearCount = nu
       </div>
 
       <div className={`flex shrink-0 flex-col gap-1 border-t border-surface bg-card-surface p-3 lg:px-4 ${phone ? 'safe-bottom' : ''}`}>
-        <button type="button" onClick={onClose} className="btn-primary flex min-h-[52px] w-full items-center justify-center text-[16px] lg:min-h-[48px]">
+        <button type="button" onClick={onClose} className="btn-primary text-[16px] flex min-h-[52px] w-full items-center justify-center lg:min-h-[48px]">
           Prikaži {count} {listingsWord(count)}
         </button>
         <div className="flex flex-wrap items-center justify-center gap-x-5">
           {onReset && !modal && (
-            <button type="button" onClick={onReset} className="control-focus min-h-[40px] rounded-lg text-[13px] font-semibold text-app-secondary">Poništi filtere</button>
+            <button type="button" onClick={onReset} className="control-focus min-h-[40px] rounded-lg text-[14px] font-semibold text-app-secondary">Poništi filtere</button>
           )}
           {askForCar && (
-            <Link href="/zamena" className="control-focus flex min-h-[40px] items-center gap-2 rounded-lg text-[13px] font-semibold text-app-primary">
+            <Link href="/zamena" className="control-focus flex min-h-[40px] items-center gap-2 rounded-lg text-[14px] font-semibold text-app-primary">
               Upiši svoj auto i vidi doplatu<ArrowRight size={14} aria-hidden="true" />
             </Link>
           )}

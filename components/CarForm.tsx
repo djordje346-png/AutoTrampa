@@ -147,7 +147,7 @@ export default function CarFormComponent({
     }
 
     if (images.length === 0) {
-      setPhotoError('Dodaj bar jednu stvarnu fotografiju svog vozila pre objave.');
+      setPhotoError('Dodaj bar jednu pravu fotografiju svog auta pre objave.');
       contentRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -197,7 +197,7 @@ export default function CarFormComponent({
             <div className="flex items-center justify-between gap-4">
               <div className="min-w-0">
                 <h1 id="car-form-title" className="truncate text-base font-bold text-app-primary dark:text-app-primary sm:text-lg">
-                  {editingCar ? 'Izmeni automobil' : 'Dodaj svoj auto'}
+                  {editingCar ? 'Izmeni oglas' : 'Dodaj svoj auto'}
                 </h1>
                 <p className="mt-0.5 text-xs text-app-muted">Korak {step} od 3</p>
               </div>
@@ -213,7 +213,7 @@ export default function CarFormComponent({
 
             <ol aria-label="Napredak forme" className="mt-3 grid grid-cols-3 gap-2">
               {([
-                [1, 'Vozilo'],
+                [1, 'Auto'],
                 [2, 'Oglas'],
                 [3, 'Fotografije'],
               ] as const).map(([stepNumber, label]) => {
@@ -222,8 +222,8 @@ export default function CarFormComponent({
                 return (
                   <li key={stepNumber} aria-current={active ? 'step' : undefined} className="min-w-0">
                     <div className={`h-1 rounded-full ${active || complete ? 'bg-brand-500' : 'bg-hover-surface dark:bg-elevated'}`} />
-                    <div className={`mt-1.5 flex items-center gap-1.5 truncate text-[11px] font-semibold sm:text-xs ${active ? 'text-app-primary dark:text-app-primary' : 'text-app-muted'}`}>
-                      <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] ${active || complete ? 'bg-brand-500 text-on-accent' : 'bg-hover-surface text-app-muted dark:bg-elevated'}`}>
+                    <div className={`mt-1.5 flex items-center gap-1.5 truncate text-[12px] font-semibold sm:text-xs ${active ? 'text-app-primary dark:text-app-primary' : 'text-app-muted'}`}>
+                      <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[12px] ${active || complete ? 'bg-brand-500 text-on-accent' : 'bg-hover-surface text-app-muted dark:bg-elevated'}`}>
                         {complete ? <Check size={12} strokeWidth={3} /> : stepNumber}
                       </span>
                       <span className="truncate">{label}</span>
@@ -239,14 +239,14 @@ export default function CarFormComponent({
           <div className="mx-auto w-full max-w-[880px] px-4 py-3 sm:px-6 sm:py-4 lg:py-3">
             <div className="mb-3 lg:mb-2">
               <h2 className="text-lg font-bold tracking-tight text-app-primary dark:text-app-primary sm:text-xl">
-                {step === 1 ? 'Podaci o vozilu' : step === 2 ? 'Detalji oglasa' : 'Fotografije i oprema'}
+                {step === 1 ? 'Podaci o autu' : step === 2 ? 'Vrednost i opis' : 'Fotografije i oprema'}
               </h2>
               <p className="mt-1 text-sm text-app-muted">
                 {step === 1
-                  ? 'Izaberi vozilo i unesi osnovne podatke.'
+                  ? 'Marka, model i osnovni podaci.'
                   : step === 2
-                    ? 'Dodaj cenu, grad i opis oglasa.'
-                    : 'Dodaj fotografije i označi opremu vozila.'}
+                    ? 'Po ovome drugi vlasnici računaju doplatu.'
+                    : 'Dobre slike donose više ponuda.'}
               </p>
             </div>
 
@@ -280,7 +280,7 @@ export default function CarFormComponent({
                   <button type="button" onClick={onCancel} className="h-11 flex-1 rounded-xl border border-surface bg-elevated px-4 text-sm font-semibold text-tone-negative transition hover:bg-hover-surface sm:flex-none">
                     Zatvori
                   </button>
-                  <button type="button" autoFocus onClick={() => setConfirmClose(false)} className="btn-primary h-11 flex-1 text-sm sm:flex-none sm:px-5">
+                  <button type="button" autoFocus onClick={() => setConfirmClose(false)} className="btn-primary text-[14px] h-11 flex-1 sm:flex-none sm:px-5">
                     Nastavi unos
                   </button>
                 </div>
@@ -294,7 +294,7 @@ export default function CarFormComponent({
                 >
                   Otkaži
                 </button>
-                <button type="button" onClick={continueStep} className="btn-primary flex h-11 flex-1 items-center justify-center gap-2 text-sm sm:flex-none sm:min-w-40">
+                <button type="button" onClick={continueStep} className="btn-primary text-[14px] flex h-11 flex-1 items-center justify-center gap-2 sm:flex-none sm:min-w-40">
                   Nastavi <ChevronRight size={16} aria-hidden="true" />
                 </button>
               </>
@@ -309,11 +309,11 @@ export default function CarFormComponent({
                   <ChevronLeft size={16} aria-hidden="true" /> Nazad
                 </button>
                 {step === 2 ? (
-                  <button type="button" onClick={continueStep} className="btn-primary flex h-11 flex-1 items-center justify-center gap-2 text-sm sm:flex-none sm:min-w-40">
+                  <button type="button" onClick={continueStep} className="btn-primary text-[14px] flex h-11 flex-1 items-center justify-center gap-2 sm:flex-none sm:min-w-40">
                     Nastavi <ChevronRight size={16} aria-hidden="true" />
                   </button>
                 ) : (
-                  <button type="button" onClick={() => void handleSave()} disabled={saving} aria-busy={saving} className="btn-primary flex h-11 flex-1 items-center justify-center gap-2 text-sm sm:flex-none sm:min-w-44">
+                  <button type="button" onClick={() => void handleSave()} disabled={saving} aria-busy={saving} className="btn-primary text-[14px] flex h-11 flex-1 items-center justify-center gap-2 sm:flex-none sm:min-w-44">
                     {saving ? (editingCar ? 'Čuvam…' : 'Objavljujem…') : editingCar ? 'Sačuvaj izmene' : 'Objavi oglas'}
                   </button>
                 )}

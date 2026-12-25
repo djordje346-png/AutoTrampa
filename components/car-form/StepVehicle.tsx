@@ -27,7 +27,7 @@ export function StepVehicle({ form, errors, setManualModelSelected, update, upda
                       className={inputClass}
                       onChange={updateBrand}
                     />
-                    <FieldError message={errors.brand} />
+                    <FieldError id="car-brand-error" message={errors.brand} />
                   </div>
                   <div>
                     {showManualModel ? (
@@ -39,6 +39,7 @@ export function StepVehicle({ form, errors, setManualModelSelected, update, upda
                           onChange={(event) => update('model', event.target.value)}
                           placeholder="Unesi naziv modela"
                           aria-invalid={Boolean(errors.model)}
+                          aria-describedby={errors.model ? 'car-model-error' : undefined}
                           className={`${inputClass} ${errors.model ? errorRing : ''}`}
                         />
                         <button
@@ -47,7 +48,7 @@ export function StepVehicle({ form, errors, setManualModelSelected, update, upda
                             setManualModelSelected(false);
                             update('model', '');
                           }}
-                          className="mt-1.5 text-left text-[11px] font-medium text-brand-text hover:underline"
+                          className="-mb-1 inline-flex min-h-[44px] items-center text-left text-sm font-semibold text-brand-text hover:underline"
                         >
                           Izaberi model iz kataloga
                         </button>
@@ -69,7 +70,7 @@ export function StepVehicle({ form, errors, setManualModelSelected, update, upda
                         }}
                       />
                     )}
-                    <FieldError message={errors.model} />
+                    <FieldError id="car-model-error" message={errors.model} />
                   </div>
                   <div>
                     <label htmlFor="car-year" className={labelClass}>Godište *</label>
@@ -81,9 +82,10 @@ export function StepVehicle({ form, errors, setManualModelSelected, update, upda
                       placeholder="npr. 2005"
                       inputMode="numeric"
                       aria-invalid={Boolean(errors.year)}
+                      aria-describedby={errors.year ? 'car-year-error' : undefined}
                       className={`${inputClass} ${errors.year ? errorRing : ''}`}
                     />
-                    <FieldError message={errors.year} />
+                    <FieldError id="car-year-error" message={errors.year} />
                   </div>
                   <div>
                     <label htmlFor="car-fuel" className={labelClass}>Gorivo *</label>
@@ -94,6 +96,7 @@ export function StepVehicle({ form, errors, setManualModelSelected, update, upda
                       value={form.fuelType}
                       onChange={(event) => update('fuelType', event.target.value as FuelType | '')}
                       aria-invalid={Boolean(errors.fuelType)}
+                      aria-describedby={errors.fuelType ? 'car-fuelType-error' : undefined}
                       className={`${selectClass} appearance-none pr-9 ${errors.fuelType ? errorRing : ''}`}
                     >
                       <option value="">Izaberi gorivo</option>
@@ -101,7 +104,7 @@ export function StepVehicle({ form, errors, setManualModelSelected, update, upda
                     </select>
                     <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-app-muted" aria-hidden="true" />
                     </div>
-                    <FieldError message={errors.fuelType} />
+                    <FieldError id="car-fuelType-error" message={errors.fuelType} />
                   </div>
                   <div>
                     <label htmlFor="car-transmission" className={labelClass}>Menjač *</label>
@@ -112,6 +115,7 @@ export function StepVehicle({ form, errors, setManualModelSelected, update, upda
                       value={form.transmission}
                       onChange={(event) => update('transmission', event.target.value as Transmission | '')}
                       aria-invalid={Boolean(errors.transmission)}
+                      aria-describedby={errors.transmission ? 'car-transmission-error' : undefined}
                       className={`${selectClass} appearance-none pr-9 ${errors.transmission ? errorRing : ''}`}
                     >
                       <option value="">Izaberi menjač</option>
@@ -119,7 +123,7 @@ export function StepVehicle({ form, errors, setManualModelSelected, update, upda
                     </select>
                     <ChevronDown size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-app-muted" aria-hidden="true" />
                     </div>
-                    <FieldError message={errors.transmission} />
+                    <FieldError id="car-transmission-error" message={errors.transmission} />
                   </div>
                 </div>
               </section>
@@ -131,10 +135,6 @@ export function StepVehicle({ form, errors, setManualModelSelected, update, upda
               <h2 id="car-body-type-label" className="text-base font-semibold text-app-primary dark:text-app-primary">
                 Tip karoserije *
               </h2>
-
-              <p className="mt-0.5 text-xs text-app-muted">
-                Izaberi tip karoserije.
-              </p>
             </div>
 
             <BodyTypePicker
@@ -222,7 +222,7 @@ export function StepVehicle({ form, errors, setManualModelSelected, update, upda
             </details>
           </section>
 
-                <div className="flex flex-wrap items-center gap-x-1 text-[10px] text-app-muted">
+                <div className="flex flex-wrap items-center gap-x-1 text-[12px] text-app-muted">
                   <span>Podaci o vozilima:</span>
                   <a href="https://vehiclesdb.com" target="_blank" rel="noreferrer" className="font-medium underline underline-offset-2 hover:text-brand-text">VehiclesDB</a>
                   <span aria-hidden="true">·</span>

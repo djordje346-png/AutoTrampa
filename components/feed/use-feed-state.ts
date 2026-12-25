@@ -15,7 +15,7 @@ import { countActiveFilters, useSearchPrefs, useDistanceNeedsCity } from '@/hook
 import { hasCityCoordinates } from '@/lib/city-coordinates';
 import { useAuth } from '@/hooks/use-auth';
 import { useUser } from '@/hooks/use-user';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { useSmartSwaps } from '@/hooks/use-smart-swaps';
 import { useListingMessage } from '@/hooks/use-listing-message';
 import { LISTINGS_PER_PAGE, useListingPagination } from '@/hooks/use-listing-pagination';
@@ -258,7 +258,7 @@ export function useFeedState({
     selectCar(createdId);
     setShowAddForm(false);
     setNewCarPreferencesId(createdId);
-    toast.success('Vozilo dodato. Sada izaberi šta želiš u zamenu.');
+    toast.success('Auto je dodat. Sada izaberi šta želiš u zamenu.');
   }
 
   function enterSwipeMode() {

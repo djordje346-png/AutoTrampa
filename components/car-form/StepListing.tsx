@@ -11,23 +11,13 @@ export function StepListing({ form, setForm, errors, update, priceHint }: StepPr
   return (
     <>
           {/* CENA I LOKACIJA */}
-          <section className="border-t border-surface pt-4 dark:border-surface lg:pt-3">
-
-            <div className="mb-3 lg:mb-2">
-              <h2 className="text-base font-semibold text-app-primary dark:text-app-primary">
-                Cena i lokacija
-              </h2>
-
-              <p className="mt-1 text-xs text-app-muted">
-                Ovo drugi vlasnici prvo vide.
-              </p>
-            </div>
+          <section>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 desktop:grid-cols-3 lg:gap-3">
 
               <div>
                 <label htmlFor="car-price" className={labelClass}>
-                  Cena vozila (EUR) *
+                  Vrednost auta *
                 </label>
 
                 <div className="relative">
@@ -44,18 +34,19 @@ export function StepListing({ form, setForm, errors, update, priceHint }: StepPr
                     placeholder="6500"
                     inputMode="numeric"
                     aria-invalid={Boolean(errors.price)}
+                    aria-describedby={errors.price ? 'car-price-error' : undefined}
                     className={`${inputClass} pr-14 ${errors.price ? errorRing : ''}`}
                   />
 
                   <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-app-muted">
-                    EUR
+                    €
                   </span>
                 </div>
-                <FieldError message={errors.price} />
+                <FieldError id="car-price-error" message={errors.price} />
                 {!errors.price && priceHint && (
                   <p className="mt-1.5 text-xs font-medium leading-relaxed text-tone-warn" aria-live="polite">{priceHint.message}</p>
                 )}
-                <p className="mt-1 text-[10px] leading-relaxed text-app-muted">Okvirna vrednost oglasa za poređenje i obračun doplate.</p>
+                <p className="mt-1 text-[12px] leading-relaxed text-app-muted">Po njoj se računa doplata. Možeš je menjati kad god želiš.</p>
               </div>
 
               <div>
@@ -78,6 +69,7 @@ export function StepListing({ form, setForm, errors, update, priceHint }: StepPr
                     placeholder={form.mileageUnknown ? 'Nije navedena' : 'npr. 198000'}
                     inputMode="numeric"
                     aria-invalid={Boolean(errors.mileage)}
+                    aria-describedby={errors.mileage ? 'car-mileage-error' : undefined}
                     className={`${inputClass} pr-14 disabled:cursor-not-allowed disabled:opacity-60 ${errors.mileage ? errorRing : ''}`}
                   />
 
@@ -85,7 +77,7 @@ export function StepListing({ form, setForm, errors, update, priceHint }: StepPr
                     km
                   </span>
                 </div>
-                <label className="mt-2 inline-flex cursor-pointer items-center gap-2 text-[11px] text-app-muted">
+                <label className="mt-2 inline-flex min-h-[40px] cursor-pointer items-center gap-2 text-sm text-app-secondary">
                   <input
                     type="checkbox"
                     checked={form.mileageUnknown}
@@ -94,7 +86,7 @@ export function StepListing({ form, setForm, errors, update, priceHint }: StepPr
                   />
                   Ne znam tačnu kilometražu
                 </label>
-                <FieldError message={errors.mileage} />
+                <FieldError id="car-mileage-error" message={errors.mileage} />
                 {!errors.mileage && mileageHint(form) && <p className="mt-1 text-xs text-tone-warn" role="status">{mileageHint(form)}</p>}
               </div>
 
@@ -127,16 +119,16 @@ export function StepListing({ form, setForm, errors, update, priceHint }: StepPr
                   invalid={Boolean(errors.city)}
                   required
                 />
-                <FieldError message={errors.city} />
+                <FieldError id="car-city-error" message={errors.city} />
               </div>
 
               <div>
-                <label htmlFor="car-condition" className={labelClass}>Stanje vozila <span className="font-normal">(opciono)</span></label>
+                <label htmlFor="car-condition" className={labelClass}>Stanje auta <span className="font-normal">(opciono)</span></label>
                 <select
                   id="car-condition"
                   value={form.condition}
                   onChange={(event) => update('condition', event.target.value as VehicleCondition | '')}
-                  className={selectClass}
+                  className={`select-chevron ${selectClass}`}
                 >
                   <option value="">Nije navedeno</option>
                   <option value="good">Bez većih ulaganja</option>
@@ -159,7 +151,7 @@ export function StepListing({ form, setForm, errors, update, priceHint }: StepPr
               </h2>
 
               <p className="mt-1 text-xs text-app-muted">
-                Opiši servisnu istoriju, poznate nedostatke i ulaganja. Ako ostaviš prazno, prikazaće se sažetak podataka o vozilu.
+                Opiši servisnu istoriju, poznate nedostatke i ulaganja. Ako ostaviš prazno, prikazaće se sažetak podataka o autu.
               </p>
             </div>
 
@@ -170,7 +162,7 @@ export function StepListing({ form, setForm, errors, update, priceHint }: StepPr
               placeholder="Npr. redovno održavan; potrebno je ulaganje u gume; imam servisne račune..."
               className="w-full resize-y rounded-xl border border-surface dark:border-surface bg-elevated px-3.5 py-3 text-sm leading-relaxed text-app-primary dark:text-app-primary outline-none transition placeholder:text-app-muted hover:border-brand-500/40 focus:border-brand-500 focus:ring-2 focus:ring-brand-500/10"
             />
-            <p className="mt-1.5 text-right text-[11px] text-app-muted">
+            <p className="mt-1.5 text-right text-[12px] text-app-muted">
               {form.description.length}/600
             </p>
 

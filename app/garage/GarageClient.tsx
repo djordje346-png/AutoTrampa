@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { Repeat, Settings2, Plus, Pencil as Edit3, Trash2, Check } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { carTitle, formatEuro, formatKm } from '@/lib/cars';
 import { transmissionLabel, fuelLabel } from '@/lib/labels';
 import { carSubtitle } from '@/lib/car-row';
@@ -22,7 +22,7 @@ import { useMarketplace } from '@/hooks/use-marketplace';
 import { MobilePreferences } from '@/components/MobilePreferences';
 import { brandLabel, modelLabel } from '@/lib/car-brands';
 
-const ACTION = 'control-focus flex min-h-[44px] min-w-0 items-center justify-center gap-1.5 rounded-lg border border-surface bg-elevated px-2 text-[13px] font-semibold text-app-primary transition-colors hover:bg-hover-surface';
+const ACTION = 'control-focus flex min-h-[44px] min-w-0 items-center justify-center gap-1.5 rounded-lg border border-surface bg-elevated px-2 text-[14px] font-semibold text-app-primary transition-colors hover:bg-hover-surface';
 
 export default function GarageClient() {
   const router = useRouter();
@@ -62,8 +62,8 @@ export default function GarageClient() {
 
   function openAddForm() {
     if (!canAddCar) {
-      toast.error(`Dostignut je limit od ${limit} vozila u garaži.`, {
-        description: 'Obriši neko vozilo da bi dodao novo.',
+      toast.error(`Dostignut je limit od ${limit} auta u garaži.`, {
+        description: 'Obriši neki auto da bi dodao novi.',
       });
       return;
     }
@@ -89,7 +89,7 @@ export default function GarageClient() {
       selectCar(createdId);
       setPreferencesCarId(createdId);
     }
-    toast.success(editingCar ? 'Izmene sačuvane.' : 'Vozilo dodato. Podesi šta želiš u zamenu.');
+    toast.success(editingCar ? 'Izmene sačuvane.' : 'Auto je dodat. Podesi šta želiš u zamenu.');
     setShowForm(false);
     setEditingCar(null);
   }
@@ -129,7 +129,7 @@ export default function GarageClient() {
       <SignedOutPage
         heading="Garaža"
         title="Garaža je vezana za nalog"
-        description="Prijavi se da dodaš svoja vozila i vidiš koliko je doplata na svakom oglasu."
+        description="Prijavi se da dodaš svoj auto i vidiš koliko je doplata na svakom oglasu."
         reason="Prijavi se da otvoriš svoju garažu"
       />
     );
@@ -141,7 +141,7 @@ export default function GarageClient() {
         <header className="app-page-header safe-top">
           <div className="app-container py-4">
             <h1 className="app-page-title text-app-primary">Garaža</h1>
-            <p className="text-xs text-app-muted mt-0.5">Tvoja kolekcija vozila</p>
+            <p className="text-xs text-app-muted mt-0.5">Tvoji automobili</p>
           </div>
         </header>
         {/* Same grid as the loaded state, so nothing jumps when cars arrive. */}
@@ -160,7 +160,7 @@ export default function GarageClient() {
         <div className="app-container flex items-center justify-between py-4">
           <div>
             <h1 className="app-page-title text-app-primary">Garaža</h1>
-            <p className="text-xs text-app-muted mt-0.5">{usedSlots} / {limit} vozila u garaži</p>
+            <p className="text-xs text-app-muted mt-0.5">{usedSlots} / {limit} auta u garaži</p>
           </div>
           <button
             onClick={openAddForm}
@@ -180,7 +180,7 @@ export default function GarageClient() {
           <div className="rounded-2xl border border-surface dark:border-surface bg-card-surface dark:bg-card-surface px-5 py-8 text-center">
             <h2 className="text-base font-bold text-app-primary dark:text-app-primary">Garaža je prazna</h2>
             <p className="mt-1 text-sm text-app-muted">Dodaj auto da bi pratio njegovu vrednost i specifikacije.</p>
-            <button onClick={openAddForm} className="btn-primary mt-5">Dodaj auto</button>
+            <button onClick={openAddForm} className="btn-primary text-[14px] mt-5">Dodaj auto</button>
           </div>
         )}
         {/*
@@ -204,22 +204,22 @@ export default function GarageClient() {
               >
                 <img src={car.image} alt={`${brandLabel(car.brand)} ${modelLabel(car.model)}`} className="absolute inset-0 h-full w-full object-cover" />
                 {images.length > 1 && (
-                  <span className="absolute left-3 top-3 rounded bg-black/70 px-2 py-1 text-[10px] font-bold text-white backdrop-blur-sm">
+                  <span className="absolute left-3 top-3 rounded bg-black/70 px-2 py-1 text-[12px] font-bold text-white backdrop-blur-sm">
                     {images.length} slika
                   </span>
                 )}
                 {car.status === 'hidden' && (
-                  <span className="absolute bottom-3 left-3 rounded bg-black/70 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
+                  <span className="absolute bottom-3 left-3 rounded bg-black/70 px-2.5 py-1 text-[12px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
                     Sakriven
                   </span>
                 )}
                 {car.status === 'traded' && (
-                  <span className="absolute bottom-3 left-3 rounded bg-black/70 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
+                  <span className="absolute bottom-3 left-3 rounded bg-black/70 px-2.5 py-1 text-[12px] font-bold uppercase tracking-wider text-white backdrop-blur-sm">
                     Zamenjen
                   </span>
                 )}
                 {isSelected && (
-                  <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded bg-brand-500 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-on-accent">
+                  <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded bg-control px-2.5 py-1 text-[12px] font-bold text-control-foreground">
                     <Check size={11} strokeWidth={3} />
                     Aktivno
                   </span>
@@ -229,15 +229,15 @@ export default function GarageClient() {
 
               <div className="relative flex min-w-0 flex-1 flex-col p-3">
                 <div className="flex min-w-0 flex-col gap-1.5">
-                  <h2 className="truncate text-[17px] font-bold leading-snug">
+                  <h2 className="truncate text-[18px] font-bold leading-snug">
                     <Link href={`/car/${car.id}`} className="rounded-sm hover:text-brand-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
                       {brandLabel(car.brand)} {modelLabel(car.model)}
                     </Link>
                   </h2>
-                  <p className="truncate text-[13px] leading-snug text-app-secondary tabular-nums ![text-wrap:nowrap]">
+                  <p className="truncate text-[14px] leading-snug text-app-secondary tabular-nums ![text-wrap:nowrap]">
                     {[car.year || null, formatKm(car.mileage), car.specs.fuelType ? fuelLabel(car.specs.fuelType) : null, car.city || null].filter(Boolean).join(' · ')}
                   </p>
-                  <p className="text-[22px] font-extrabold leading-tight tabular-nums">{formatEuro(car.price)}</p>
+                  <p className="text-[24px] font-extrabold leading-tight tabular-nums">{formatEuro(car.price)}</p>
                 </div>
 
                 <div className="mt-3 border-t border-surface pt-3 sm:mt-auto">
@@ -249,7 +249,7 @@ export default function GarageClient() {
                   <button
                     onClick={() => openEditForm(car)}
                     aria-label={`Izmeni oglas: ${carTitle(car)}`}
-                    className="btn-primary min-h-[44px] w-full text-sm"
+                    className="btn-primary text-[14px] min-h-[44px] w-full"
                   >
                     <Edit3 size={15} className="shrink-0" />
                     Izmeni oglas
@@ -273,7 +273,7 @@ export default function GarageClient() {
                     )}
                     {/* The same slot on every card, so the selected one lines up with the rest. */}
                     {isActiveCar(car) && (isSelected ? (
-                      <p className="col-span-2 flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-dashed border-surface text-[13px] font-semibold text-brand-text">
+                      <p className="col-span-2 flex min-h-[44px] items-center justify-center gap-1.5 rounded-lg border border-dashed border-surface text-[14px] font-semibold text-brand-text">
                         <Check size={15} className="shrink-0" />Ovo je aktivan auto
                       </p>
                     ) : (
@@ -299,7 +299,7 @@ export default function GarageClient() {
       </div>
 
       {pendingDelete && (
-        <ConfirmDialog title="Obrisati vozilo?" confirmLabel="Obriši" onConfirm={confirmRemove} onCancel={() => setPendingDelete(null)}>
+        <ConfirmDialog title="Obrisati oglas?" confirmLabel="Obriši" onConfirm={confirmRemove} onCancel={() => setPendingDelete(null)}>
           {brandLabel(pendingDelete.brand)} {modelLabel(pendingDelete.model)} će biti trajno uklonjen iz garaže, zajedno sa
           fotografijama. Poruke koje ste razmenili ostaju sačuvane.
         </ConfirmDialog>

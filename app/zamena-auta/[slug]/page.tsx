@@ -93,8 +93,8 @@ export default async function SeoLandingPage({ params }: PageProps) {
           <p key={paragraph} className="mt-4 text-base leading-relaxed text-app-secondary">{paragraph}</p>
         ))}
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/?intent=add-car" className="btn-primary min-h-[48px] px-5 text-[15px]">Dodaj svoj auto</Link>
-          <Link href="/search" className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-surface bg-card-surface px-5 text-[15px] font-semibold text-app-primary hover:bg-hover-surface">
+          <Link href="/?intent=add-car" className="btn-primary text-[16px] min-h-[48px] px-5">Dodaj svoj auto</Link>
+          <Link href="/search" className="inline-flex min-h-[48px] items-center gap-2 rounded-xl border border-surface bg-card-surface px-5 text-[16px] font-semibold text-app-primary hover:bg-hover-surface">
             Svi oglasi<ArrowRight size={17} aria-hidden="true" />
           </Link>
         </div>
