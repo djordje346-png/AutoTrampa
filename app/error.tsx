@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import Link from 'next/link';
+import { reloadIfStale } from '@/lib/stale-bundle';
 import { reportClientError } from '@/lib/report-error';
 import { TriangleAlert, RotateCcw, House as Home } from 'lucide-react';
 
@@ -15,6 +16,7 @@ export default function Error({
   useEffect(() => {
     console.error(error);
     reportClientError(error, 'error-boundary', error.digest);
+    reloadIfStale(error);
   }, [error]);
 
   return (
