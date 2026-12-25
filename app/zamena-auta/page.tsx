@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/zamena-auta' },
 };
 
-const linkClass = 'inline-flex min-h-[44px] items-center rounded-xl border border-surface bg-card-surface px-4 text-[15px] font-medium text-app-primary hover:bg-hover-surface';
+const linkClass = 'inline-flex min-h-[44px] items-center rounded-xl border border-surface bg-card-surface px-4 text-[16px] font-medium text-app-primary hover:bg-hover-surface';
 
 export default function SeoIndexPage() {
   return (

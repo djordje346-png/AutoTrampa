@@ -22,13 +22,13 @@ export function FeedNotices({ feed }: { feed: FeedState }) {
             <div>
               <p className="text-sm font-bold text-brand-text">Dodaj svoj auto da vidiš doplatu</p>
               <p className="mt-0.5 text-xs text-app-secondary dark:text-app-secondary">
-                Doplata je razlika između tvog i tuđeg vozila. Bez auta u garaži nemamo sa čime da je
+                Doplata je razlika u vrednosti između tvog i tuđeg auta. Bez auta u garaži nemamo sa čime da je
                 uporedimo, pa je trenutno ne prikazujemo.
               </p>
             </div>
             <button
               onClick={handleAddListing}
-              className="btn-primary flex-shrink-0 text-xs"
+              className="btn-primary text-[14px] flex-shrink-0"
             >
               Dodaj auto
             </button>
@@ -45,7 +45,7 @@ export function FeedNotices({ feed }: { feed: FeedState }) {
             </div>
             <button
               onClick={() => requireAuth('Prijavi se i dodaj svoj auto')}
-              className="btn-primary flex-shrink-0 text-xs"
+              className="btn-primary text-[14px] flex-shrink-0"
             >
               Prijavi se
             </button>
@@ -58,7 +58,7 @@ export function FeedNotices({ feed }: { feed: FeedState }) {
             <div className="w-14 h-14 rounded-full bg-elevated flex items-center justify-center mb-3">
               <SlidersHorizontal size={24} className="text-app-muted" />
             </div>
-            <p className="text-app-secondary dark:text-app-secondary font-semibold text-sm">Nema vozila po ovom filteru</p>
+            <p className="text-app-secondary dark:text-app-secondary font-semibold text-sm">Nema oglasa po ovom filteru</p>
             <button onClick={() => { resetFilters(); setSwipeIndex(0); }} className="mt-2 text-brand-text text-xs font-semibold">Poništi filtere</button>
           </div>
         )}

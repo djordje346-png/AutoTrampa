@@ -123,7 +123,7 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
         </div>
 
         <header className="mb-6 text-center sm:mb-7">
-          <h1 id="auth-dialog-title" className="text-2xl font-bold tracking-tight text-app-primary dark:text-app-primary sm:text-[1.75rem]">
+          <h1 id="auth-dialog-title" className="text-2xl font-bold tracking-tight text-app-primary dark:text-app-primary sm:text-[30px]">
             {title}
           </h1>
           <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-app-secondary dark:text-app-secondary">
@@ -146,7 +146,7 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
               onClick={() => switchTab(key)}
               className={`min-h-[44px] flex-1 rounded-lg px-3 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:focus-visible:ring-offset-card ${
                 tab === key
-                  ? 'bg-brand-500 text-on-accent shadow-sm'
+                  ? 'bg-control text-control-foreground shadow-sm'
                   : 'text-app-secondary hover:bg-card-surface hover:text-app-primary dark:text-app-secondary dark:hover:bg-elevated dark:hover:text-white'
               }`}
             >
@@ -158,7 +158,7 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
         <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
           {tab === 'register' && (
             <div>
-              <label htmlFor="auth-name" className="mb-1.5 block text-xs font-semibold text-app-secondary dark:text-app-secondary">
+              <label htmlFor="auth-name" className="mb-1.5 block text-sm font-semibold text-app-primary">
                 Ime i prezime
               </label>
               <div className="relative">
@@ -181,7 +181,7 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
           )}
 
           <div>
-            <label htmlFor="auth-email" className="mb-1.5 block text-xs font-semibold text-app-secondary dark:text-app-secondary">
+            <label htmlFor="auth-email" className="mb-1.5 block text-sm font-semibold text-app-primary">
               E-mail adresa
             </label>
             <div className="relative">
@@ -206,7 +206,7 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
           </div>
 
           <div>
-            <label htmlFor="auth-password" className="mb-1.5 block text-xs font-semibold text-app-secondary dark:text-app-secondary">
+            <label htmlFor="auth-password" className="mb-1.5 block text-sm font-semibold text-app-primary">
               Lozinka
             </label>
             <div className="relative">
@@ -252,7 +252,7 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
           <button
             type="submit"
             disabled={submitting}
-            className="btn-primary min-h-[48px] w-full text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:focus-visible:ring-offset-card"
+            className="btn-primary text-[16px] min-h-[48px] w-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:focus-visible:ring-offset-card"
           >
             {submitting ? 'Obrađujem…' : tab === 'login' ? 'Prijavi se' : 'Napravi nalog'}
             {!submitting && <ArrowRight size={17} strokeWidth={2.5} aria-hidden="true" />}
@@ -261,7 +261,7 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
 
         <div className="relative my-5" aria-hidden="true">
           <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-surface dark:border-surface" /></div>
-          <div className="relative flex justify-center"><span className="bg-card-surface px-3 text-[11px] font-medium uppercase tracking-[0.12em] text-app-muted dark:bg-card-surface dark:text-app-secondary">ili</span></div>
+          <div className="relative flex justify-center"><span className="bg-card-surface px-3 text-[12px] font-medium uppercase tracking-[0.12em] text-app-muted dark:bg-card-surface dark:text-app-secondary">ili</span></div>
         </div>
 
         <GoogleSignInButton />
@@ -272,7 +272,7 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
           </p>
         )}
 
-        <p className="mx-auto mt-5 max-w-sm text-center text-[11px] leading-relaxed text-app-muted dark:text-app-secondary">
+        <p className="mx-auto mt-5 max-w-sm text-center text-[12px] leading-relaxed text-app-muted dark:text-app-secondary">
           Registracijom prihvataš{' '}
           <Link href={LEGAL.termsPath} target="_blank" rel="noopener noreferrer" className="rounded underline underline-offset-2 hover:text-app-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500">Uslove korišćenja<span className="sr-only"> (otvara se u novoj kartici)</span></Link>
           {' '}i potvrđuješ da poznaješ{' '}

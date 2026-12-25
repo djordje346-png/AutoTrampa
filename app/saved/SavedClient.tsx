@@ -6,7 +6,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Heart, ArrowRight } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { getTradeLabel, type TradeTone } from '@/lib/trade';
 import { useSaved } from '@/hooks/use-saved';
 import { useGarage } from '@/hooks/use-garage';
@@ -61,7 +61,7 @@ export default function SavedClient() {
     if (!requireAuth('Prijavi se da pošalješ ponudu za zamenu', continueToOffer)) return;
     if (!selectedCar) {
       toast.error('Prvo dodaj svoj auto u garažu.', {
-        description: 'Ponuda je razlika između tvog i ovog vozila.',
+        description: 'Ponuda je razlika u vrednosti između tvog i ovog auta.',
         action: { label: 'Garaža', onClick: () => router.push('/garage') },
       });
       return;
@@ -120,7 +120,7 @@ export default function SavedClient() {
           <div role="group" aria-label="Filter po doplati" className="app-container scrollbar-hide flex gap-1.5 overflow-x-auto pb-3">
             {FILTERS.filter((option) => countOf(option.value) > 0).map((option) => (
               <button key={option.value} type="button" aria-pressed={active === option.value} onClick={() => setFilter(option.value)}
-                className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-lg border px-2.5 text-[13px] font-semibold ${active === option.value ? 'border-transparent bg-brand-500 text-on-accent' : 'border-surface bg-card-surface text-app-secondary'}`}>
+                className={`min-h-[44px] shrink-0 whitespace-nowrap rounded-lg border px-2.5 text-[14px] font-semibold ${active === option.value ? 'border-transparent bg-control text-control-foreground' : 'border-surface bg-card-surface text-app-secondary'}`}>
                 {option.label} <span className="tabular-nums">{countOf(option.value)}</span>
               </button>
             ))}
@@ -141,7 +141,7 @@ export default function SavedClient() {
             </p>
             <Link
               href="/"
-              className="btn-primary mt-6 text-sm"
+              className="btn-primary text-[14px] mt-6"
             >
               Pogledaj oglase
               <ArrowRight size={15} />
@@ -153,7 +153,7 @@ export default function SavedClient() {
               <SavedRow key={car.id} car={car} trade={trade} offerId={activeOfferIds.get(car.id)} onOffer={openOffer} onRemove={remove} />
             ))}
             <button type="button" onClick={() => setConfirmClear(true)}
-              className="col-span-full mx-auto mt-2 min-h-[44px] rounded-lg px-4 text-[13px] font-semibold text-app-muted hover:text-tone-negative">
+              className="col-span-full mx-auto mt-2 min-h-[44px] rounded-lg px-4 text-[14px] font-semibold text-app-muted hover:text-tone-negative">
               Obriši sve sačuvane
             </button>
           </>

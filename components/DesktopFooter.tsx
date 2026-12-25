@@ -48,7 +48,7 @@ const MEMBER_GROUPS: FooterGroup[] = [
 ];
 
 const LINK_CLASS =
-  'flex min-h-[40px] w-fit items-center rounded text-[13px] leading-5 lg:min-h-0 lg:leading-6 text-brand-dark-secondary transition-colors hover:text-brand-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-500';
+  'flex min-h-[40px] w-fit items-center rounded text-[14px] leading-5 lg:min-h-0 lg:leading-6 text-brand-dark-secondary transition-colors hover:text-brand-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-500';
 
 export function DesktopFooter({ showOnMobile = false, aboveBottomBar = false }: { showOnMobile?: boolean; aboveBottomBar?: boolean }) {
   const { isLoggedIn, mounted } = useAuth();
@@ -62,7 +62,7 @@ export function DesktopFooter({ showOnMobile = false, aboveBottomBar = false }: 
             <Link href="/" aria-label="AutoTrampa — početna" className="inline-flex origin-left scale-[.82] rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-500 lg:scale-100">
               <BrandLockup />
             </Link>
-            <p className="mt-0 max-w-[290px] text-xs leading-5 text-brand-dark-secondary lg:mt-3 lg:text-[13px] lg:leading-6">
+            <p className="mt-0 max-w-[290px] text-xs leading-5 text-brand-dark-secondary lg:mt-3 lg:text-[14px] lg:leading-6">
               Pronađi svoj sledeći automobil. Ponudi svoj u zamenu — uz doplatu ili bez nje.
             </p>
           </div>
@@ -70,7 +70,7 @@ export function DesktopFooter({ showOnMobile = false, aboveBottomBar = false }: 
           <div className={`grid grid-cols-2 gap-x-4 gap-y-6 md:gap-6 ${groups.length === 3 ? 'md:grid-cols-3' : ''}`}>
             {groups.map(({ heading, links }) => (
               <nav key={heading} aria-label={heading} className="min-w-0">
-                <h3 className="mb-2 font-[var(--font-display)] text-[13px] font-extrabold tracking-normal text-white lg:mb-4 lg:text-sm">{heading}</h3>
+                <h3 className="mb-2 font-[var(--font-display)] text-[14px] font-extrabold tracking-normal text-white lg:mb-4 lg:text-sm">{heading}</h3>
                 <ul className="lg:space-y-2.5">
                   {links.map(({ href, label }) => (
                     <li key={href + label}>

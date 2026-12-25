@@ -28,7 +28,7 @@ export function FeedSearch({ feed }: { feed: FeedState }) {
       <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open} aria-controls={id} className={`control-focus flex min-h-[44px] min-w-0 flex-1 lg:w-full items-center gap-2 rounded-lg border bg-card-surface px-3 text-[14px] font-semibold text-app-primary transition-colors hover:border-control/60 ${open ? 'border-control' : 'border-surface'}`}>
         <Search size={16} className="shrink-0 text-brand-text" aria-hidden="true" />
         <span className="truncate"><span className="sm:hidden">Filteri</span><span className="hidden sm:inline">Pretraga i filteri</span></span>
-        {active > 0 && <span className="rounded-full bg-control px-1.5 text-[11px] font-bold text-control-foreground">{active}</span>}
+        {active > 0 && <span className="rounded-full bg-control px-1.5 text-[12px] font-bold text-control-foreground">{active}</span>}
         <ChevronDown size={16} className={`ml-auto shrink-0 text-app-muted transition-transform ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
       </button>
       {open && (

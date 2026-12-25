@@ -4,7 +4,7 @@ import { useState, useMemo } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Search, MapPin, Gauge, Fuel, ChevronDown, X, ArrowRight, HeartHandshake, ArrowLeftRight, TrendingUp, ArrowUp, ArrowDown } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { carTitle, formatEuro, formatKm, listingsWord } from '@/lib/cars';
 import { getTradeLabel } from '@/lib/trade';
 import { guestCarStore } from '@/lib/guest-car';
@@ -126,22 +126,22 @@ export default function SearchClient() {
             onClick={() => setPanelOpen(open => !open)}
             aria-expanded={panelOpen}
             aria-controls="search-panel"
-            className="control-focus flex min-h-[44px] min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-surface bg-elevated px-2.5 text-[13px] font-semibold text-app-primary lg:max-w-[420px]"
+            className="control-focus flex min-h-[44px] min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-surface bg-elevated px-2.5 text-[14px] font-semibold text-app-primary lg:max-w-[420px]"
           >
             <Search size={16} className="shrink-0 text-brand-text" aria-hidden="true" />
             <span className="truncate">Pretraga i filteri</span>
             {countActiveFilters(filters, true) > 0 && (
-              <span className="rounded-full bg-control px-1.5 text-[11px] font-bold text-control-foreground">{countActiveFilters(filters, true)}</span>
+              <span className="rounded-full bg-control px-1.5 text-[12px] font-bold text-control-foreground">{countActiveFilters(filters, true)}</span>
             )}
             <ChevronDown size={16} className={`ml-auto hidden shrink-0 text-app-muted transition-transform min-[380px]:block ${panelOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
           </button>
 
-          <label className="ml-auto flex min-w-0 flex-shrink-0 items-center gap-2 text-[13px] font-semibold text-app-secondary">
+          <label className="ml-auto flex min-w-0 flex-shrink-0 items-center gap-2 text-[14px] font-semibold text-app-secondary">
             <span className="sr-only lg:not-sr-only">Sortiraj</span>
             <select
               value={filters.sortBy === 'trade' && !badgeCar ? 'newest' : filters.sortBy}
               onChange={(e) => updateFilters({ sortBy: e.target.value as typeof filters.sortBy })}
-              className="control-focus min-h-[44px] w-[156px] rounded-lg lg:min-h-[40px] lg:w-auto border border-surface bg-elevated px-2 text-[13px] font-semibold text-app-primary"
+              className="select-chevron control-focus min-h-[44px] w-[174px] max-[359px]:w-[152px] rounded-lg lg:min-h-[40px] lg:w-auto border border-surface bg-elevated px-2 text-[14px] font-semibold text-app-primary"
             >
               {badgeCar && <option value="trade">Najbliža zamena</option>}
               <option value="newest">Najnoviji</option>
@@ -172,7 +172,7 @@ export default function SearchClient() {
       {authReady && !showTrade && (
         <div className="app-container pt-4">
           {badgeCar ? (
-            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-app-secondary">
+            <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-app-secondary">
               <ArrowLeftRight size={15} className="text-brand-text" aria-hidden="true" />
               Doplata je računata za <strong className="font-semibold text-app-primary">{brandLabel(badgeCar.brand)} {modelLabel(badgeCar.model)} · {formatEuro(badgeCar.price)}</strong>
               <Link href="/zamena" className="font-semibold text-brand-text hover:underline">Izmeni</Link>
@@ -181,16 +181,16 @@ export default function SearchClient() {
             <Link href="/zamena" className="control-focus flex items-center justify-between gap-3 rounded-2xl border border-surface bg-card-surface px-4 py-3 hover:bg-hover-surface">
               <span className="min-w-0">
                 <span className="block text-sm font-semibold text-app-primary">Vidi doplatu za svaki oglas</span>
-                <span className="block text-[13px] text-app-secondary">Upiši svoj auto i otprilike koliko vredi. Bez naloga.</span>
+                <span className="block text-[14px] text-app-secondary">Upiši svoj auto i otprilike koliko vredi. Bez naloga.</span>
               </span>
-              <span className="btn-primary inline-flex min-h-[40px] shrink-0 items-center px-4 text-sm">Upiši auto</span>
+              <span className="btn-primary text-[14px] inline-flex min-h-[40px] shrink-0 items-center px-4">Upiši auto</span>
             </Link>
           )}
         </div>
       )}
 
       <div className="app-container pt-4 pb-2 flex items-center justify-between">
-        <p className="text-[13px] text-app-muted tabular-nums" aria-live="polite">
+        <p className="text-[14px] text-app-muted tabular-nums" aria-live="polite">
           {results.length === 0 ? 'Nema rezultata' : `${results.length} ${listingsWord(results.length)}`}
         </p>
         {hasFilters && (
@@ -211,7 +211,7 @@ export default function SearchClient() {
             <div className="w-16 h-16 rounded-full bg-elevated flex items-center justify-center mb-4">
               <Search size={28} className="text-app-muted" />
             </div>
-            <p className="text-app-secondary dark:text-app-secondary font-medium">Nema pronađenih vozila</p>
+            <p className="text-app-secondary dark:text-app-secondary font-medium">Nema takvih oglasa</p>
             <p className="text-app-muted text-sm mt-1">Pokušaj sa drugim terminom</p>
           </div>
         ) : (
@@ -225,19 +225,19 @@ export default function SearchClient() {
                 {globalIndex === farStartIndex && filters.maxDistance != null && <FarDivider hasNear={globalIndex > 0} km={filters.maxDistance} />}
                 {startsAlternatives && (
                   <div className="col-span-full rounded-xl border border-surface bg-elevated/50 px-4 py-3" role="status">
-                    <p className="text-[13px] font-semibold text-app-primary">
+                    <p className="text-[14px] font-semibold text-app-primary">
                       {results.length === 0
-                        ? (filters.query ? `Nema rezultata za „${filters.query}“.` : 'Trenutno nema vozila koja ispunjavaju sve tvoje kriterijume.')
+                        ? (filters.query ? `Nema rezultata za „${filters.query}“.` : 'Trenutno nema oglasa koji ispunjavaju sve tvoje kriterijume.')
                         : `Pronašli smo samo ${results.length} ${listingsWord(results.length)} po tvojim kriterijumima.`}
                     </p>
                     <p className="mt-1 text-xs leading-5 text-app-secondary">
-                      {selectedCar ? 'Ispod su druga vozila koja odgovaraju uslovima zamene za tvoj auto, poređana po istim pravilima.' : 'Ispod su najnoviji oglasi.'}
+                      {selectedCar ? 'Ispod su drugi oglasi koji odgovaraju uslovima zamene za tvoj auto, poređani po istim pravilima.' : 'Ispod su najnoviji oglasi.'}
                     </p>
                   </div>
                 )}
                 {startsOutside && (
                   <div className="col-span-full rounded-xl border border-surface bg-elevated/50 px-4 py-3" role="status">
-                    <p className="text-[13px] font-semibold text-app-primary">
+                    <p className="text-[14px] font-semibold text-app-primary">
                       Van tvojih uslova{selectedCar ? ` za ${brandLabel(selectedCar.brand)} ${modelLabel(selectedCar.model)}` : ''}
                     </p>
                     <p className="mt-1 text-xs leading-5 text-app-secondary">

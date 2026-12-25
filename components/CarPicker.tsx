@@ -58,7 +58,7 @@ function CarList({ cars, selectedId, selectCar, onClose, onAddCar }: CarPickerPr
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[14px] font-bold text-app-primary">{brandLabel(car.brand)} {modelLabel(car.model)} {displayValue(car.generation)}</span>
-                <span className="mt-0.5 block text-[13px] text-app-secondary">{formatYear(car.year)} · {formatEuro(car.price)}</span>
+                <span className="mt-0.5 block text-[14px] text-app-secondary">{formatYear(car.year)} · {formatEuro(car.price)}</span>
               </span>
               {active && <Check size={18} className="mr-1 shrink-0 text-brand-text" aria-hidden="true" />}
             </button>
@@ -70,10 +70,10 @@ function CarList({ cars, selectedId, selectCar, onClose, onAddCar }: CarPickerPr
           <button type="button" onClick={() => { onClose(); onAddCar(); }} className={ACTION}>
             <Plus size={18} className="shrink-0 text-brand-text" aria-hidden="true" />
             <span className="flex-1">Dodaj auto</span>
-            <span className="text-[13px] font-medium text-app-muted">još {remaining} {remaining === 1 ? 'mesto' : 'mesta'}</span>
+            <span className="text-[14px] font-medium text-app-muted">još {remaining} {remaining === 1 ? 'mesto' : 'mesta'}</span>
           </button>
         ) : (
-          <p className="px-2 py-2.5 text-[13px] text-app-muted">Garaža je popunjena, najviše {GARAGE_LIMIT} automobila.</p>
+          <p className="px-2 py-2.5 text-[14px] text-app-muted">Garaža je popunjena, najviše {GARAGE_LIMIT} automobila.</p>
         )}
         {pathname !== '/garage' && (
           <Link href="/garage" onClick={onClose} className={ACTION}>
@@ -100,7 +100,7 @@ export function CarPicker({ phone, ...list }: CarPickerProps & { phone: boolean 
   }
   return (
     <div className="motion-dropdown absolute left-0 top-full z-50 mt-2 max-h-[420px] w-[340px] overflow-y-auto rounded-2xl border border-surface bg-card-surface p-3 shadow-xl">
-      <p className="px-2 pb-2 text-[15px] font-bold text-app-primary">{TITLE}</p>
+      <p className="px-2 pb-2 text-[16px] font-bold text-app-primary">{TITLE}</p>
       <CarList {...list} />
     </div>
   );

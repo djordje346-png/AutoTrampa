@@ -96,7 +96,7 @@ export function VehicleCombobox({
 
   return (
     <div className="relative min-w-0">
-      <label htmlFor={id} className="mb-2 block text-xs font-medium text-app-muted">
+      <label htmlFor={id} className="mb-1.5 block text-sm font-semibold text-app-primary">
         {label} *
       </label>
       <div className="relative">

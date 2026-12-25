@@ -40,7 +40,7 @@ function groupOf(diff: number, band: number): Group {
 // Each group wears the colour its doplata badges use: blue even, green you receive, red you pay.
 const GROUPS: { key: Group; label: string; hint: string; icon: typeof ArrowLeftRight; on: string; tone: string }[] = [
   { key: 'similar', label: 'Slična vrednost', hint: 'Ravna zamena ili mala doplata', icon: ArrowLeftRight, on: 'border-tone-info bg-tone-info-surface', tone: 'text-tone-info' },
-  { key: 'receive', label: 'Dobijaš doplatu', hint: 'Jeftiniji auto, razliku dobijaš ti', icon: ArrowDownLeft, on: 'border-tone-positive bg-tone-positive-surface', tone: 'text-tone-positive' },
+  { key: 'receive', label: 'Doplata tebi', hint: 'Jeftiniji auto, razliku dobijaš ti', icon: ArrowDownLeft, on: 'border-tone-positive bg-tone-positive-surface', tone: 'text-tone-positive' },
   { key: 'pay', label: 'Doplaćuješ', hint: 'Skuplji auto, razliku dodaješ ti', icon: ArrowUpRight, on: 'border-tone-negative bg-tone-negative-surface', tone: 'text-tone-negative' },
 ];
 
@@ -212,7 +212,7 @@ export default function SwapFinderClient() {
               <label className="flex flex-col gap-1.5 text-sm font-semibold text-app-primary">
                 Marka
                 <span className="relative">
-                  <select value={brand} onChange={(e) => { setBrand(e.target.value); setModel(''); }} className="control-focus min-h-[48px] w-full appearance-none rounded-xl border border-surface bg-elevated pl-3 pr-9 text-[15px] font-normal text-app-primary">
+                  <select value={brand} onChange={(e) => { setBrand(e.target.value); setModel(''); }} className="control-focus min-h-[48px] w-full appearance-none rounded-xl border border-surface bg-elevated pl-3 pr-9 text-[16px] font-normal text-app-primary">
                   <option value="">Izaberi marku</option>
                   {BRAND_NAMES.map((b) => <option key={b} value={b}>{brandLabel(b)}</option>)}
                 </select>
@@ -222,7 +222,7 @@ export default function SwapFinderClient() {
               <label className="flex flex-col gap-1.5 text-sm font-semibold text-app-primary">
                 Model
                 <span className="relative">
-                  <select value={model} onChange={(e) => setModel(e.target.value)} disabled={!brand} className="control-focus min-h-[48px] w-full appearance-none rounded-xl border border-surface bg-elevated pl-3 pr-9 text-[15px] font-normal text-app-primary disabled:opacity-50">
+                  <select value={model} onChange={(e) => setModel(e.target.value)} disabled={!brand} className="control-focus min-h-[48px] w-full appearance-none rounded-xl border border-surface bg-elevated pl-3 pr-9 text-[16px] font-normal text-app-primary disabled:opacity-50">
                   <option value="">{brand ? 'Izaberi model' : 'Prvo izaberi marku'}</option>
                   {models.map((m) => <option key={m} value={m}>{modelLabel(m)}</option>)}
                 </select>
@@ -232,7 +232,7 @@ export default function SwapFinderClient() {
               <label className="flex flex-col gap-1.5 text-sm font-semibold text-app-primary">
                 <span>Godište <span className="font-normal text-app-muted">(opciono)</span></span>
                 <span className="relative">
-                  <select value={year} onChange={(e) => setYear(e.target.value)} className="control-focus min-h-[48px] w-full appearance-none rounded-xl border border-surface bg-elevated pl-3 pr-9 text-[15px] font-normal text-app-primary">
+                  <select value={year} onChange={(e) => setYear(e.target.value)} className="control-focus min-h-[48px] w-full appearance-none rounded-xl border border-surface bg-elevated pl-3 pr-9 text-[16px] font-normal text-app-primary">
                   <option value="">Izaberi</option>
                   {YEARS.map((y) => <option key={y} value={y}>{y}</option>)}
                 </select>
@@ -248,7 +248,7 @@ export default function SwapFinderClient() {
                     onChange={(e) => setPrice(e.target.value.replace(/[^\d]/g, ''))}
                     placeholder="npr. 7500"
                     aria-describedby="price-hint"
-                    className="control-focus min-h-[48px] w-full rounded-xl border border-surface bg-elevated pl-3 pr-9 text-[15px] font-normal text-app-primary placeholder:text-app-muted"
+                    className="control-focus min-h-[48px] w-full rounded-xl border border-surface bg-elevated pl-3 pr-9 text-[16px] font-normal text-app-primary placeholder:text-app-muted"
                   />
                   <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-app-muted" aria-hidden="true">€</span>
                 </span>
@@ -256,10 +256,10 @@ export default function SwapFinderClient() {
             </div>
 
             {!unknownValue && <div className="mt-2 flex justify-end lg:justify-start">
-              <button type="button" onClick={() => { setUnknownValue(true); if (hint) setPrice(String(hint.mid)); }} className="control-focus min-h-[40px] rounded-lg px-1 text-[13px] font-semibold text-brand-text underline-offset-2 hover:underline">Ne znam koliko vredi</button>
+              <button type="button" onClick={() => { setUnknownValue(true); if (hint) setPrice(String(hint.mid)); }} className="control-focus min-h-[40px] rounded-lg px-1 text-[14px] font-semibold text-brand-text underline-offset-2 hover:underline">Ne znam koliko vredi</button>
             </div>}
             {unknownValue && (
-              <div className="mt-2 rounded-xl border border-surface bg-elevated px-4 py-3 text-[13px] leading-5 text-app-secondary" role="status">
+              <div className="mt-2 rounded-xl border border-surface bg-elevated px-4 py-3 text-[14px] leading-5 text-app-secondary" role="status">
                 {hint
                   ? <>Uzeli smo srednju cenu {hint.count} sličnih oglasa na sajtu: <strong className="text-app-primary">{formatEuro(hint.mid)}</strong> (raspon {formatEuro(hint.min)} – {formatEuro(hint.max)}). Promeni ako je tvoj u boljem ili lošijem stanju.</>
                   : brandRange
@@ -267,7 +267,7 @@ export default function SwapFinderClient() {
                   : <>Za ovaj model još nemamo dovoljno oglasa za procenu. Pogledaj cene istog modela i godišta na <a href="https://www.polovniautomobili.com" target="_blank" rel="noreferrer" className="font-semibold text-brand-text underline">Polovnim automobilima</a> i upiši otprilike. Vrednost kasnije lako promeniš.</>}
               </div>
             )}
-            {!unknownValue && <div id="price-hint" className="mt-3 min-h-[20px] text-[13px] text-app-secondary">
+            {!unknownValue && <div id="price-hint" className="mt-3 min-h-[20px] text-[14px] text-app-secondary">
               {hint && overpriced(typedValue, hint) ? (
                 <span className="text-tone-warn">
                   Slični oglasi su {formatEuro(hint.min)} – {formatEuro(hint.max)}. Sa realnom vrednošću dobićeš više odgovora.{' '}
@@ -283,10 +283,10 @@ export default function SwapFinderClient() {
               )}
             </div>}
 
-            {error && <p role="alert" className="mt-2 text-[13px] font-semibold text-tone-negative">{error}</p>}
+            {error && <p role="alert" className="mt-2 text-[14px] font-semibold text-tone-negative">{error}</p>}
 
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              <button type="submit" className="btn-primary inline-flex min-h-[48px] w-full items-center justify-center gap-2 px-6 sm:w-auto">
+              <button type="submit" className="btn-primary text-[16px] inline-flex min-h-[48px] w-full items-center justify-center gap-2 px-6 sm:w-auto">
                 <Search size={18} aria-hidden="true" />Pokaži zamene
               </button>
               {editing && myCar && <button type="button" onClick={() => { setEditing(false); setBrand(''); setUnknownValue(false); setError(null); }} className="control-focus min-h-[48px] rounded-xl px-4 text-sm font-semibold text-app-secondary hover:bg-hover-surface">Nazad na {brandLabel(myCar.brand)} {modelLabel(myCar.model)}</button>}
@@ -298,7 +298,7 @@ export default function SwapFinderClient() {
             <div className="flex items-center justify-between gap-3 rounded-2xl border border-surface bg-card-surface px-4 py-3">
               <div className="min-w-0">
                 <p className="text-xs font-semibold text-app-muted">Tvoj auto</p>
-                <p className="text-[15px] font-bold text-app-primary">
+                <p className="text-[16px] font-bold text-app-primary">
                   {brandLabel(myCar.brand)} {modelLabel(myCar.model)}{myCar.year ? `, ${myCar.year}` : ''} · {formatEuro(myCar.price)}
                 </p>
               </div>
@@ -308,7 +308,7 @@ export default function SwapFinderClient() {
             </div>
 
             {overpriced(myCar.price, savedHint) && savedHint && (
-              <p className="mt-3 rounded-xl border border-surface bg-card-surface px-4 py-3 text-[13px] leading-5 text-app-secondary">
+              <p className="mt-3 rounded-xl border border-surface bg-card-surface px-4 py-3 text-[14px] leading-5 text-app-secondary">
                 <strong className="font-semibold text-tone-warn">Vrednost je iznad sličnih oglasa</strong> ({formatEuro(savedHint.min)} – {formatEuro(savedHint.max)}). Doplate ispod su računate od {formatEuro(myCar.price)}, pa će u dogovoru verovatno biti veće.{' '}
                 <button type="button" onClick={() => { guestCarStore.set({ ...myCar, price: savedHint.mid }); setWhatIf(Boolean(garage)); setWhatIfState(Boolean(garage)); setShown(PAGE); }} className="control-focus rounded font-semibold text-brand-text underline underline-offset-2">Računaj sa {formatEuro(savedHint.mid)}</button>
               </p>
@@ -318,7 +318,7 @@ export default function SwapFinderClient() {
               <div role="group" aria-label="Šta želiš da vidiš" className="mt-4 grid grid-cols-2 gap-1 rounded-xl border border-surface bg-elevated p-1">
                 {([['dobijam', 'Šta mogu da dobijem', null], ['traze', 'Ko traži moj auto', carsReady ? seekers.length : null]] as const).map(([key, label, count]) => (
                   <button key={key} type="button" aria-pressed={view === key} onClick={() => show(key)}
-                    className={`control-focus flex min-h-[48px] items-center justify-center gap-1.5 rounded-lg px-2 text-center text-[13px] font-semibold leading-tight transition-colors sm:text-sm ${view === key ? 'bg-control text-control-foreground' : 'text-app-secondary hover:text-app-primary'}`}>
+                    className={`control-focus flex min-h-[48px] items-center justify-center gap-1.5 rounded-lg px-2 text-center text-[14px] font-semibold leading-tight transition-colors sm:text-sm ${view === key ? 'bg-control text-control-foreground' : 'text-app-secondary hover:text-app-primary'}`}>
                     {label}{count ? <span className={`rounded-full px-1.5 text-[12px] font-bold tabular-nums ${view === key ? 'bg-control-foreground/15' : 'bg-control text-control-foreground'}`}>{count}</span> : null}
                   </button>
                 ))}
@@ -340,7 +340,7 @@ export default function SwapFinderClient() {
                     onClick={() => { setGroup(key); setShown(PAGE); }}
                     className={`control-focus flex min-h-[72px] flex-col items-center justify-center gap-1 rounded-2xl border-2 px-2 py-2.5 text-center text-app-primary transition-colors ${active ? on : 'border-surface bg-card-surface hover:bg-hover-surface'}`}
                   >
-                    <span className="flex items-center gap-1.5 text-[13px] font-bold leading-tight sm:text-sm">
+                    <span className="flex items-center gap-1.5 text-[14px] font-bold leading-tight sm:text-sm">
                       <Icon size={15} aria-hidden="true" className={`hidden min-[400px]:block ${tone}`} />{label}
                     </span>
                     <span className={`text-xs font-semibold ${active ? 'text-app-secondary' : 'text-app-muted'}`}>{carsReady ? shownIn[key].length : '…'} {carsReady ? listingsWord(shownIn[key].length) : 'oglasa'}</span>
@@ -349,13 +349,13 @@ export default function SwapFinderClient() {
               })}
             </div>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-              <p className="text-[13px] text-app-secondary">{GROUPS.find((g) => g.key === group)?.hint}{group === 'similar' ? ` (razlika do ${formatEuro(similarBand(myCar.price))}).` : '.'}</p>
+              <p className="text-[14px] text-app-secondary">{GROUPS.find((g) => g.key === group)?.hint}{group === 'similar' ? ` (razlika do ${formatEuro(similarBand(myCar.price))}).` : '.'}</p>
               {/* One optional question, kept to a single control: what kind of car they are after. */}
-              <label className="flex items-center gap-2 text-[13px] font-semibold text-app-primary">
+              <label className="flex items-center gap-2 text-[14px] font-semibold text-app-primary">
                 Karoserija
                 <span className="relative">
                   <select value={wanted ?? ''} onChange={(e) => { setWanted((e.target.value || null) as BodyType | null); setShown(PAGE); }}
-                    className="control-focus min-h-[40px] appearance-none rounded border border-surface bg-elevated pl-3.5 pr-8 text-[13px] font-semibold text-app-primary">
+                    className="control-focus min-h-[40px] appearance-none rounded border border-surface bg-elevated pl-3.5 pr-8 text-[14px] font-semibold text-app-primary">
                     <option value="">Bilo koja</option>
                     {WANTED.map((body) => <option key={body} value={body}>{body === 'MPV' ? 'Monovolumen' : BODY_LABELS[body]}</option>)}
                   </select>
@@ -366,12 +366,12 @@ export default function SwapFinderClient() {
 
             {group === 'pay' && (
               <div className="mt-3 flex flex-wrap items-center gap-2" role="group" aria-label="Koliko najviše možeš da doplatiš">
-                <span className="mr-1 text-[13px] font-semibold text-app-primary">Mogu da doplatim:</span>
+                <span className="mr-1 text-[14px] font-semibold text-app-primary">Mogu da doplatim:</span>
                 {PAY_LIMITS.map((limit) => {
                   const on = payLimit === limit;
                   return (
                     <button key={String(limit)} type="button" aria-pressed={on} onClick={() => { setPayLimit(limit); setShown(PAGE); }}
-                      className={`control-focus min-h-[40px] rounded-lg border px-3.5 text-[13px] font-semibold transition-colors ${on ? 'border-control bg-control text-control-foreground' : 'border-surface bg-elevated text-app-secondary hover:bg-hover-surface'}`}>
+                      className={`control-focus min-h-[40px] rounded-lg border px-3.5 text-[14px] font-semibold transition-colors ${on ? 'border-control bg-control text-control-foreground' : 'border-surface bg-elevated text-app-secondary hover:bg-hover-surface'}`}>
                       {limit == null ? 'Bilo koliko' : `do ${formatEuro(limit)}`}
                     </button>
                   );
@@ -392,7 +392,7 @@ export default function SwapFinderClient() {
                     {GROUPS.filter((g) => g.key !== group && shownIn[g.key].length > 0).map((g) => (
                       <button key={g.key} type="button" onClick={() => { setGroup(g.key); setShown(PAGE); }} className="control-focus min-h-[44px] rounded-xl border border-surface px-4 text-sm font-semibold text-app-primary hover:bg-hover-surface">{g.label} ({shownIn[g.key].length})</button>
                     ))}
-                    {!selectedCar && <Link href="/garage" className="btn-primary inline-flex min-h-[44px] items-center px-4 text-sm">Dodaj svoj auto</Link>}
+                    {!selectedCar && <Link href="/garage" className="btn-primary text-[14px] inline-flex min-h-[44px] items-center px-4">Dodaj svoj auto</Link>}
                   </div>
                 </div>
               ) : (
@@ -422,7 +422,7 @@ export default function SwapFinderClient() {
                   <h2 className="text-lg font-bold text-brand-dark-primary">Neka i drugi nađu tebe</h2>
                   <p className="mt-1 text-sm text-brand-dark-secondary">Dodaj svoj auto besplatno i vlasnici ovih automobila mogu da ti pošalju ponudu.</p>
                 </div>
-                <Link href="/garage" className="btn-primary mt-4 inline-flex min-h-[48px] shrink-0 items-center px-6 sm:mt-0">Dodaj svoj auto</Link>
+                <Link href="/garage" className="btn-primary text-[16px] mt-4 inline-flex min-h-[48px] shrink-0 items-center px-6 sm:mt-0">Dodaj svoj auto</Link>
               </div>
             )}
           </>
@@ -455,15 +455,15 @@ function Seekers({ seekers, similar, ready, myCar, body, onBody, onShowAll }: {
   return (
     <div className="mt-4">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-        <p role="status" className="text-[13px] text-app-secondary">
+        <p role="status" className="text-[14px] text-app-secondary">
           {seekers.length ? <><strong className="text-app-primary">{seekers.length} {ownersWord(seekers.length)}</strong> auto kao tvoj.</> : 'Računamo model, karoseriju i ko kome doplaćuje.'}
         </p>
         {onBody && (
-          <label className="flex items-center gap-2 text-[13px] font-semibold text-app-primary">
+          <label className="flex items-center gap-2 text-[14px] font-semibold text-app-primary">
             Tvoj auto je
             <span className="relative">
               <select value={body ?? ''} onChange={(e) => { if (e.target.value) onBody(e.target.value as BodyType); }}
-                className="control-focus min-h-[40px] appearance-none rounded border border-surface bg-elevated pl-3.5 pr-8 text-[13px] font-semibold text-app-primary">
+                className="control-focus min-h-[40px] appearance-none rounded border border-surface bg-elevated pl-3.5 pr-8 text-[14px] font-semibold text-app-primary">
                 {!body && <option value="">Izaberi</option>}
                 {(Object.keys(BODY_LABELS) as BodyType[]).map((type) => <option key={type} value={type}>{BODY_LABELS[type]}</option>)}
               </select>
@@ -477,7 +477,7 @@ function Seekers({ seekers, similar, ready, myCar, body, onBody, onShowAll }: {
         <ul className="mt-4 grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-5">
           {seekers.map(({ car, wants, exact }) => (
             <li key={car.id} onClickCapture={rememberOrigin} className="flex flex-col">
-              <p className="mb-1.5 flex items-center gap-1.5 text-[13px] font-semibold text-app-primary">
+              <p className="mb-1.5 flex items-center gap-1.5 text-[14px] font-semibold text-app-primary">
                 <UserRoundSearch size={16} aria-hidden="true" className={`shrink-0 ${exact ? 'text-brand-text' : 'text-app-muted'}`} />
                 <span className="truncate">{wants}</span>
               </p>

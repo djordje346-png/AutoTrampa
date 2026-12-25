@@ -232,8 +232,8 @@ route views must use `<section>`/`<div>` and must not repeat that id.
   `.safe-top/.safe-bottom`. They are backed by `--surface-*` / `--text-*` / `--tone-*` vars and are
   what makes light mode work; hardcoded `zinc-*`/`slate-*` (and adding `dark:text-zinc-*` on top of
   a semantic token) breaks it. The accent is **orange** `#F58A38` (`brand-500`, `--primary`) with `--brand-hover` for hover;
-  `--control` (selected chips, toggles) uses the same orange with dark `--control-foreground`, so
-  there is one "selected" colour. `brand-400` is an alias of `--brand-text`, which is dark
+  orange means "press this". `--control` (selected chips, tabs, toggles) is navy, blue in dark mode, so
+  "selected" never looks like the action; on the navy band the selected count is a white tile. `brand-400` is an alias of `--brand-text`, which is dark
   burnt-orange in light mode and the brand orange in dark, so never use `brand-500` for text on a
   light surface. The dark brand band (header, footer) uses `bg-brand-dark`,
   `border-brand-dark`, `text-brand-dark-primary/-secondary`; no hex values in class names.
@@ -241,6 +241,9 @@ route views must use `<section>`/`<div>` and must not repeat that id.
   The 400-level state colours
   (`emerald-400`, `rose-400`, `sky-400`) wash out on white — use the `.text-tone-*` helpers instead,
   which swap to a readable value per theme. `text-white` is fine on an image overlay, nowhere else.
+- **Type and buttons**: 12, 14, 16, 18, 20, 24 and 30px only, nothing under 12. `btn-primary` is flat; 16px text at 48px and
+  taller, 14px below. Native lists use `.select-chevron`. Toasts come from `lib/toast.ts`: errors stay until closed.
+- **Words**: „Doplata tebi“, „Tvoja doplata“, auto (not vozilo/automobil in labels), vrednost (not cena), € (not EUR).
 - **Motion**: the `motion-*` classes and `--ease-*` curves at the end of `app/globals.css`. Presses use the
   `scale` property (not `transform`), sheets use `motion-sheet` over `app-scrim`, hover styles only apply with
   a real pointer. No `transition-all`, no scroll reveals, nothing much over 300ms.

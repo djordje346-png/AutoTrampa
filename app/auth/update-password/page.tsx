@@ -74,22 +74,22 @@ export default function UpdatePasswordPage() {
         ) : saved ? (
           <div className="mt-4 space-y-4">
             <p role="status" className="text-sm text-tone-positive">Lozinka je promenjena.</p>
-            <Link href="/profile" className="btn-primary text-sm">Nastavi u profil</Link>
+            <Link href="/profile" className="btn-primary text-[14px]">Nastavi u profil</Link>
           </div>
         ) : !isLoggedIn ? (
           <div className="mt-3 space-y-4">
             <p role="alert" className="text-sm text-app-secondary dark:text-app-secondary">{message || 'Link je istekao ili nije važeći. Zatraži novi link za promenu lozinke.'}</p>
-            <button type="button" onClick={() => requireAuth('Upiši e-mail, pa dodirni „Zaboravljena lozinka?“', undefined, undefined, 'login')} className="btn-primary min-h-[44px] w-full text-sm">Zatraži novi link</button>
+            <button type="button" onClick={() => requireAuth('Upiši e-mail, pa dodirni „Zaboravljena lozinka?“', undefined, undefined, 'login')} className="btn-primary text-[14px] min-h-[44px] w-full">Zatraži novi link</button>
             <Link href="/" className="flex min-h-[44px] items-center justify-center text-sm font-semibold text-app-secondary hover:text-app-primary">Nazad na početnu</Link>
           </div>
         ) : (
           <form onSubmit={submit} className="mt-4 space-y-3">
-            <label className="block text-xs font-medium text-app-secondary dark:text-app-secondary" htmlFor="new-password">Nova lozinka</label>
+            <label className="block text-sm font-semibold text-app-primary" htmlFor="new-password">Nova lozinka</label>
             <input id="new-password" type="password" autoComplete="new-password" required minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} className="h-11 w-full rounded-xl border border-surface dark:border-surface bg-elevated px-3 text-sm text-app-primary dark:text-app-primary outline-none focus:border-brand-500" />
-            <label className="block text-xs font-medium text-app-secondary dark:text-app-secondary" htmlFor="confirm-password">Ponovi lozinku</label>
+            <label className="block text-sm font-semibold text-app-primary" htmlFor="confirm-password">Ponovi lozinku</label>
             <input id="confirm-password" type="password" autoComplete="new-password" required minLength={8} value={confirmation} onChange={(event) => setConfirmation(event.target.value)} className="h-11 w-full rounded-xl border border-surface dark:border-surface bg-elevated px-3 text-sm text-app-primary dark:text-app-primary outline-none focus:border-brand-500" />
             {message && <p role="alert" className="text-sm text-tone-negative">{message}</p>}
-            <button disabled={busy} className="btn-primary w-full text-sm">{busy ? 'Čuvam…' : 'Sačuvaj novu lozinku'}</button>
+            <button disabled={busy} className="btn-primary text-[14px] w-full">{busy ? 'Čuvam…' : 'Sačuvaj novu lozinku'}</button>
           </form>
         )}
       </section>

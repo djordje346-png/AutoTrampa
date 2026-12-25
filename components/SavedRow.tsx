@@ -28,24 +28,24 @@ export function SavedRow({ car, trade, offerId, onOffer, onRemove }: Props) {
     <article className="relative flex min-w-0 gap-3 rounded-xl border border-surface bg-card-surface p-2.5">
       <div className="relative h-[92px] w-[112px] shrink-0 overflow-hidden rounded-lg bg-elevated [&>div]:!aspect-auto [&>div]:!h-full">
         <FeedCardPhoto car={car} showDemoBadge={false} />
-        {!car.ownerId && <span className="absolute bottom-1 left-1 z-10 rounded bg-black/65 px-1.5 text-[11px] font-semibold leading-5 text-white">Demo</span>}
+        {!car.ownerId && <span className="absolute bottom-1 left-1 z-10 rounded bg-black/65 px-1.5 text-[12px] font-semibold leading-5 text-white">Demo</span>}
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
-        <h2 className="line-clamp-2 pr-10 text-[15px] font-bold leading-snug text-app-primary">
+        <h2 className="line-clamp-2 pr-10 text-[16px] font-bold leading-snug text-app-primary">
           {/* The link covers the whole row; the buttons sit above it. */}
           <Link href={`/car/${car.id}`} className="control-focus rounded after:absolute after:inset-0 after:rounded-xl">{title}</Link>
         </h2>
         <p className="truncate pr-10 text-[12px] leading-snug text-app-secondary tabular-nums">{facts}</p>
         {/* The action shares a line with the price: beside a long gap label it ran past the card. */}
         <div className="mt-1 flex min-h-[36px] min-w-0 items-center justify-between gap-2">
-          <strong className="shrink-0 text-[17px] font-extrabold leading-tight text-app-primary tabular-nums">{formatEuro(car.price)}</strong>
+          <strong className="shrink-0 text-[18px] font-extrabold leading-tight text-app-primary tabular-nums">{formatEuro(car.price)}</strong>
           {offerId ? (
-            <Link href={`/messages?tab=offers&offer=${offerId}`} aria-label={`Pogledaj ponudu za ${title}`} className="relative z-10 inline-flex min-h-[36px] items-center text-right text-[13px] font-semibold leading-tight text-brand-text after:absolute after:-inset-1">Ponuda poslata</Link>
+            <Link href={`/messages?tab=offers&offer=${offerId}`} aria-label={`Pogledaj ponudu za ${title}`} className="relative z-10 inline-flex min-h-[36px] items-center text-right text-[14px] font-semibold leading-tight text-brand-text after:absolute after:-inset-1">Ponuda poslata</Link>
           ) : canOffer ? (
-            <button type="button" onClick={() => onOffer(car)} aria-label={`Ponudi zamenu za ${title}`} className="relative z-10 min-h-[36px] shrink-0 rounded-lg bg-brand-500 px-3 text-[13px] font-semibold text-on-accent after:absolute after:-inset-1">Ponudi</button>
+            <button type="button" onClick={() => onOffer(car)} aria-label={`Ponudi zamenu za ${title}`} className="relative z-10 min-h-[36px] shrink-0 rounded-lg bg-brand-500 px-3 text-[14px] font-bold text-on-accent after:absolute after:-inset-1">Ponudi</button>
           ) : null}
         </div>
-        {trade && <div className="mt-1 flex min-w-0"><TradeBadge trade={trade} variant="soft" /></div>}
+        {trade && <div className="mt-1 flex min-w-0 max-[359px]:[&_*]:!text-[12px]"><TradeBadge trade={trade} variant="soft" /></div>}
       </div>
       <button type="button" onClick={() => onRemove(car)} aria-label={`Ukloni ${title} iz sačuvanih`} className="control-focus absolute right-1 top-1 z-10 inline-flex h-11 w-11 items-center justify-center rounded-lg text-brand-text">
         <Heart size={19} fill="currentColor" aria-hidden="true" />

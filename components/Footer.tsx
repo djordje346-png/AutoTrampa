@@ -32,7 +32,7 @@ const MOBILE_NAV_ITEMS = [
 function Badge({ count, desktop = false }: { count: number; desktop?: boolean }) {
   if (count <= 0) return null;
   return (
-    <span aria-hidden="true" className={desktop ? 'ml-0.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-white/10 px-1 text-[10px] font-semibold leading-none text-brand-dark-primary tabular-nums' : 'absolute -right-3 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand-500 px-1 text-[10px] font-bold leading-none text-on-accent ring-2 ring-[hsl(var(--surface-brand-dark))]'}>
+    <span aria-hidden="true" className={desktop ? 'ml-0.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-white/10 px-1 text-[12px] font-semibold leading-none text-brand-dark-primary tabular-nums' : 'absolute -right-3 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-brand-500 px-1 text-[12px] font-bold leading-none text-on-accent ring-2 ring-[hsl(var(--surface-brand-dark))]'}>
       {count > 9 ? '9+' : count}
     </span>
   );
@@ -103,7 +103,7 @@ export default function Footer({ hideDesktopHeader = false }: { hideDesktopHeade
               {!(pathname === '/' && viewMode === 'grid' && selectedCar) && <HeaderCarSelector cars={cars} selectCar={selectCar} selectedCar={selectedCar} ready={garageReady} onAddCar={addVehicle} />}
               <div className="hidden lg:block lg:border-l lg:border-white/10 lg:pl-3">
                 <Link href="/profile" aria-label="Moj profil" aria-current={pathname === '/profile' ? 'page' : undefined} className="app-header-icon !h-11 !w-11 gap-2 lg:!h-9 lg:!w-auto lg:px-1">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/10 text-[10px] font-bold text-brand-dark-primary">{initials}</span>
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/10 bg-white/10 text-[12px] font-bold text-brand-dark-primary">{initials}</span>
                   <span className="hidden max-w-[110px] truncate text-sm text-brand-dark-primary xl:inline">{name}</span>
                 </Link>
               </div>
@@ -143,7 +143,7 @@ export default function Footer({ hideDesktopHeader = false }: { hideDesktopHeade
                   <Icon size={22} strokeWidth={active ? 2.5 : 1.8} className={`transition-transform duration-200 ${active ? 'scale-110' : ''}`} />
                   <Badge count={count} />
                 </span>
-                <span className={`text-[11px] font-medium tracking-tight ${active ? 'text-brand-500' : ''}`}>
+                <span className={`text-[12px] font-medium tracking-tight ${active ? 'text-brand-500' : ''}`}>
                   {label}
                 </span>
                 {active && <span className="absolute -top-0.5 h-1 w-1 rounded-full bg-brand-500" />}

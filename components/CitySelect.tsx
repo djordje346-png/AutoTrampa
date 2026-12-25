@@ -114,7 +114,7 @@ export function CitySelect({ value, onChange, className, invalid, required, id }
           )) : (
             <p className="px-3 py-3 text-xs text-app-muted">Nema naselja za ovaj unos.</p>
           )}
-          <div className="border-t border-surface px-2.5 py-1.5 text-[10px] text-app-muted dark:border-surface">
+          <div className="border-t border-surface px-2.5 py-1.5 text-[12px] text-app-muted dark:border-surface">
             Podaci i koordinate: <a href="https://www.geonames.org/" target="_blank" rel="noreferrer" className="underline underline-offset-2">GeoNames</a>
           </div>
         </div>

@@ -95,19 +95,19 @@ export function FeedGrid({ feed }: { feed: FeedState }) {
                   {globalIndex === grid.farStartIndex && filters.maxDistance != null && <FarDivider hasNear={globalIndex > 0 || grid.smart.some(car => feed.isNear?.(car))} km={filters.maxDistance} />}
                   {startsAlternatives && (
                     <div className="col-span-full rounded-xl border border-surface bg-elevated/50 px-4 py-3" role="status">
-                      <p className="text-[13px] font-semibold text-app-primary">
+                      <p className="text-[14px] font-semibold text-app-primary">
                         {filteredCars.length === 0
-                          ? 'Trenutno nema vozila koja ispunjavaju sve tvoje kriterijume.'
+                          ? 'Trenutno nema oglasa koji ispunjavaju sve tvoje kriterijume.'
                           : `Pronašli smo samo ${filteredCars.length} ${listingsWord(filteredCars.length)} po tvojim kriterijumima.`}
                       </p>
                       <p className="mt-1 text-xs leading-5 text-app-secondary">
-                        Ispod su druga vozila koja odgovaraju uslovima zamene za tvoj auto, poređana po istim pravilima.
+                        Ispod su drugi oglasi koji odgovaraju uslovima zamene za tvoj auto, poređani po istim pravilima.
                       </p>
                     </div>
                   )}
                   {startsOutside && (
                     <div className="col-span-full rounded-xl border border-surface bg-elevated/50 px-4 py-3" role="status">
-                      <p className="text-[13px] font-semibold text-app-primary">
+                      <p className="text-[14px] font-semibold text-app-primary">
                         Van tvojih uslova{activeCarName ? ` za ${activeCarName}` : ''}
                       </p>
                       <p className="mt-1 text-xs leading-5 text-app-secondary">

@@ -4,7 +4,7 @@ import { useState, useRef, useEffect, type RefObject } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowLeftRight, Archive, CarFront, Check, Loader2, MessageCircle, Phone, Search, Send } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/toast";
 import { useOffers } from "@/hooks/use-offers";
 import { useMessages } from "@/hooks/use-messages";
 import type { ChatMessage, Conversation } from "@/hooks/use-messages";
@@ -160,7 +160,7 @@ function MessageHistory({
         <div className={`flex ${note.mine ? "justify-end" : "justify-start"}`}>
           <div className="max-w-[82%] rounded-2xl border border-surface bg-card-surface px-3.5 py-2">
             <p className="text-xs font-semibold text-app-muted">Napomena uz ponudu</p>
-            <p className="mt-0.5 whitespace-pre-wrap break-words text-[15px] leading-snug text-app-primary">{note.text}</p>
+            <p className="mt-0.5 whitespace-pre-wrap break-words text-[16px] leading-snug text-app-primary">{note.text}</p>
           </div>
         </div>
       )}
@@ -177,7 +177,7 @@ function MessageHistory({
             <div key={msg.id}>
               {showDay && (
                 <div className="my-4 flex justify-center">
-                  <span className="rounded bg-elevated px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-app-muted">
+                  <span className="rounded bg-elevated px-3 py-1 text-[12px] font-semibold uppercase tracking-wider text-app-muted">
                     {day}
                   </span>
                 </div>
@@ -186,7 +186,7 @@ function MessageHistory({
                 <div className="flex justify-center">
                   <div className="max-w-[90%] whitespace-pre-wrap rounded-2xl border border-brand-500/25 bg-brand-500/10 px-4 py-3 text-center text-xs leading-relaxed text-app-secondary dark:text-app-secondary">
                     <p className="font-semibold text-brand-text">{msg.text}</p>
-                    <span className="mt-1 block text-[10px] text-app-muted">
+                    <span className="mt-1 block text-[12px] text-app-muted">
                       {formatMessageTime(msg.timestamp)}
                     </span>
                   </div>
@@ -202,13 +202,13 @@ function MessageHistory({
                         : "rounded-bl-md bg-elevated text-app-primary dark:text-app-primary"
                     }`}
                   >
-                    <p className="whitespace-pre-wrap break-words text-[15px] leading-snug">
+                    <p className="whitespace-pre-wrap break-words text-[16px] leading-snug">
                       {msg.text}
                     </p>
                     <div
                       className={`mt-1 flex items-center gap-1 ${mine ? "justify-end text-primary-foreground/60" : "text-app-muted"}`}
                     >
-                      <span className="text-[10px]">
+                      <span className="text-[12px]">
                         {formatMessageTime(msg.timestamp)}
                       </span>
                       {mine && <Check size={12} />}
@@ -377,7 +377,7 @@ function DealView({
       ) : (
         offer && offerActive(offer) && (
           <div className={`shrink-0 border-t border-surface bg-card-surface px-3 py-3 ${onBack ? "safe-bottom" : ""}`}>
-            <button type="button" onClick={onStartChat} disabled={busy} className="btn-primary flex min-h-[48px] w-full items-center justify-center gap-2 text-[15px] disabled:opacity-60">
+            <button type="button" onClick={onStartChat} disabled={busy} className="btn-primary text-[16px] flex min-h-[48px] w-full items-center justify-center gap-2 disabled:opacity-60">
               <MessageCircle size={18} /> Pošalji poruku
             </button>
           </div>
@@ -565,7 +565,7 @@ export default function MessagesClient() {
             <p className="mt-2 max-w-xs text-sm leading-relaxed text-app-secondary">
               Ovde stižu ponude za tvoj auto i razgovori sa vlasnicima.
             </p>
-            <Link href="/search" className="btn-primary mt-5 inline-flex min-h-[44px] items-center px-5 text-sm">Pogledaj oglase</Link>
+            <Link href="/search" className="btn-primary text-[14px] mt-5 inline-flex min-h-[44px] items-center px-5">Pogledaj oglase</Link>
           </div>
         ) : (
           <div className="overflow-hidden rounded-xl border border-surface bg-card-surface desktop:grid desktop:h-[calc(100dvh-13rem)] desktop:min-h-[560px] desktop:grid-cols-[380px_minmax(0,1fr)]">
@@ -590,18 +590,18 @@ export default function MessagesClient() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center justify-between gap-2">
-                      <span className="truncate text-[15px] font-bold text-app-primary">{deal.name}</span>
+                      <span className="truncate text-[16px] font-bold text-app-primary">{deal.name}</span>
                       <time className="shrink-0 text-xs text-app-muted">{formatTime(deal.updated)}</time>
                     </span>
-                    <span className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-app-secondary">{deal.summary}</span>
+                    <span className="mt-0.5 line-clamp-2 text-[14px] leading-snug text-app-secondary">{deal.summary}</span>
                     <span className="mt-1.5 flex items-center justify-between gap-2">
                       {deal.offer && (deal.offer.status !== "pending" || !deal.preview || !deal.conversation) ? (
                         <span className={`rounded-md px-2 py-0.5 text-xs font-semibold ${statusTone(deal.offer, userId!, ownerReplied(deal.offer, deal.conversation, userId!))}`}>{dealStatus(deal.offer, userId!, ownerReplied(deal.offer, deal.conversation, userId!))}</span>
                       ) : (
-                        <span className={`truncate text-[13px] ${deal.unread ? "font-semibold text-app-primary" : "text-app-muted"}`}>{deal.preview}</span>
+                        <span className={`truncate text-[14px] ${deal.unread ? "font-semibold text-app-primary" : "text-app-muted"}`}>{deal.preview}</span>
                       )}
                       {deal.unread > 0 && (
-                        <span aria-label={`Novo: ${deal.unread}`} className="flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-brand-500 px-1.5 text-[11px] font-bold text-on-accent">{deal.unread}</span>
+                        <span aria-label={`Novo: ${deal.unread}`} className="flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-brand-500 px-1.5 text-[12px] font-bold text-on-accent">{deal.unread}</span>
                       )}
                     </span>
                   </span>
@@ -628,7 +628,7 @@ export default function MessagesClient() {
               if (pendingCancel) await withdraw(pendingCancel);
               setPendingCancel(null);
             }}
-            className="btn-primary flex-1 text-sm disabled:opacity-60"
+            className="btn-primary text-[14px] flex-1 disabled:opacity-60"
           >
             Povuci ponudu
           </button>
@@ -640,7 +640,7 @@ export default function MessagesClient() {
         </p>
         <div className="mt-5 flex gap-3">
           <button type="button" disabled={busy} onClick={() => setPendingArchive(null)} className="min-h-[44px] flex-1 rounded-lg bg-elevated text-sm font-semibold text-app-primary">Odustani</button>
-          <button type="button" disabled={busy} onClick={() => void archive()} className="btn-primary flex-1 text-sm disabled:opacity-60">{busy ? "Arhiviram…" : "Arhiviraj"}</button>
+          <button type="button" disabled={busy} onClick={() => void archive()} className="btn-primary text-[14px] flex-1 disabled:opacity-60">{busy ? "Arhiviram…" : "Arhiviraj"}</button>
         </div>
       </BottomSheet>
     </section>

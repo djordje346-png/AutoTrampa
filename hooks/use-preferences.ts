@@ -138,7 +138,7 @@ export function usePreferences(explicitCarId?: string | null) {
 
     const fields = serializePatch(patch);
     if (Object.keys(fields).length === 0) return { ok: true as const };
-    if (!carId) return { ok: false as const, message: 'Izaberi automobil za koji podešavaš uslove zamene.' };
+    if (!carId) return { ok: false as const, message: 'Izaberi auto za koji podešavaš uslove zamene.' };
     if (!loaded) return { ok: false as const, message: 'Uslovi zamene se još učitavaju.' };
 
     const supabase = getSupabase();

@@ -84,13 +84,13 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
       </div>
 
       <div className="relative flex min-w-0 flex-1 flex-col gap-1 p-2.5 sm:p-3">
-        <h2 title={title} className="listing-title text-[15px] font-bold leading-snug sm:text-[17px]">{brandLabel(car.brand)} {modelLabel(car.model)}</h2>
-        <p className="listing-facts text-[12px] leading-snug text-app-secondary tabular-nums sm:text-[13px]">
+        <h2 title={title} className="listing-title text-[16px] font-bold leading-snug sm:text-[18px]">{brandLabel(car.brand)} {modelLabel(car.model)}</h2>
+        <p className="listing-facts text-[12px] leading-snug text-app-secondary tabular-nums sm:text-[14px]">
           {usage || origin ? <>{usage && <span>{usage}</span>}{origin && <span>{origin}</span>}</> : <span>Srbija</span>}
         </p>
         {trade
-          ? <p className="mt-auto pt-0.5 text-[13px] text-app-secondary">Vrednost <strong className="font-extrabold text-app-primary tabular-nums">{formatEuro(car.price)}</strong></p>
-          : <strong className="whitespace-nowrap text-[20px] font-extrabold leading-tight tabular-nums sm:text-[22px]">{formatEuro(car.price)}</strong>}
+          ? <p className="mt-auto pt-0.5 text-[14px] text-app-secondary">Vrednost <strong className="font-extrabold text-app-primary tabular-nums">{formatEuro(car.price)}</strong></p>
+          : <strong className="whitespace-nowrap text-[20px] font-extrabold leading-tight tabular-nums sm:text-[24px]">{formatEuro(car.price)}</strong>}
         {favoriteModel && (
           <span className="mt-1 inline-flex w-fit items-center gap-1 rounded bg-brand-500/15 px-1.5 py-1 text-[12px] font-semibold leading-none text-brand-text">
             <Star size={12} fill="currentColor" aria-hidden="true" />Omiljeni model
@@ -101,13 +101,13 @@ export default function MarketplaceV13Card({ car, trade, onLike, liking = false,
           <div className="relative z-20 mt-auto flex min-w-0 items-stretch gap-2 pt-2">
             {offerId ? (
               <Link href={`/messages?tab=offers&offer=${offerId}`} aria-label={`Pogledaj ponudu za ${title}`}
-                className="inline-flex h-11 min-w-0 flex-1 items-center justify-center rounded-lg border border-brand-500/40 bg-brand-500/10 px-3 text-[13px] font-semibold leading-none text-brand-text transition-colors hover:bg-brand-500/20">
+                className="inline-flex h-11 min-w-0 flex-1 items-center justify-center rounded-lg border border-brand-500/40 bg-brand-500/10 px-3 text-[14px] font-semibold leading-none text-brand-text transition-colors hover:bg-brand-500/20">
                 Pogledaj ponudu
               </Link>
             ) : onOffer ? (
               <button type="button" onClick={(event) => { event.preventDefault(); event.stopPropagation(); onOffer(car); }}
                 aria-label={`Ponudi zamenu za ${title}`}
-                className="inline-flex h-11 min-w-0 flex-1 items-center justify-center rounded-lg bg-brand-500 px-3 text-[13px] font-semibold leading-none text-on-accent transition-colors hover:bg-brand-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500">
+                className="inline-flex h-11 min-w-0 flex-1 items-center justify-center rounded-lg bg-brand-500 px-3 text-[14px] font-bold leading-none text-on-accent transition-colors hover:bg-brand-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500">
                 Ponudi zamenu
               </button>
             ) : null}

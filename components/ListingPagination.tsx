@@ -13,7 +13,7 @@ export default function ListingPagination({ page, total, onChange }: { page: num
       <button type="button" className={button} disabled={page === 1} onClick={() => onChange(page - 1)} aria-label="Prethodna stranica">‹</button>
       {numbers.map((n, i) => <span key={n} className="contents">
         {i > 0 && n - numbers[i - 1] > 1 && <span className="px-1 text-app-muted" aria-hidden="true">…</span>}
-        <button type="button" aria-label={`Stranica ${n}`} aria-current={n === page ? 'page' : undefined} onClick={() => onChange(n)} className={`${button} ${n === page ? 'border-transparent bg-brand-500 text-on-accent hover:bg-brand-400' : 'text-app-secondary'}`}>{n}</button>
+        <button type="button" aria-label={`Stranica ${n}`} aria-current={n === page ? 'page' : undefined} onClick={() => onChange(n)} className={`${button} ${n === page ? 'border-transparent bg-control text-control-foreground hover:bg-control-hover' : 'text-app-secondary'}`}>{n}</button>
       </span>)}
       <button type="button" className={button} disabled={page === pages} onClick={() => onChange(page + 1)} aria-label="Sledeća stranica">›</button>
     </nav>}

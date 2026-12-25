@@ -29,12 +29,12 @@ export default function Error({
         Došlo je do neočekivane greške. Pokušaj ponovo ili se vrati na početnu stranu.
       </p>
       {error.digest && (
-        <p className="mt-2 font-mono text-[10px] text-app-muted">#{error.digest}</p>
+        <p className="mt-2 font-mono text-[12px] text-app-muted">#{error.digest}</p>
       )}
       <div className="mt-6 flex gap-2">
         <button
           onClick={reset}
-          className="btn-primary text-sm"
+          className="btn-primary text-[14px]"
         >
           <RotateCcw size={16} />
           Pokušaj ponovo

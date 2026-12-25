@@ -69,24 +69,24 @@ export function FeedToolbar({ feed }: { feed: FeedState }) {
                 <span className="min-w-0 flex-1">
                   <span className="block text-[12px] font-medium leading-tight text-brand-dark-secondary lg:text-[14px]">Zamene za tvoj</span>
                   <span className="flex min-w-0 items-center gap-1">
-                    <span className="truncate text-[18px] font-extrabold leading-snug text-brand-dark-primary lg:text-[28px]">{brandLabel(selectedCar.brand)} {modelLabel(selectedCar.model)}</span>
+                    <span className="truncate text-[18px] font-extrabold leading-snug text-brand-dark-primary lg:text-[30px]">{brandLabel(selectedCar.brand)} {modelLabel(selectedCar.model)}</span>
                     <ChevronDown size={18} className={`shrink-0 text-brand-dark-secondary transition-transform ${carPickerOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
                   </span>
-                  <span className="flex min-h-[36px] items-center text-[24px] font-extrabold leading-tight text-brand-500 tabular-nums lg:block lg:min-h-0 lg:text-[36px]">{formatEuro(selectedCar.price)}</span>
+                  <span className="flex min-h-[36px] items-center text-[24px] max-[359px]:text-[20px] font-extrabold leading-tight text-brand-500 tabular-nums lg:block lg:min-h-0 lg:text-[36px]">{formatEuro(selectedCar.price)}</span>
                 </span>
               </button>
             </h1>
             {carPickerOpen && <CarPicker phone={phone} cars={cars} selectedId={selectedCar.id} selectCar={selectCar} onClose={closePicker} onAddCar={onAddCar} />}
           </div>
-          <MobilePreferences key={selectedCar.id} hasGarageCar compactTrigger triggerClassName="absolute bottom-0 right-0 min-h-[36px] shrink-0 border !border-white/20 !bg-white/10 px-2.5 !text-brand-dark-primary lg:static lg:min-h-[44px] [&_*]:!text-brand-dark-primary" />
+          <MobilePreferences key={selectedCar.id} hasGarageCar compactTrigger triggerClassName="absolute bottom-0 right-0 min-h-[36px] shrink-0 max-[359px]:[&_svg]:hidden border !border-white/20 !bg-white/10 px-2.5 !text-brand-dark-primary lg:static lg:min-h-[44px] [&_*]:!text-brand-dark-primary" />
         </div>
 
         <div role="group" aria-label="Filter po doplati" className="grid grid-cols-4 gap-2 lg:w-[430px] lg:shrink-0 desktop:w-[520px]">
           {TONES.map((option) => (
             <button key={option.value} type="button" aria-pressed={tone === option.value} disabled={toneCounts[option.value] === 0} onClick={() => setToneFilter(option.value)}
-              className={`control-focus flex min-h-[60px] min-w-0 flex-col items-center justify-center rounded-xl border px-1 transition-[background-color,scale] disabled:opacity-40 lg:min-h-[84px] ${tone === option.value ? 'border-transparent bg-brand-500 text-on-accent shadow-lg shadow-black/30' : 'border-white/10 bg-white/[0.07] text-brand-dark-primary hover:bg-white/[0.12]'}`}>
-              <span className="text-[22px] font-extrabold leading-tight tabular-nums lg:text-[32px]">{toneCounts[option.value]}</span>
-              <span className="whitespace-nowrap text-[11.5px] font-semibold leading-tight lg:text-[13px]">{option.label}</span>
+              className={`control-focus flex min-h-[60px] min-w-0 flex-col items-center justify-center rounded-xl border px-1 transition-[background-color,scale] disabled:opacity-40 lg:min-h-[84px] ${tone === option.value ? 'border-transparent bg-white text-on-accent' : 'border-white/10 bg-white/[0.07] text-brand-dark-primary hover:bg-white/[0.12]'}`}>
+              <span className="text-[24px] font-extrabold leading-tight tabular-nums lg:text-[30px]">{toneCounts[option.value]}</span>
+              <span className="whitespace-nowrap text-[12px] font-semibold leading-tight lg:text-[14px]">{option.label}</span>
             </button>
           ))}
         </div>
@@ -97,7 +97,7 @@ export function FeedToolbar({ feed }: { feed: FeedState }) {
       <div className="relative flex min-w-0 flex-wrap items-start gap-2 rounded-2xl border border-surface bg-card-surface p-2 shadow-lg shadow-black/10">
         <div className="contents lg:block lg:min-w-0 lg:flex-1"><FeedSearch feed={feed} /></div>
         <select value={filters.sortBy} onChange={(event) => updateFilters({ sortBy: event.target.value as SearchFilters['sortBy'] })} aria-label="Sortiraj oglase"
-          className="control-focus min-h-[44px] w-[170px] shrink-0 rounded-lg border border-surface bg-card-surface px-2 text-[13px] font-semibold text-app-primary lg:w-[220px]">
+          className="select-chevron control-focus min-h-[44px] w-[170px] shrink-0 max-[359px]:w-[152px] rounded-lg border border-surface bg-card-surface px-2 text-[14px] font-semibold text-app-primary lg:w-[220px]">
           <option value="trade">Najbliža zamena</option>
           <option value="newest">Najnoviji</option>
           <option value="price-asc">Najjeftiniji</option>

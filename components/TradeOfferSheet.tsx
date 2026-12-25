@@ -161,13 +161,13 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
           </h3>
           <p className="mt-3 text-sm leading-relaxed text-app-secondary">
             {result.alreadyExists
-              ? "Za ova dva automobila već postoji aktivna ponuda. Možeš je pogledati i nastaviti dogovor."
+              ? "Za ova dva auta već postoji aktivna ponuda. Možeš je pogledati i nastaviti dogovor."
               : `${car.owner.name || "Vlasnik"} dobija obaveštenje i tvoju predloženu doplatu. Odgovor stiže u Poruke, a mi ti javljamo i mejlom.`}
           </p>
           <Link
             href={`/messages?offer=${result.id}`}
             onClick={onClose}
-            className="btn-primary mt-6 w-full text-sm"
+            className="btn-primary text-[14px] mt-6 w-full"
           >
             Pogledaj ponudu
           </Link>
@@ -182,20 +182,20 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
         <>
           <p className="mb-4 flex items-center gap-2 text-sm text-app-secondary">
             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-elevated font-semibold text-app-primary" aria-hidden="true">{car.owner.name?.trim().charAt(0) || "V"}</span>
-            <span className="min-w-0">Vlasnik: <strong className="font-semibold text-app-primary">{car.owner.name || "Vlasnik vozila"}</strong>{car.owner.city && <span className="ml-1 inline-flex items-center gap-0.5 text-app-muted"><MapPin size={12} aria-hidden="true" />{car.owner.city}</span>}</span>
+            <span className="min-w-0">Vlasnik: <strong className="font-semibold text-app-primary">{car.owner.name || "Vlasnik"}</strong>{car.owner.city && <span className="ml-1 inline-flex items-center gap-0.5 text-app-muted"><MapPin size={12} aria-hidden="true" />{car.owner.city}</span>}</span>
           </p>
           <label
             htmlFor="offer-car"
             className="mb-2 block text-sm font-semibold text-app-primary"
           >
-            Tvoj automobil
+            Tvoj auto
           </label>
           <select
             id="offer-car"
             value={offered.id}
             onChange={(e) => setChosenId(e.target.value)}
             disabled={pending}
-            className="mb-4 w-full rounded-xl border border-surface bg-elevated px-3 py-3 text-sm text-app-primary focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="select-chevron mb-4 w-full rounded-xl border border-surface bg-elevated px-3 py-3 text-sm text-app-primary focus:outline-none focus:ring-2 focus:ring-brand-500"
           >
             {(cars.length ? cars : [offered]).map((item) => (
               <option key={item.id} value={item.id}>
@@ -214,7 +214,7 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
                 }
               >
                 <p className="mb-2 text-xs text-app-muted">
-                  {index === 0 ? "Ti nudiš" : "Za automobil vlasnika"}
+                  {index === 0 ? "Ti nudiš" : "Za njegov auto"}
                 </p>
                 <div className="aspect-[16/10] overflow-hidden rounded-xl bg-elevated">
                   {item.image && !brokenImages[item.id] ? (
@@ -245,7 +245,7 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
           <div className="mb-5 rounded-xl border border-surface p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-sm text-app-secondary">Po oglasima</span>
-              <TradeBadge trade={trade} className="text-[13px]" />
+              <TradeBadge trade={trade} className="text-[14px]" />
             </div>
             <fieldset className="mt-4">
               <legend className="text-sm font-semibold text-app-primary">Tvoj predlog</legend>
@@ -258,7 +258,7 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
                     aria-checked={dir === option.value}
                     onClick={() => chooseDirection(option.value)}
                     disabled={pending}
-                    className={`min-h-[44px] rounded-lg px-1 text-[13px] font-semibold leading-tight transition-colors ${
+                    className={`min-h-[44px] rounded-lg px-1 text-[14px] font-semibold leading-tight transition-colors ${
                       dir === option.value
                         ? "bg-card-surface text-app-primary shadow-sm"
                         : "text-app-secondary hover:text-app-primary"
@@ -325,14 +325,14 @@ export function TradeOfferSheet({ car, myCar, onClose }: TradeOfferSheetProps) {
             <li>Ponudu možeš da povučeš u svakom trenutku. <Link href="/safety" onClick={onClose} className="font-semibold text-brand-text underline-offset-2 hover:underline">Saveti za bezbednu zamenu</Link></li>
           </ul>
           {/* Stays in reach at the bottom of the sheet while the form scrolls. */}
-          <div className="sticky -bottom-px -mx-1 mt-4 bg-card-surface px-1 pb-1 pt-3">
+          <div className="sticky -bottom-6 -mx-6 -mb-6 mt-4 bg-card-surface px-6 pb-[calc(16px+env(safe-area-inset-bottom,0px))] pt-3">
             {error && (
               <p role="alert" className="mb-2 text-sm font-medium text-tone-negative">{error}</p>
             )}
             <button
               onClick={() => void send()}
               disabled={pending}
-              className="btn-primary min-h-[48px] w-full text-[15px] disabled:opacity-60"
+              className="btn-primary text-[16px] min-h-[48px] w-full disabled:opacity-60"
             >
               {pending ? "Šaljem…" : buttonLabel}
             </button>

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeftRight, Check, ChevronDown, ChevronRight, X, Settings2 } from 'lucide-react';
-import { toast } from 'sonner';
+import { toast } from '@/lib/toast';
 import { FavoriteModelsEditor } from '@/components/FavoriteModelsEditor';
 import { usePreferences, type Preferences } from '@/hooks/use-preferences';
 import { BODY_TYPES } from '@/lib/body-types';
@@ -114,7 +114,7 @@ export function MobilePreferences({ hasGarageCar, autoOpen = false, hideTrigger 
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-500/15 text-brand-text"><ArrowLeftRight size={20}/></span>
         <span className="min-w-0 flex-1">
           <span className="block text-sm font-bold text-app-primary dark:text-app-primary">Uslovi zamene</span>
-          <span className="mt-0.5 block truncate text-[11px] text-app-secondary dark:text-app-secondary">
+          <span className="mt-0.5 block truncate text-[12px] text-app-secondary dark:text-app-secondary">
             {mounted ? `${preferences.noTopUp ? 'Bez doplate' : preferences.budget ? `Do ${formatEuro(preferences.budget)}` : 'Budžet nije zadat'}${preferences.favoriteModels.length ? ` · ${preferences.favoriteModels.length} omiljenih modela` : ''}` : 'Podesi uslove za svoj auto'}
           </span>
         </span>
@@ -127,8 +127,8 @@ export function MobilePreferences({ hasGarageCar, autoOpen = false, hideTrigger 
           <div className="flex items-start justify-between gap-3 border-b border-surface px-5 py-4">
             <div className="min-w-0">
               <h2 id="swap-terms-title" className="text-lg font-extrabold leading-tight text-app-primary">Uslovi zamene</h2>
-              {carName && <p className="mt-0.5 truncate text-[13px] text-app-muted">Šta prihvataš za svoj {carName}</p>}
-              {carName && <p className="mt-0.5 text-[13px] text-app-muted">Vidi se na tvom oglasu, bez iznosa.</p>}
+              {carName && <p className="mt-0.5 truncate text-[14px] text-app-muted">Šta prihvataš za svoj {carName}</p>}
+              {carName && <p className="mt-0.5 text-[14px] text-app-muted">Vidi se na tvom oglasu, bez iznosa.</p>}
             </div>
             <button type="button" onClick={close} className="control-focus -mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-app-secondary hover:bg-elevated" aria-label="Zatvori"><X size={20} /></button>
           </div>
@@ -136,16 +136,16 @@ export function MobilePreferences({ hasGarageCar, autoOpen = false, hideTrigger 
           <div className="min-h-0 flex-1 space-y-7 overflow-y-auto px-5 py-5">
             {hasGarageCar && (
               <fieldset>
-                <legend className="mb-2.5 text-[15px] font-bold text-app-primary">Doplata</legend>
+                <legend className="mb-2.5 text-[16px] font-bold text-app-primary">Doplata</legend>
                 <div className="grid gap-2" role="radiogroup">
                   {MONEY.map(option => {
                     const on = money === option.value;
                     return (
-                      <div key={option.value} className={`rounded-xl border transition-colors ${on ? 'border-control bg-brand-500/[.07]' : 'border-surface'}`}>
+                      <div key={option.value} className={`rounded-xl border transition-colors ${on ? 'border-control bg-elevated' : 'border-surface'}`}>
                         <button type="button" role="radio" aria-checked={on} onClick={() => pickMoney(option.value)} className="control-focus flex min-h-[56px] w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left">
                           <span>
-                            <strong className="block text-[15px] text-app-primary">{option.label}</strong>
-                            <span className="mt-0.5 block text-[13px] text-app-muted">{option.detail}</span>
+                            <strong className="block text-[16px] text-app-primary">{option.label}</strong>
+                            <span className="mt-0.5 block text-[14px] text-app-muted">{option.detail}</span>
                           </span>
                           <span aria-hidden="true" className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${on ? 'border-control bg-control text-control-foreground' : 'border-[hsl(var(--surface-border))]'}`}>{on && <Check size={12} strokeWidth={3} />}</span>
                         </button>
@@ -169,8 +169,8 @@ export function MobilePreferences({ hasGarageCar, autoOpen = false, hideTrigger 
             <div className="border-t border-surface pt-5">
               <button type="button" aria-expanded={more} onClick={() => setMore(v => !v)} className="control-focus flex min-h-[44px] w-full items-center justify-between gap-3 rounded-lg text-left">
                 <span>
-                  <strong className="block text-[15px] text-app-primary">Još želja</strong>
-                  <span className="block text-[13px] text-app-muted">Nije obavezno: tip vozila i omiljeni modeli idu prvi</span>
+                  <strong className="block text-[16px] text-app-primary">Još želja</strong>
+                  <span className="block text-[14px] text-app-muted">Nije obavezno: tip vozila i omiljeni modeli idu prvi</span>
                 </span>
                 <ChevronDown size={18} aria-hidden="true" className={`shrink-0 text-app-muted transition-transform ${more ? 'rotate-180' : ''}`} />
               </button>
@@ -193,7 +193,7 @@ export function MobilePreferences({ hasGarageCar, autoOpen = false, hideTrigger 
 
           <div className="flex items-center gap-2 border-t border-surface px-5 py-4">
             <button type="button" onClick={close} disabled={saving} className="control-focus h-12 rounded-xl px-4 text-sm font-semibold text-app-secondary hover:bg-elevated">Otkaži</button>
-            <button type="button" disabled={saving} onClick={() => void complete()} className="control-focus flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-500 px-4 text-[15px] font-bold text-on-accent hover:bg-[hsl(var(--brand-hover))] disabled:opacity-60">
+            <button type="button" disabled={saving} onClick={() => void complete()} className="control-focus flex h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-500 px-4 text-[16px] font-bold text-on-accent hover:bg-[hsl(var(--brand-hover))] disabled:opacity-60">
               {saving ? 'Čuvam…' : <>Sačuvaj<Check size={17} aria-hidden="true" /></>}
             </button>
           </div>
