@@ -62,6 +62,10 @@ listing page and in Svajp. Without a garage car, "Ponudi zamenu" and "Sviđa mi 
 the listing itself and then continue. The add form is prefilled from the described car (`guestCarStore`),
 which is cleared once a car is added.
 
+After sign-up, a password reset or a sign-in with an unconfirmed address, `components/CheckEmail.tsx` replaces the form
+(address, inbox link, resend after 60 s). Sign-up for an existing address looks like success from Supabase but sends
+nothing; `signUp` detects it by the empty `identities` list.
+
 Sign-in is asked for at the moment an action needs an identity, never as a wall. `useAuth()`
 exposes `requireAuth(reason)`: it returns true when the caller may proceed, otherwise it opens
 `AuthOverlay` with that reason and returns false. Garaža, Poruke and Profil render `SignedOutPage`
