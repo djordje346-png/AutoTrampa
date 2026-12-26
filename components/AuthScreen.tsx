@@ -7,6 +7,7 @@ import { MIN_NEW_PASSWORD_LENGTH, NEW_PASSWORD_ERROR } from '@/lib/password-poli
 import { Mail, Lock, User, Eye, EyeOff, ArrowRight, TriangleAlert } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import GoogleSignInButton from '@/components/GoogleSignInButton';
+import CheckEmail, { type CheckEmailKind } from '@/components/CheckEmail';
 import BrandLockup from '@/components/BrandLockup';
 
 type Tab = 'login' | 'register';
@@ -20,7 +21,7 @@ interface AuthScreenProps {
 }
 
 export default function AuthScreen({ initialTab = 'login', contextReason }: AuthScreenProps) {
-  const { signIn, signUp, resetPassword } = useAuth();
+  const { signIn, signUp, resendConfirmation, resetPassword } = useAuth();
   const [tab, setTab] = useState<Tab>(initialTab);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -28,7 +29,7 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
   const [showPassword, setShowPassword] = useState(false);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [submitting, setSubmitting] = useState(false);
-  const [notice, setNotice] = useState('');
+  const [sent, setSent] = useState<{ kind: CheckEmailKind; email: string } | null>(null);
 
   function validate(): Partial<Record<Field, string>> {
     const next: Partial<Record<Field, string>> = {};
@@ -55,7 +56,7 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
   function switchTab(next: Tab) {
     setTab(next);
     setErrors({});
-    setNotice('');
+    setSent(null);
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -65,7 +66,6 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
     if (Object.keys(found).length > 0) return;
 
     setSubmitting(true);
-    setNotice('');
     const result = tab === 'login'
       ? await signIn(email.trim(), password)
       : await signUp(email.trim(), password, name.trim());
@@ -75,8 +75,7 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
       return;
     }
     if (result.needsEmailConfirmation) {
-      setNotice('Poslali smo ti link za potvrdu e-mail adrese. Potvrdi adresu, pa se prijavi.');
-      setPassword('');
+      setSent({ kind: tab === 'login' ? 'unconfirmed' : 'signup', email: email.trim() });
     }
   }
 
@@ -90,7 +89,7 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
     const result = await resetPassword(address);
     setSubmitting(false);
     if (!result.ok) setErrors({ email: result.message });
-    else setNotice('Ako nalog postoji, link za promenu lozinke stiže na e-mail.');
+    else setSent({ kind: 'reset', email: address });
   }
 
   const inputBase =
@@ -122,6 +121,15 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
           </span>
         </div>
 
+        {sent ? (
+          <CheckEmail
+            kind={sent.kind}
+            email={sent.email}
+            onResend={() => (sent.kind === 'reset' ? resetPassword(sent.email) : resendConfirmation(sent.email))}
+            onChangeEmail={() => setSent(null)}
+            onSignIn={() => switchTab('login')}
+          />
+        ) : (<>
         <header className="mb-6 text-center sm:mb-7">
           <h1 id="auth-dialog-title" className="text-2xl font-bold tracking-tight text-app-primary dark:text-app-primary sm:text-[30px]">
             {title}
@@ -266,18 +274,13 @@ export default function AuthScreen({ initialTab = 'login', contextReason }: Auth
 
         <GoogleSignInButton />
 
-        {notice && (
-          <p role="status" aria-live="polite" className="mt-4 rounded-xl border border-tone-positive-surface bg-tone-positive-surface px-3.5 py-3 text-sm leading-relaxed text-tone-positive">
-            {notice}
-          </p>
-        )}
-
         <p className="mx-auto mt-5 max-w-sm text-center text-[12px] leading-relaxed text-app-muted dark:text-app-secondary">
           Registracijom prihvataš{' '}
           <Link href={LEGAL.termsPath} target="_blank" rel="noopener noreferrer" className="rounded underline underline-offset-2 hover:text-app-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500">Uslove korišćenja<span className="sr-only"> (otvara se u novoj kartici)</span></Link>
           {' '}i potvrđuješ da poznaješ{' '}
           <Link href={LEGAL.privacyPath} target="_blank" rel="noopener noreferrer" className="rounded underline underline-offset-2 hover:text-app-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-500">Politiku privatnosti<span className="sr-only"> (otvara se u novoj kartici)</span></Link>.
         </p>
+        </>)}
       </div>
     </section>
   );

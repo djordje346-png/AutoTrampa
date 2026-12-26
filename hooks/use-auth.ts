@@ -93,6 +93,8 @@ export function useAuth() {
   const signIn = useCallback(async (email: string, password: string): Promise<AuthResult> => {
     try {
       const { error } = await getSupabase().auth.signInWithPassword({ email, password });
+      // Right password, address not confirmed yet: the screen offers a new link instead of a dead end.
+      if (error?.code === 'email_not_confirmed') return { ok: true, needsEmailConfirmation: true };
       return error ? { ok: false, message: authErrorMessage(error, 'Prijava nije uspela.') } : { ok: true };
     } catch (error) {
       return { ok: false, message: authErrorMessage(error, 'Prijava nije uspela.') };
@@ -149,9 +151,30 @@ export function useAuth() {
         },
       });
       if (error) return { ok: false, message: authErrorMessage(error, 'Registracija nije uspela.') };
+      // For an address that already has an account the server reports success but sends nothing;
+      // the only sign is a user without identities.
+      if (!data.session && data.user?.identities?.length === 0) {
+        return { ok: false, message: authErrorMessage({ code: 'user_already_exists' }, 'Registracija nije uspela.') };
+      }
       return { ok: true, needsEmailConfirmation: !data.session };
     } catch (error) {
       return { ok: false, message: authErrorMessage(error, 'Registracija nije uspela.') };
+    }
+  }, []);
+
+  const resendConfirmation = useCallback(async (email: string): Promise<AuthResult> => {
+    try {
+      const callbackUrl = new URL('/auth/callback', window.location.origin);
+      const next = promptStore.get()?.next;
+      if (next) callbackUrl.searchParams.set('next', next);
+      const { error } = await getSupabase().auth.resend({
+        type: 'signup',
+        email,
+        options: { emailRedirectTo: callbackUrl.toString() },
+      });
+      return error ? { ok: false, message: authErrorMessage(error, 'Slanje linka nije uspelo.') } : { ok: true };
+    } catch (error) {
+      return { ok: false, message: authErrorMessage(error, 'Slanje linka nije uspelo.') };
     }
   }, []);
 
@@ -208,6 +231,7 @@ export function useAuth() {
     signInWithGoogle,
     signInWithGoogleToken,
     signUp,
+    resendConfirmation,
     resetPassword,
     updatePassword,
     logout,
